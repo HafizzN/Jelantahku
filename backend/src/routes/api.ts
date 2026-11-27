@@ -54,6 +54,7 @@ import {
   validateOrUseVoucher,
 } from "../lib/domain";
 import { DUMMY_ACCOUNTS } from "../lib/dummy-accounts";
+import { handleChatMessage } from "../lib/chat-assistant";
 import { getRoleUsageDashboard } from "../lib/role-analytics";
 import { reconstructVoucherQrToken, storePrivateEvidence } from "../lib/security";
 import { seedDummyData } from "../lib/seed";
@@ -194,6 +195,16 @@ apiRouter.get("/usage-dashboard", requireAuth, async (req, res) => {
   const dashboard = await getRoleUsageDashboard(req.actor!, requestedRole);
   res.setHeader("Cache-Control", "private, no-store");
   res.json(dashboard);
+});
+
+// ============================================================================
+// SMART CHAT ASSISTANT (JELABOT)
+// ============================================================================
+
+apiRouter.post("/chat", async (req, res) => {
+  const message = String(req.body?.message || "");
+  const response = await handleChatMessage(message, req.actor ?? null);
+  res.json({ ok: true, ...response });
 });
 
 // ============================================================================
