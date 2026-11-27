@@ -8,6 +8,7 @@ import SparklineChart from "../components/SparklineChart.vue";
 import AreaTrendChart from "../components/AreaTrendChart.vue";
 import DonutChart from "../components/DonutChart.vue";
 import RadialGauge from "../components/RadialGauge.vue";
+import ImpactCertificateModal from "../components/ImpactCertificateModal.vue";
 import {
   Droplets,
   Wallet,
@@ -49,6 +50,16 @@ const loading = ref(true);
 const switchingDemo = ref<string | null>(null);
 const error = ref("");
 const showDemoSwitcher = ref(false);
+const showCertModal = ref(false);
+
+function formatKpiText(kpi: any) {
+  if (!kpi) return "-";
+  const val = Number(kpi.value || 0).toLocaleString("id-ID", {
+    minimumFractionDigits: kpi.decimals || 0,
+    maximumFractionDigits: kpi.decimals || 0,
+  });
+  return `${kpi.prefix || ""}${val}${kpi.suffix || ""}`;
+}
 
 const iconMap: Record<string, any> = {
   droplets: Droplets,
@@ -182,6 +193,13 @@ watch(
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            @click="showCertModal = true"
+            class="flex items-center gap-2 rounded-full border border-[#82eb34]/50 bg-[#82eb34]/15 px-4 py-2.5 text-xs font-extrabold text-[#82eb34] hover:bg-[#82eb34] hover:text-[#123802] transition cursor-pointer"
+          >
+            <Award class="h-4 w-4" />
+            Kartu Dampak (PNG)
+          </button>
           <button
             @click="showDemoSwitcher = !showDemoSwitcher"
             class="btn-lime flex items-center gap-2 px-4 py-2.5 text-xs cursor-pointer"
@@ -432,5 +450,19 @@ watch(
         </div>
       </section>
     </template>
+
+    <!-- Shareable Eco-Impact Certificate Modal -->
+    <ImpactCertificateModal
+      v-if="dashboard"
+      :open="showCertModal"
+      :display-name="auth.actor?.display_name || 'Pengguna JelantahKu'"
+      :role-label="dashboard.activeRole.label"
+      :org-name="dashboard.activeRole.orgName"
+      :primary-metric-label="dashboard.kpis[0]?.label || 'Kontribusi Sirkular'"
+      :primary-metric-value="formatKpiText(dashboard.kpis[0])"
+      :secondary-metric-label="dashboard.kpis[3]?.label || 'Dampak Lingkungan'"
+      :secondary-metric-value="formatKpiText(dashboard.kpis[3])"
+      @close="showCertModal = false"
+    />
   </div>
 </template>

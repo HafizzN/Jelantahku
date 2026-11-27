@@ -2,6 +2,7 @@
 import { onMounted, onUnmounted, ref } from "vue";
 import Navbar from "./components/Navbar.vue";
 import FloatingChatWidget from "./components/FloatingChatWidget.vue";
+import CommandPalette from "./components/CommandPalette.vue";
 
 const scrollProgress = ref(0);
 
@@ -43,5 +44,6 @@ onUnmounted(() => window.removeEventListener("scroll", updateScroll));
       <strong class="text-[#123802]">JelantahKu</strong> · Ekonomi Sirkular Minyak Jelantah Kota Padang · Vue.js 3 + Express.js 5 + Neon PostgreSQL
     </footer>
     <FloatingChatWidget />
+    <CommandPalette />
   </div>
 </template>

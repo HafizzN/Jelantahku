@@ -3,7 +3,11 @@ import { computed, ref } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import BrandLogo from "./BrandLogo.vue";
-import { LogOut, User, Menu, X } from "lucide-vue-next";
+import { LogOut, User, Menu, X, Search } from "lucide-vue-next";
+
+function openCommandPalette() {
+  window.dispatchEvent(new CustomEvent("open-command-palette"));
+}
 
 const auth = useAuthStore();
 const router = useRouter();
@@ -71,7 +75,16 @@ async function handleLogout() {
         </router-link>
       </nav>
 
-      <div class="ml-auto flex items-center gap-2.5">
+      <div class="ml-auto flex items-center gap-2">
+        <button
+          @click="openCommandPalette"
+          title="Cari cepat atau ganti role (Ctrl+K)"
+          class="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-[#f8fdf5] px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-[#82eb34] hover:bg-[#def7cd] hover:text-[#123802] md:flex cursor-pointer"
+        >
+          <Search class="h-3.5 w-3.5 text-[#207505]" />
+          <kbd class="font-mono text-[10px] font-bold text-slate-500">Ctrl K</kbd>
+        </button>
+
         <template v-if="auth.isAuthenticated">
           <router-link
             to="/akun"
