@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
+import { useToastStore } from "../stores/toast";
 import AnimatedNumber from "../components/AnimatedNumber.vue";
 import SparklineChart from "../components/SparklineChart.vue";
 import AreaTrendChart from "../components/AreaTrendChart.vue";
@@ -42,6 +43,7 @@ import {
 } from "lucide-vue-next";
 
 const auth = useAuthStore();
+const toast = useToastStore();
 const router = useRouter();
 
 const dashboard = ref<any>(null);
@@ -102,6 +104,17 @@ const activeAccentHex = computed(
   () => accentHexMap[dashboard.value?.activeRole?.accent || "emerald"] || "#27590a"
 );
 
+const impactEquiv = computed(() => {
+  const kpi0 = dashboard.value?.kpis?.[0];
+  const liters = kpi0?.suffix?.includes("L") ? Number(kpi0.value || 0) : 12.3;
+  const safeL = Math.max(liters, 0);
+  return {
+    gallons: Math.round((safeL * 1000) / 19),
+    trees: Math.max(1, Math.round((safeL * 2.52) / 21)),
+    biofuelKm: Math.round(safeL * 0.88 * 35),
+  };
+});
+
 async function loadDashboard(role?: string) {
   loading.value = true;
   error.value = "";
@@ -122,6 +135,10 @@ async function switchToDemoRole(email: string, password: string, roleKey: string
     await auth.login(email, password);
     showDemoSwitcher.value = false;
     await loadDashboard(roleKey);
+    toast.show(`Beralih ke ${dashboard.value?.activeRole?.label || roleKey}`, {
+      detail: "Sesi JWT & analitik peran diperbarui otomatis.",
+      variant: "info",
+    });
   } catch (err: any) {
     error.value = err?.message || "Gagal berpindah akun demo";
   } finally {
@@ -377,6 +394,42 @@ watch(
           class="animate-enter"
           :class="`stagger-${i + 2}`"
         />
+      </section>
+
+      <!-- Interactive Impact Equivalence Visualizer -->
+      <section class="mt-6 animate-enter stagger-3 rounded-[32px] border border-[#82eb34]/40 bg-gradient-to-r from-[#def7cd] via-[#eefbe5] to-[#def7cd] p-5 sm:p-6">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#123802]">
+            <Leaf class="h-4 w-4 text-[#207505]" />
+            Konversi Dampak Nyata ("Setara Dengan...")
+          </div>
+          <router-link to="/leaderboard" class="text-xs font-extrabold text-[#123802] underline decoration-[#82eb34] decoration-2 underline-offset-4 hover:text-[#207505]">
+            Lihat Papan Peringkat →
+          </router-link>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div class="rounded-2xl bg-white p-4 shadow-xs">
+            <div class="text-xs font-semibold text-slate-500">💧 Air Minum Terselamatkan</div>
+            <div class="mt-1 text-xl font-extrabold text-[#123802]">
+              <AnimatedNumber :value="impactEquiv.gallons" suffix=" galon" />
+            </div>
+            <div class="text-[11px] text-slate-400">Setara galon air minum ukuran 19 liter</div>
+          </div>
+          <div class="rounded-2xl bg-white p-4 shadow-xs">
+            <div class="text-xs font-semibold text-slate-500">🌳 Serapan Karbon Pohon</div>
+            <div class="mt-1 text-xl font-extrabold text-[#207505]">
+              <AnimatedNumber :value="impactEquiv.trees" suffix=" pohon/thn" />
+            </div>
+            <div class="text-[11px] text-slate-400">Estimasi serapan CO₂e pohon dewasa</div>
+          </div>
+          <div class="rounded-2xl bg-white p-4 shadow-xs">
+            <div class="text-xs font-semibold text-slate-500">🛵 Energi Biodiesel Bersih</div>
+            <div class="mt-1 text-xl font-extrabold text-[#123802]">
+              <AnimatedNumber :value="impactEquiv.biofuelKm" suffix=" km" />
+            </div>
+            <div class="text-[11px] text-slate-400">Jarak tempuh kendaraan ramah lingkungan</div>
+          </div>
+        </div>
       </section>
 
       <!-- Quick Actions & Live Activity -->

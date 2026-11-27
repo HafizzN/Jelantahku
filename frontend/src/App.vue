@@ -3,6 +3,7 @@ import { onMounted, onUnmounted, ref } from "vue";
 import Navbar from "./components/Navbar.vue";
 import FloatingChatWidget from "./components/FloatingChatWidget.vue";
 import CommandPalette from "./components/CommandPalette.vue";
+import ToastContainer from "./components/ToastContainer.vue";
 
 const scrollProgress = ref(0);
 
@@ -45,5 +46,6 @@ onUnmounted(() => window.removeEventListener("scroll", updateScroll));
     </footer>
     <FloatingChatWidget />
     <CommandPalette />
+    <ToastContainer />
   </div>
 </template>

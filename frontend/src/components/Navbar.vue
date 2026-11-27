@@ -19,6 +19,7 @@ const navItems = computed(() => {
     return [
       { label: "Beranda", to: "/" },
       { label: "Katalog", to: "/katalog" },
+      { label: "Peringkat", to: "/leaderboard" },
     ];
   }
   const items = [
@@ -26,6 +27,7 @@ const navItems = computed(() => {
     { label: "Setor", to: "/setor/baru" },
     { label: "Dompet", to: "/dompet" },
     { label: "Katalog", to: "/katalog" },
+    { label: "Peringkat", to: "/leaderboard" },
   ];
   if (auth.actor?.culinary_donor_id) items.push({ label: "Usaha", to: "/usaha" });
   if (auth.hasRole("operator", "collector") || auth.hasRole("operator", "ops")) {

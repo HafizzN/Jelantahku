@@ -88,6 +88,53 @@ apiRouter.get("/dashboard", async (_req, res) => {
   res.json(metrics);
 });
 
+apiRouter.get("/leaderboard", async (_req, res) => {
+  const lbRes = await query(
+    `SELECT d.id AS donor_id,
+            COALESCE(o.name, a.display_name) AS name,
+            CASE WHEN d.culinary_org_id IS NOT NULL THEN 'culinary' ELSE 'household' END AS kind,
+            COUNT(dep.id) FILTER (WHERE dep.status = 'credited')::int AS credited_visits,
+            COALESCE(SUM(i.accepted_l) FILTER (WHERE dep.status = 'credited'), 0)::numeric AS total_l,
+            COALESCE(wb.available_points, 0)::int AS points
+     FROM donor d
+     LEFT JOIN organization o ON o.id = d.culinary_org_id
+     LEFT JOIN account a ON a.id = d.person_id
+     LEFT JOIN deposit dep ON dep.donor_id = d.id
+     LEFT JOIN inspection i ON i.deposit_id = dep.id
+     LEFT JOIN wallet_balance wb ON wb.donor_id = d.id
+     GROUP BY d.id, o.name, a.display_name, wb.available_points
+     ORDER BY total_l DESC, credited_visits DESC, name ASC
+     LIMIT 20`
+  );
+
+  const items = lbRes.rows.map((r, idx) => {
+    const totalL = Number(Number(r.total_l || 0).toFixed(2));
+    const tier =
+      totalL >= 50
+        ? { label: "Juara Biofuel", icon: "🏆" }
+        : totalL >= 20
+          ? { label: "Pahlawan Sirkular", icon: "🌳" }
+          : totalL >= 5
+            ? { label: "Penjaga Sungai", icon: "🌿" }
+            : { label: "Eco Starter", icon: "🌱" };
+
+    return {
+      rank: idx + 1,
+      donor_id: r.donor_id,
+      name: r.name || "Penyetor JelantahKu",
+      kind: r.kind,
+      credited_visits: Number(r.credited_visits || 0),
+      total_l: totalL,
+      water_saved_l: Math.round(totalL * 1000),
+      co2_saved_kg: Number((totalL * 2.52).toFixed(1)),
+      points: Number(r.points || 0),
+      tier,
+    };
+  });
+
+  res.json({ updated_at: new Date().toISOString(), leaderboard: items });
+});
+
 apiRouter.get("/seed", async (_req, res) => {
   await seedDummyData();
   res.json({

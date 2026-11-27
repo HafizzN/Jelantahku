@@ -59,6 +59,7 @@ const allItems = computed<PaletteItem[]>(() => {
     { id: "setor", group: "Navigasi", label: "Pesan Penjemputan Baru", subtitle: "Cek tarif wilayah & kunci slot jemput", icon: PlusCircle, run: () => router.push("/setor/baru") },
     { id: "dompet", group: "Navigasi", label: "Dompet & Voucher QR", subtitle: "Saldo rupiah, payout & kode QR", icon: Wallet, run: () => router.push("/dompet") },
     { id: "katalog", group: "Navigasi", label: "Katalog Promo UMKM", subtitle: "Tukarkan Green Points jadi voucher", icon: Gift, run: () => router.push("/katalog") },
+    { id: "leaderboard", group: "Navigasi", label: "Papan Peringkat Pahlawan Sirkular", subtitle: "Top kontributor Rumah Tangga & UMKM", icon: Sparkles, run: () => router.push("/leaderboard") },
     { id: "petugas", group: "Navigasi", label: "Panel Petugas Lapangan", subtitle: "Tugas jemput & pengukuran volumetrik", icon: Truck, run: () => router.push("/petugas") },
     { id: "usaha", group: "Navigasi", label: "Panel Usaha UMKM Kuliner", subtitle: "Staf dapur & status Green Badge", icon: Store, run: () => router.push("/usaha") },
     { id: "merchant", group: "Navigasi", label: "Panel Merchant Mitra", subtitle: "Scan/validasi QR voucher kasir", icon: Store, run: () => router.push("/merchant") },

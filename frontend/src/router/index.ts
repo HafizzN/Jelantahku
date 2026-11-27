@@ -5,6 +5,7 @@ import RoleDashboardView from "../views/RoleDashboardView.vue";
 import DepositNewView from "../views/DepositNewView.vue";
 import WalletView from "../views/WalletView.vue";
 import CatalogView from "../views/CatalogView.vue";
+import LeaderboardView from "../views/LeaderboardView.vue";
 import RolePanelsView from "../views/RolePanelsView.vue";
 import { useAuthStore } from "../stores/auth";
 
@@ -18,6 +19,7 @@ export const router = createRouter({
     { path: "/setor/baru", name: "deposit-new", component: DepositNewView, meta: { requiresAuth: true } },
     { path: "/dompet", name: "wallet", component: WalletView, meta: { requiresAuth: true } },
     { path: "/katalog", name: "catalog", component: CatalogView },
+    { path: "/leaderboard", name: "leaderboard", component: LeaderboardView },
     { path: "/usaha", name: "culinary", component: RolePanelsView, meta: { requiresAuth: true, panel: "usaha" } },
     { path: "/petugas", name: "collector", component: RolePanelsView, meta: { requiresAuth: true, panel: "petugas" } },
     { path: "/merchant", name: "merchant", component: RolePanelsView, meta: { requiresAuth: true, panel: "merchant" } },
