@@ -83,4 +83,19 @@ describe("JelantahKu v2 — Express 5 API & 9-Role Usage Dashboard", () => {
     expect(offers.status).toBe(200);
     expect(offers.body.offers.length).toBeGreaterThan(0);
   });
+
+  it("answers live JelaBot chat queries using PostgreSQL data", async () => {
+    const rateChat = await request(app)
+      .post("/api/chat")
+      .send({ message: "Cek tarif per liter" });
+    expect(rateChat.status).toBe(200);
+    expect(rateChat.body.ok).toBe(true);
+    expect(rateChat.body.reply).toContain("Tarif resmi");
+
+    const calcChat = await request(app)
+      .post("/api/chat")
+      .send({ message: "Hitung 15 liter jelantah" });
+    expect(calcChat.status).toBe(200);
+    expect(calcChat.body.reply).toContain("15 liter");
+  });
 });
