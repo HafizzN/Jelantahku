@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: jelantahku-v2
+    runtime: node
+    plan: free
+    buildCommand: npm install --prefix frontend && npm run build --prefix frontend && npm install --prefix backend && npm run build --prefix backend
+    startCommand: node backend/dist/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # Tempel Connection String PostgreSQL dari Neon (postgresql://...?sslmode=require)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: VOUCHER_SIGNING_KEY_V1
+        generateValue: true

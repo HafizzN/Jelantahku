@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e2f6d5"/>
+      <stop offset="0.55" stop-color="#f5fcf0"/>
+      <stop offset="1" stop-color="#cdeeb8"/>
+    </linearGradient>
+    <linearGradient id="oil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5c443"/>
+      <stop offset="1" stop-color="#d48d11"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="forest" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e4400"/>
+      <stop offset="1" stop-color="#102500"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#163300" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <!-- Architectural sunlit backdrop -->
+  <circle cx="980" cy="180" r="240" fill="#cdffad" opacity="0.55"/>
+  <path d="M0 540 L1280 490 L1280 720 L0 720 Z" fill="#163300"/>
+  <path d="M0 540 L1280 490 L1280 510 L0 560 Z" fill="#9fe870" opacity="0.45"/>
+
+  <!-- Left Eco-Jerrycan tilted / feeding -->
+  <g filter="url(#softShadow)">
+    <rect x="200" y="210" width="210" height="295" rx="34" fill="url(#forest)"/>
+    <rect x="245" y="175" width="76" height="45" rx="14" fill="#9fe870"/>
+    <path d="M350 245 H380 A18 18 0 0 1 398 263 V328 A18 18 0 0 1 380 346 H350 Z" fill="#0e2000"/>
+    <circle cx="305" cy="360" r="52" fill="#9fe870" opacity="0.18"/>
+    <path d="M305 322 C305 322 332 355 332 374 A27 27 0 0 1 278 374 C278 355 305 322 305 322 Z" fill="#9fe870"/>
+  </g>
+
+  <!-- Center Calibrated Volumetric Pitcher -->
+  <g filter="url(#softShadow)">
+    <!-- Handle -->
+    <path d="M770 250 H830 A34 34 0 0 1 864 284 V410 A34 34 0 0 1 830 444 H770" stroke="#163300" stroke-width="26" stroke-linecap="round" fill="none"/>
+    <!-- Pitcher Body -->
+    <rect x="490" y="190" width="290" height="350" rx="36" fill="url(#glass)" stroke="#ffffff" stroke-width="4"/>
+    <!-- Golden filtered oil inside -->
+    <path d="M500 330 C570 318 670 345 770 330 V504 A26 26 0 0 1 744 530 H526 A26 26 0 0 1 500 504 Z" fill="url(#oil)"/>
+    <!-- Oil surface highlight -->
+    <ellipse cx="635" cy="332" rx="132" ry="12" fill="#ffe17d" opacity="0.65"/>
+    <!-- Volumetric measurement tick marks -->
+    <g stroke="#163300" stroke-width="4" stroke-linecap="round" opacity="0.72">
+      <line x1="530" y1="250" x2="575" y2="250"/>
+      <line x1="530" y1="295" x2="560" y2="295"/>
+      <line x1="530" y1="340" x2="585" y2="340"/>
+      <line x1="530" y1="385" x2="560" y2="385"/>
+      <line x1="530" y1="430" x2="585" y2="430"/>
+      <line x1="530" y1="475" x2="560" y2="475"/>
+    </g>
+    <!-- Glass shine -->
+    <rect x="720" y="215" width="20" height="285" rx="10" fill="#ffffff" opacity="0.45"/>
+  </g>
+
+  <!-- Floating Lime Quality Verified Orb -->
+  <g filter="url(#softShadow)">
+    <circle cx="980" cy="340" r="88" fill="#9fe870"/>
+    <path d="M944 342 L970 368 L1020 314" stroke="#163300" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+
+  <!-- Subtle oil droplets -->
+  <circle cx="448" cy="238" r="14" fill="#f5c443"/>
+  <circle cx="472" cy="284" r="10" fill="#9fe870"/>
+  <circle cx="910" cy="226" r="12" fill="#9fe870" opacity="0.7"/>
+</svg>

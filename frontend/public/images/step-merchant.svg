@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <linearGradient id="mBg" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f4fbf0"/>
+      <stop offset="1" stop-color="#d8f3c6"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d7a874"/>
+      <stop offset="1" stop-color="#b8834d"/>
+    </linearGradient>
+    <filter id="mShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="20" stdDeviation="22" flood-color="#163300" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#mBg)"/>
+  <circle cx="250" cy="180" r="210" fill="#cdffad" opacity="0.5"/>
+  <circle cx="1050" cy="170" r="160" fill="#9fe870" opacity="0.28"/>
+
+  <!-- Warm Wooden UMKM Counter -->
+  <path d="M80 480 H1200 V720 H80 Z" fill="#163300"/>
+  <rect x="60" y="450" width="1160" height="44" rx="22" fill="url(#wood)" filter="url(#mShadow)"/>
+
+  <!-- Kraft Eco Grocery Bag with Fresh Goods -->
+  <g filter="url(#mShadow)">
+    <path d="M270 250 C270 205 335 205 335 250" stroke="#8e5e32" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <rect x="210" y="250" width="185" height="205" rx="22" fill="#dfc098"/>
+    <path d="M210 295 H395" stroke="#c7a070" stroke-width="4"/>
+    <!-- Leaves peeking out -->
+    <ellipse cx="265" cy="238" rx="34" ry="18" transform="rotate(-24 265 238)" fill="#9fe870"/>
+    <ellipse cx="345" cy="236" rx="32" ry="16" transform="rotate(18 345 236)" fill="#163300"/>
+  </g>
+
+  <!-- Center Deep Forest Green QR Acrylic Stand -->
+  <g filter="url(#mShadow)">
+    <rect x="525" y="425" width="230" height="28" rx="14" fill="#0e0f0c"/>
+    <rect x="545" y="165" width="190" height="265" rx="28" fill="#163300" stroke="#9fe870" stroke-width="6"/>
+    <!-- Clean QR Grid Graphic (no text) -->
+    <rect x="580" y="205" width="120" height="120" rx="18" fill="#ffffff"/>
+    <g fill="#163300">
+      <rect x="596" y="221" width="32" height="32" rx="6"/>
+      <rect x="652" y="221" width="32" height="32" rx="6"/>
+      <rect x="596" y="277" width="32" height="32" rx="6"/>
+      <rect x="636" y="261" width="16" height="16" rx="3"/>
+      <rect x="660" y="261" width="24" height="24" rx="4"/>
+      <rect x="640" y="285" width="18" height="24" rx="3"/>
+      <rect x="666" y="293" width="18" height="16" rx="3"/>
+    </g>
+    <!-- Lime indicator pill under QR -->
+    <rect x="585" y="352" width="110" height="26" rx="13" fill="#9fe870"/>
+  </g>
+
+  <!-- Right Artisanal Cup & Potted Plant -->
+  <g filter="url(#mShadow)">
+    <!-- Coffee Cup -->
+    <rect x="860" y="275" width="126" height="175" rx="24" fill="#ffffff"/>
+    <rect x="850" y="255" width="146" height="26" rx="13" fill="#163300"/>
+    <rect x="860" y="330" width="126" height="58" fill="#9fe870"/>
+    <!-- Potted Succulent -->
+    <rect x="1035" y="340" width="105" height="110" rx="20" fill="#2f5711"/>
+    <ellipse cx="1062" cy="312" rx="22" ry="42" transform="rotate(-18 1062 312)" fill="#9fe870"/>
+    <ellipse cx="1088" cy="296" rx="22" ry="48" fill="#7fd34e"/>
+    <ellipse cx="1114" cy="314" rx="22" ry="42" transform="rotate(18 1114 314)" fill="#9fe870"/>
+  </g>
+</svg>
