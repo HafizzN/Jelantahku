@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { Download, X, Check, Award, Copy } from "lucide-vue-next";
+import { useToastStore } from "../stores/toast";
+
+const toast = useToastStore();
 
 const props = defineProps<{
   open: boolean;
@@ -125,6 +128,11 @@ function downloadPng() {
   link.href = canvas.toDataURL("image/png");
   link.click();
   downloaded.value = true;
+  toast.show("Sertifikat HD PNG berhasil diunduh!", {
+    detail: "Siap dibagikan ke WhatsApp, Instagram, atau LinkedIn.",
+    variant: "success",
+    celebrate: true,
+  });
   setTimeout(() => (downloaded.value = false), 2500);
 }
 
@@ -133,6 +141,7 @@ async function copySummary() {
   try {
     await navigator.clipboard.writeText(text);
     copied.value = true;
+    toast.show("Ringkasan dampak disalin!", { variant: "info" });
     setTimeout(() => (copied.value = false), 2200);
   } catch {
     // ignore clipboard errors
