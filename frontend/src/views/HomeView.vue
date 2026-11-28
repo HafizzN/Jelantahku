@@ -13,7 +13,6 @@ import {
   Users,
   Truck,
   Store,
-  Factory,
   Wallet,
   Award,
   Sliders,
@@ -56,12 +55,11 @@ const steps = [
 ];
 
 const roleCards = [
-  { label: "Rumah Tangga", desc: "Pantau liter, saldo, poin & dampak air", icon: Droplets },
-  { label: "UMKM Kuliner", desc: "Kelola staf dapur, dompet usaha & Green Badge", icon: Store },
-  { label: "Petugas Lapangan", desc: "Rute jemput & ukur volumetrik lapangan", icon: Truck },
-  { label: "Merchant UMKM", desc: "Validasi QR voucher & settlement dana", icon: Sparkles },
-  { label: "Fasilitas Biofuel", desc: "Terima batch UCO & konversi biodiesel", icon: Factory },
-  { label: "Operasional & Keuangan", desc: "Kontrol zona, payout & audit LCA", icon: Sliders },
+  { label: "Rumah Tangga", desc: "Pantau liter, saldo rupiah, Green Points & dampak lingkungan", icon: Droplets },
+  { label: "UMKM Kuliner", desc: "Kelola setoran dapur usaha, staf & sertifikasi Green Badge", icon: Store },
+  { label: "Petugas Lapangan", desc: "Rute jemput harian, kapasitas armada & ukur volumetrik", icon: Truck },
+  { label: "Merchant Mitra", desc: "Kelola promo poin, validasi QR kasir & settlement dana", icon: Sparkles },
+  { label: "Operator & Admin", desc: "Pusat komando wilayah, tarif, slot, payout & batch biofuel", icon: Sliders },
 ];
 
 onMounted(async () => {
@@ -90,7 +88,7 @@ onMounted(async () => {
           </h1>
 
           <p class="max-w-xl text-base leading-relaxed text-[#454745]">
-            Dari dapur rumah tangga dan UMKM kuliner hingga fasilitas pengolahan biofuel — terukur dalam liter, transparan di buku besar, dan dilengkapi <strong class="text-[#123802]">Dashboard Penggunaan Interaktif</strong> untuk seluruh 9 peran serta asisten <strong class="text-[#123802]">JelaBot AI</strong>.
+            Dari dapur rumah tangga dan UMKM kuliner hingga fasilitas pengolahan biofuel — terukur dalam liter, transparan di buku besar, dan dilengkapi <strong class="text-[#123802]">Dashboard Penggunaan Khusus</strong> untuk 5 peran utama serta asisten <strong class="text-[#123802]">JelaBot AI</strong>.
           </p>
 
           <div class="flex flex-wrap items-center gap-3.5">
@@ -99,7 +97,7 @@ onMounted(async () => {
               class="btn-lime inline-flex items-center gap-2.5 px-7 py-4 text-sm shadow-md"
             >
               <LayoutDashboard class="h-4 w-4" />
-              {{ auth.isAuthenticated ? "Buka Dashboard Role Saya" : "Masuk & Coba 9 Role Dashboard" }}
+              {{ auth.isAuthenticated ? "Buka Dashboard Saya" : "Masuk & Coba 5 Peran Utama" }}
               <ArrowRight class="h-4 w-4" />
             </router-link>
 
@@ -114,7 +112,7 @@ onMounted(async () => {
           <!-- Trust Pills -->
           <div class="flex flex-wrap items-center gap-4 pt-2 text-xs font-semibold text-slate-600">
             <span class="inline-flex items-center gap-1.5"><ShieldCheck class="h-4 w-4 text-[#207505]" /> HS256 JWT Aman</span>
-            <span class="inline-flex items-center gap-1.5"><Users class="h-4 w-4 text-[#207505]" /> 9 Dashboard Role</span>
+            <span class="inline-flex items-center gap-1.5"><Users class="h-4 w-4 text-[#207505]" /> 5 Peran Utama</span>
             <span class="inline-flex items-center gap-1.5"><Award class="h-4 w-4 text-[#207505]" /> Green Badge Publik</span>
           </div>
         </div>
@@ -287,7 +285,7 @@ onMounted(async () => {
             </h2>
           </div>
           <router-link to="/masuk" class="btn-lime inline-flex items-center gap-2 px-6 py-3 text-xs">
-            Jelajahi 9 Role Demo
+            Coba 5 Peran Utama
             <ArrowRight class="h-4 w-4" />
           </router-link>
         </div>
