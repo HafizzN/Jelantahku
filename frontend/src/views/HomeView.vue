@@ -28,15 +28,6 @@ const simPoints = computed(() => simLiters.value * 10);
 const simWater = computed(() => simLiters.value * 1000);
 const simCo2 = computed(() => Number((simLiters.value * 2.52).toFixed(1)));
 
-const marqueeItems = [
-  "♻️ 1 Liter Jelantah = 1.000 Liter Air Bersih Terlindungi",
-  "🪙 Insentif Ganda: Saldo Rupiah + Green Points Instan",
-  "📏 Pengukuran Volumetrik Akurat dalam Liter",
-  "🏪 Tukar Poin Jadi Voucher QR di Merchant UMKM",
-  "⛽ Terlacak Penuh Hingga Fasilitas Biofuel",
-  "🛡️ Keamanan HS256 JWT + Neon PostgreSQL",
-];
-
 const steps = [
   {
     n: "01",
@@ -83,18 +74,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="space-y-16 pb-12">
-    <!-- Infinite Smooth Eco Marquee Strip -->
-    <div class="overflow-hidden border-b border-[#123802]/10 bg-[#123802] py-2.5 text-xs font-bold text-[#def7cd]">
-      <div class="marquee-track flex items-center gap-10">
-        <span v-for="(item, idx) in [...marqueeItems, ...marqueeItems]" :key="idx" class="flex items-center gap-3 whitespace-nowrap">
-          <span class="h-1.5 w-1.5 rounded-full bg-[#82eb34]"></span>
-          {{ item }}
-        </span>
-      </div>
-    </div>
-
-    <div class="mx-auto max-w-[1280px] space-y-20 px-6 md:px-10">
+  <div class="mx-auto max-w-[1280px] space-y-20 px-6 py-10 md:px-10 md:py-14">
       <!-- HERO -->
       <section class="grid items-center gap-12 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
         <div class="animate-enter space-y-7">
@@ -329,6 +309,5 @@ onMounted(async () => {
           </router-link>
         </div>
       </section>
-    </div>
   </div>
 </template>
