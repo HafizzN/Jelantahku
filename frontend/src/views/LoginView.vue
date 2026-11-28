@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
+import { CORE_DEMO_ROLES } from "../lib/core-roles";
 import { useAuthStore } from "../stores/auth";
 import { Lock, Mail, User, Building2, Sparkles, Database, ArrowRight } from "lucide-vue-next";
 
@@ -205,7 +206,7 @@ onMounted(async () => {
             <div>
               <div class="inline-flex items-center gap-1.5 rounded-full bg-[#def7cd] px-3 py-1 text-xs font-extrabold text-[#123802]">
                 <Sparkles class="h-3.5 w-3.5" />
-                Akses Instan 9 Role Dashboard
+                Akses Instan 5 Peran Utama
               </div>
               <h2 class="mt-2 text-xl font-extrabold text-[#0e0f0c]">Pilih Peran untuk Masuk 1 Klik</h2>
             </div>
@@ -221,7 +222,7 @@ onMounted(async () => {
 
           <div class="grid gap-3 sm:grid-cols-2">
             <button
-              v-for="acc in auth.demoAccounts"
+              v-for="acc in CORE_DEMO_ROLES"
               :key="acc.roleKey"
               @click="quickLogin(acc.email, acc.password)"
               :disabled="busy"

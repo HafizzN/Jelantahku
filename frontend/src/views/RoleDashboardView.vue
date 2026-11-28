@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { apiFetch } from "../lib/api";
+import { CORE_DEMO_ROLES } from "../lib/core-roles";
 import { useAuthStore } from "../stores/auth";
 import { useToastStore } from "../stores/toast";
 import AnimatedNumber from "../components/AnimatedNumber.vue";
@@ -91,18 +92,25 @@ const iconMap: Record<string, any> = {
   download: Download,
 };
 
+const roleKey = computed(() => dashboard.value?.activeRole?.key || "household");
+const isDonorRole = computed(() => ["household", "culinary_owner", "culinary_staff"].includes(roleKey.value));
+const isCollectorRole = computed(() => roleKey.value === "collector");
+const isMerchantRole = computed(() => roleKey.value === "merchant");
+const isOperatorRole = computed(() => ["operator", "finance", "reviewer", "processor"].includes(roleKey.value));
+
 const accentHexMap: Record<string, string> = {
-  emerald: "#27590a",
-  amber: "#d97706",
-  sky: "#0284c7",
-  violet: "#7c3aed",
-  rose: "#e11d48",
-  teal: "#0d9488",
+  household: "#207505",
+  culinary_owner: "#b45309",
+  culinary_staff: "#0f766e",
+  collector: "#0369a1",
+  merchant: "#6d28d9",
+  processor: "#be123c",
+  operator: "#123802",
+  finance: "#b45309",
+  reviewer: "#0f766e",
 };
 
-const activeAccentHex = computed(
-  () => accentHexMap[dashboard.value?.activeRole?.accent || "emerald"] || "#27590a"
-);
+const activeAccentHex = computed(() => accentHexMap[roleKey.value] || "#123802");
 
 const impactEquiv = computed(() => {
   const kpi0 = dashboard.value?.kpis?.[0];
@@ -129,18 +137,18 @@ async function loadDashboard(role?: string) {
   }
 }
 
-async function switchToDemoRole(email: string, password: string, roleKey: string) {
-  switchingDemo.value = roleKey;
+async function switchToDemoRole(email: string, password: string, targetRoleKey: string) {
+  switchingDemo.value = targetRoleKey;
   try {
     await auth.login(email, password);
     showDemoSwitcher.value = false;
-    await loadDashboard(roleKey);
-    toast.show(`Beralih ke ${dashboard.value?.activeRole?.label || roleKey}`, {
-      detail: "Sesi JWT & analitik peran diperbarui otomatis.",
+    await loadDashboard(targetRoleKey);
+    toast.show(`Dashboard ${dashboard.value?.activeRole?.label || targetRoleKey}`, {
+      detail: "Tampilan & analitik disesuaikan otomatis dengan peran aktif.",
       variant: "info",
     });
   } catch (err: any) {
-    error.value = err?.message || "Gagal berpindah akun demo";
+    error.value = err?.message || "Gagal berpindah peran";
   } finally {
     switchingDemo.value = null;
   }
@@ -148,15 +156,9 @@ async function switchToDemoRole(email: string, password: string, roleKey: string
 
 function statusPillClass(status: string) {
   const s = String(status || "").toLowerCase();
-  if (["credited", "paid", "used", "received", "active"].includes(s)) {
-    return "bg-[#def7cd] text-[#123802]";
-  }
-  if (["assigned", "en_route", "awaiting_approval", "sent", "issued", "held", "processing"].includes(s)) {
-    return "bg-amber-100 text-amber-900";
-  }
-  if (["requested", "draft", "open"].includes(s)) {
-    return "bg-slate-100 text-slate-700";
-  }
+  if (["credited", "paid", "used", "received", "active"].includes(s)) return "bg-[#def7cd] text-[#123802]";
+  if (["assigned", "en_route", "awaiting_approval", "sent", "issued", "held", "processing"].includes(s)) return "bg-amber-100 text-amber-900";
+  if (["requested", "draft", "open"].includes(s)) return "bg-slate-100 text-slate-700";
   return "bg-rose-100 text-rose-800";
 }
 
@@ -164,9 +166,6 @@ onMounted(async () => {
   if (!auth.isAuthenticated) {
     router.push("/masuk");
     return;
-  }
-  if (auth.demoAccounts.length === 0) {
-    auth.fetchDemoAccounts().catch(() => {});
   }
   await loadDashboard();
 });
@@ -181,112 +180,131 @@ watch(
 
 <template>
   <div class="mx-auto max-w-[1280px] px-6 py-8 md:px-10">
-    <!-- Hero Banner matching Wise Lime Forest style -->
-    <section class="wise-card-forest animate-enter rounded-[36px] p-6 sm:p-8">
+    <!-- ROLE-TAILORED HERO HEADER -->
+    <section
+      class="animate-enter rounded-[36px] p-6 sm:p-8 shadow-lg transition-all"
+      :class="
+        isCollectorRole
+          ? 'bg-gradient-to-br from-[#0c4a6e] via-[#075985] to-[#082f49] text-white'
+          : isMerchantRole
+            ? 'bg-gradient-to-br from-[#3b0764] via-[#4c1d95] to-[#2e1065] text-white'
+            : roleKey === 'culinary_owner'
+              ? 'bg-gradient-to-br from-[#451a03] via-[#78350f] to-[#123802] text-white'
+              : 'wise-card-forest'
+      "
+    >
       <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="inline-flex items-center gap-2 rounded-full bg-[#82eb34] px-3.5 py-1 text-xs font-extrabold text-[#123802]">
               <span class="h-2 w-2 rounded-full bg-[#123802] live-pulse-dot"></span>
-              {{ dashboard?.activeRole?.badge || "Dashboard Role" }}
+              {{ dashboard?.activeRole?.badge || "Dashboard" }}
             </span>
-            <span
-              v-if="dashboard?.activeRole?.orgName"
-              class="rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold text-[#def7cd]"
-            >
+            <span v-if="dashboard?.activeRole?.orgName" class="rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold text-white/90">
               {{ dashboard.activeRole.orgName }}
             </span>
           </div>
 
           <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            Dashboard Penggunaan ·
-            <span class="text-[#82eb34]">
-              {{ dashboard?.activeRole?.label || auth.actor?.display_name }}
-            </span>
+            <template v-if="isDonorRole">Ringkasan Sirkular · </template>
+            <template v-else-if="isCollectorRole">Panel Lapangan · </template>
+            <template v-else-if="isMerchantRole">Analitik Kasir & Promo · </template>
+            <template v-else>Pusat Komando · </template>
+            <span class="text-[#82eb34]">{{ dashboard?.activeRole?.label || auth.actor?.display_name }}</span>
           </h1>
-          <p class="mt-1.5 max-w-2xl text-sm text-[#def7cd]/90">
-            {{ dashboard?.subtitle || "Memuat analitik penggunaan real-time sesuai peran Anda..." }}
+          <p class="mt-1.5 max-w-2xl text-sm text-white/80">
+            {{ dashboard?.subtitle || "Memuat analitik penggunaan sesuai peran Anda..." }}
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
           <button
+            v-if="isDonorRole"
             @click="showCertModal = true"
-            class="flex items-center gap-2 rounded-full border border-[#82eb34]/50 bg-[#82eb34]/15 px-4 py-2.5 text-xs font-extrabold text-[#82eb34] hover:bg-[#82eb34] hover:text-[#123802] transition cursor-pointer"
+            class="flex items-center gap-2 rounded-full border border-[#82eb34]/60 bg-[#82eb34]/15 px-4 py-2.5 text-xs font-extrabold text-[#82eb34] hover:bg-[#82eb34] hover:text-[#123802] transition cursor-pointer"
           >
             <Award class="h-4 w-4" />
             Kartu Dampak (PNG)
           </button>
+
+          <router-link
+            v-if="isCollectorRole"
+            to="/petugas"
+            class="btn-lime flex items-center gap-2 px-5 py-2.5 text-xs"
+          >
+            <Truck class="h-4 w-4" />
+            Buka Tugas Jemput
+          </router-link>
+
+          <router-link
+            v-if="isMerchantRole"
+            to="/merchant"
+            class="btn-lime flex items-center gap-2 px-5 py-2.5 text-xs"
+          >
+            <QrCode class="h-4 w-4" />
+            Validasi QR Kasir
+          </router-link>
+
+          <router-link
+            v-if="isOperatorRole"
+            to="/operasional"
+            class="btn-lime flex items-center gap-2 px-5 py-2.5 text-xs"
+          >
+            <Sliders class="h-4 w-4" />
+            Kelola Operasional
+          </router-link>
+
           <button
             @click="showDemoSwitcher = !showDemoSwitcher"
-            class="btn-lime flex items-center gap-2 px-4 py-2.5 text-xs cursor-pointer"
+            class="flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 transition cursor-pointer"
           >
-            <Layers class="h-4 w-4" />
-            Lihat 9 Role Demo
+            <Layers class="h-4 w-4 text-[#82eb34]" />
+            Ganti Role (5 Peran)
           </button>
+
           <button
             @click="loadDashboard(selectedRole)"
             :disabled="loading"
-            class="flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 transition cursor-pointer"
+            class="rounded-full border border-white/20 bg-white/10 p-2.5 text-white hover:bg-white/20 transition cursor-pointer"
+            title="Segarkan data"
           >
-            <RefreshCw class="h-3.5 w-3.5" :class="{ 'animate-spin': loading }" />
-            Segarkan
+            <RefreshCw class="h-4 w-4" :class="{ 'animate-spin': loading }" />
           </button>
         </div>
       </div>
-
-      <!-- Own Multi-Role Switcher Tabs -->
-      <div
-        v-if="dashboard?.availableRoles?.length > 1"
-        class="mt-6 flex flex-wrap items-center gap-2 border-t border-white/15 pt-4"
-      >
-        <span class="text-[11px] font-bold uppercase tracking-wider text-[#def7cd]/70 mr-1">
-          Peran Anda:
-        </span>
-        <button
-          v-for="role in dashboard.availableRoles"
-          :key="role.key"
-          @click="loadDashboard(role.key)"
-          class="rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer"
-          :class="
-            selectedRole === role.key
-              ? 'bg-[#82eb34] text-[#123802] shadow-sm'
-              : 'bg-white/10 text-white hover:bg-white/20'
-          "
-        >
-          {{ role.label }}
-        </button>
-      </div>
     </section>
 
-    <!-- Collapsible 9-Role Demo Switcher -->
+    <!-- CLEAN 5-ROLE DEMO SWITCHER -->
     <transition name="page">
       <div v-if="showDemoSwitcher" class="wise-card mt-5 rounded-[32px] p-6 border-[#82eb34]">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-sm font-extrabold text-[#123802]">Ganti Cepat Dashboard 9 Peran (Demo)</h3>
-            <p class="text-xs text-slate-500">
-              Klik peran mana saja untuk login JWT otomatis dan melihat dashboard penggunaannya.
-            </p>
+            <h3 class="text-sm font-extrabold text-[#123802]">Pilih 1 dari 5 Peran Utama</h3>
+            <p class="text-xs text-slate-500">Setiap peran menampilkan tata letak & analitik yang disesuaikan.</p>
           </div>
           <button @click="showDemoSwitcher = false" class="text-xs font-bold text-slate-500 hover:text-[#123802] cursor-pointer">
             Tutup
           </button>
         </div>
-        <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <button
-            v-for="acc in auth.demoAccounts"
+            v-for="acc in CORE_DEMO_ROLES"
             :key="acc.roleKey"
             @click="switchToDemoRole(acc.email, acc.password, acc.roleKey)"
             :disabled="Boolean(switchingDemo)"
-            class="flex items-center justify-between rounded-2xl border border-slate-200 bg-[#f8fdf5] p-3.5 text-left transition hover:border-[#82eb34] hover:bg-[#def7cd]/50 cursor-pointer"
+            class="flex flex-col justify-between rounded-2xl border p-3.5 text-left transition cursor-pointer"
+            :class="
+              roleKey === acc.roleKey
+                ? 'border-[#123802] bg-[#def7cd]'
+                : 'border-slate-200 bg-[#f8fdf5] hover:border-[#82eb34] hover:bg-[#def7cd]/50'
+            "
           >
-            <div class="min-w-0">
-              <div class="truncate text-xs font-extrabold text-[#123802]">{{ acc.roleLabel }}</div>
-              <div class="truncate text-[11px] text-slate-600">{{ acc.displayName }}</div>
+            <div>
+              <div class="text-xs font-extrabold text-[#123802]">{{ acc.shortLabel }}</div>
+              <div class="mt-0.5 truncate text-[11px] text-slate-600">{{ acc.displayName }}</div>
             </div>
-            <span class="ml-2 shrink-0 rounded-full bg-[#123802] px-3 py-1 text-[10px] font-bold text-[#82eb34]">
-              {{ switchingDemo === acc.roleKey ? "Masuk..." : "Buka" }}
+            <span class="mt-3 inline-block w-fit rounded-full bg-[#123802] px-2.5 py-0.5 text-[10px] font-bold text-[#82eb34]">
+              {{ switchingDemo === acc.roleKey ? "Memuat..." : roleKey === acc.roleKey ? "Aktif" : "Buka" }}
             </span>
           </button>
         </div>
@@ -302,7 +320,7 @@ watch(
     </div>
 
     <template v-else-if="dashboard">
-      <!-- 4 Animated KPI Cards -->
+      <!-- 4 KPI Cards -->
       <section class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div
           v-for="(kpi, idx) in dashboard.kpis"
@@ -338,6 +356,62 @@ watch(
         </div>
       </section>
 
+      <!-- ROLE-SPECIFIC HIGHLIGHT SECTION -->
+      <!-- 1. Khusus Penyetor & UMKM Kuliner: Konversi Dampak Nyata ("Setara Dengan...") -->
+      <section
+        v-if="isDonorRole"
+        class="mt-6 animate-enter stagger-2 rounded-[32px] border border-[#82eb34]/45 bg-gradient-to-r from-[#def7cd] via-[#eefbe5] to-[#def7cd] p-5 sm:p-6"
+      >
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#123802]">
+            <Leaf class="h-4 w-4 text-[#207505]" />
+            Dampak Nyata Kontribusi Anda ("Setara Dengan...")
+          </div>
+          <router-link to="/leaderboard" class="text-xs font-extrabold text-[#123802] underline decoration-[#82eb34] decoration-2 underline-offset-4 hover:text-[#207505]">
+            Lihat Papan Peringkat →
+          </router-link>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div class="rounded-2xl bg-white p-4 shadow-xs">
+            <div class="text-xs font-semibold text-slate-500">💧 Air Minum Terselamatkan</div>
+            <div class="mt-1 text-xl font-extrabold text-[#123802]">
+              <AnimatedNumber :value="impactEquiv.gallons" suffix=" galon" />
+            </div>
+            <div class="text-[11px] text-slate-400">Setara galon air minum ukuran 19 liter</div>
+          </div>
+          <div class="rounded-2xl bg-white p-4 shadow-xs">
+            <div class="text-xs font-semibold text-slate-500">🌳 Serapan Karbon Pohon</div>
+            <div class="mt-1 text-xl font-extrabold text-[#207505]">
+              <AnimatedNumber :value="impactEquiv.trees" suffix=" pohon/thn" />
+            </div>
+            <div class="text-[11px] text-slate-400">Estimasi serapan CO₂e pohon dewasa</div>
+          </div>
+          <div class="rounded-2xl bg-white p-4 shadow-xs">
+            <div class="text-xs font-semibold text-slate-500">🛵 Energi Biodiesel Bersih</div>
+            <div class="mt-1 text-xl font-extrabold text-[#123802]">
+              <AnimatedNumber :value="impactEquiv.biofuelKm" suffix=" km" />
+            </div>
+            <div class="text-[11px] text-slate-400">Jarak tempuh kendaraan ramah lingkungan</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Khusus Petugas / Merchant / Operator: Radial Performance Gauges di atas -->
+      <section v-if="!isDonorRole" class="mt-6 grid gap-4 md:grid-cols-3">
+        <RadialGauge
+          v-for="(g, i) in dashboard.gauges"
+          :key="g.label"
+          :label="g.label"
+          :value="g.value"
+          :max="g.max"
+          :unit="g.unit"
+          :description="g.description"
+          :color="g.color"
+          class="animate-enter"
+          :class="`stagger-${i + 2}`"
+        />
+      </section>
+
       <!-- Main Charts Row -->
       <section class="mt-6 grid gap-5 lg:grid-cols-12">
         <div class="wise-card animate-enter stagger-2 rounded-[32px] p-6 lg:col-span-7">
@@ -371,7 +445,7 @@ watch(
           <div class="mt-6 rounded-2xl bg-[#f4fcf0] p-4 space-y-1.5 border border-[#def7cd]">
             <div class="flex items-center gap-1.5 text-xs font-extrabold text-[#123802]">
               <Lightbulb class="h-3.5 w-3.5 text-[#207505]" />
-              Rekomendasi & Insight Peran
+              Rekomendasi Peran
             </div>
             <p v-for="(tip, i) in dashboard.insights" :key="i" class="text-xs leading-relaxed text-[#454745]">
               • {{ tip }}
@@ -380,8 +454,8 @@ watch(
         </div>
       </section>
 
-      <!-- 3 Animated Radial Gauges -->
-      <section class="mt-6 grid gap-4 md:grid-cols-3">
+      <!-- Radial Gauges for Donor Roles (di bawah grafik) -->
+      <section v-if="isDonorRole" class="mt-6 grid gap-4 md:grid-cols-3">
         <RadialGauge
           v-for="(g, i) in dashboard.gauges"
           :key="g.label"
@@ -396,47 +470,11 @@ watch(
         />
       </section>
 
-      <!-- Interactive Impact Equivalence Visualizer -->
-      <section class="mt-6 animate-enter stagger-3 rounded-[32px] border border-[#82eb34]/40 bg-gradient-to-r from-[#def7cd] via-[#eefbe5] to-[#def7cd] p-5 sm:p-6">
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#123802]">
-            <Leaf class="h-4 w-4 text-[#207505]" />
-            Konversi Dampak Nyata ("Setara Dengan...")
-          </div>
-          <router-link to="/leaderboard" class="text-xs font-extrabold text-[#123802] underline decoration-[#82eb34] decoration-2 underline-offset-4 hover:text-[#207505]">
-            Lihat Papan Peringkat →
-          </router-link>
-        </div>
-        <div class="grid gap-3 sm:grid-cols-3">
-          <div class="rounded-2xl bg-white p-4 shadow-xs">
-            <div class="text-xs font-semibold text-slate-500">💧 Air Minum Terselamatkan</div>
-            <div class="mt-1 text-xl font-extrabold text-[#123802]">
-              <AnimatedNumber :value="impactEquiv.gallons" suffix=" galon" />
-            </div>
-            <div class="text-[11px] text-slate-400">Setara galon air minum ukuran 19 liter</div>
-          </div>
-          <div class="rounded-2xl bg-white p-4 shadow-xs">
-            <div class="text-xs font-semibold text-slate-500">🌳 Serapan Karbon Pohon</div>
-            <div class="mt-1 text-xl font-extrabold text-[#207505]">
-              <AnimatedNumber :value="impactEquiv.trees" suffix=" pohon/thn" />
-            </div>
-            <div class="text-[11px] text-slate-400">Estimasi serapan CO₂e pohon dewasa</div>
-          </div>
-          <div class="rounded-2xl bg-white p-4 shadow-xs">
-            <div class="text-xs font-semibold text-slate-500">🛵 Energi Biodiesel Bersih</div>
-            <div class="mt-1 text-xl font-extrabold text-[#123802]">
-              <AnimatedNumber :value="impactEquiv.biofuelKm" suffix=" km" />
-            </div>
-            <div class="text-[11px] text-slate-400">Jarak tempuh kendaraan ramah lingkungan</div>
-          </div>
-        </div>
-      </section>
-
       <!-- Quick Actions & Live Activity -->
       <section class="mt-6 grid gap-5 lg:grid-cols-12">
         <div class="wise-card animate-enter stagger-3 rounded-[32px] p-6 lg:col-span-5">
-          <h2 class="text-base font-extrabold text-[#0e0f0c]">Aksi Cepat Peran</h2>
-          <p class="mb-4 text-xs text-slate-500">Pintasan operasional utama sesuai hak akses Anda</p>
+          <h2 class="text-base font-extrabold text-[#0e0f0c]">Aksi Cepat</h2>
+          <p class="mb-4 text-xs text-slate-500">Pintasan utama untuk peran {{ dashboard.activeRole.label }}</p>
 
           <div class="space-y-3">
             <router-link
@@ -506,7 +544,7 @@ watch(
 
     <!-- Shareable Eco-Impact Certificate Modal -->
     <ImpactCertificateModal
-      v-if="dashboard"
+      v-if="dashboard && isDonorRole"
       :open="showCertModal"
       :display-name="auth.actor?.display_name || 'Pengguna JelantahKu'"
       :role-label="dashboard.activeRole.label"

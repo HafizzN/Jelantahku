@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
+import { CORE_DEMO_ROLES } from "../lib/core-roles";
 import { useAuthStore } from "../stores/auth";
 import {
   Search,
@@ -68,7 +69,7 @@ const allItems = computed<PaletteItem[]>(() => {
     { id: "akun", group: "Navigasi", label: "Profil Akun Saya", subtitle: "Ubah nama tampilan & info akun", icon: UserCircle, run: () => router.push("/akun") },
   ];
 
-  const demos: PaletteItem[] = auth.demoAccounts.map((acc) => ({
+  const demos: PaletteItem[] = CORE_DEMO_ROLES.map((acc) => ({
     id: `demo-${acc.roleKey}`,
     group: "Ganti Role Demo (1 Klik)",
     label: acc.roleLabel,
