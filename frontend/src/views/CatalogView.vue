@@ -2,7 +2,6 @@
 import { onMounted, ref } from "vue";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
-import JelantahReactiveSimulator from "../components/JelantahReactiveSimulator.vue";
 import { Gift, Sparkles } from "lucide-vue-next";
 
 const auth = useAuthStore();
@@ -42,10 +41,6 @@ onMounted(loadOffers);
       </span>
       <h1 class="mt-2 text-2xl font-extrabold text-[#0e0f0c]">Katalog Promo Green Points</h1>
       <p class="mt-1 text-sm text-slate-600">Tukarkan Green Points Anda menjadi voucher QR siap pakai di mitra UMKM lokal.</p>
-    </div>
-
-    <div class="mb-7">
-      <JelantahReactiveSimulator />
     </div>
 
     <div v-if="msg" class="mb-4 rounded-2xl border border-[#82eb34] bg-[#def7cd] p-3.5 text-xs font-bold text-[#123802]">{{ msg }}</div>
