@@ -65,9 +65,9 @@ export async function handleChatMessage(
     if (!actor) {
       return {
         reply:
-          "Untuk melihat saldo rupiah & Green Points real-time Anda, silakan masuk terlebih dahulu (bisa 1 klik dengan akun Demo 9 Role!).",
+          "Untuk melihat saldo rupiah & Green Points real-time Anda, silakan masuk ke akun JelantahKu terlebih dahulu.",
         suggestions: ["Cek tarif per liter", "Promo UMKM aktif", "Dampak pilot Padang"],
-        actionLink: { label: "Masuk / Coba Demo", to: "/masuk" },
+        actionLink: { label: "Masuk Akun", to: "/masuk" },
         timestamp: now,
       };
     }
@@ -102,9 +102,9 @@ export async function handleChatMessage(
     if (ratesRes.rowCount === 0) {
       return {
         reply:
-          "Saat ini belum ada tarif wilayah aktif di basis data. Klik **Seed Data Demo** di halaman Masuk untuk mengisi data wilayah Kota Padang secara instan!",
-        suggestions: ["Buka halaman Masuk", "Hitung 10 liter jelantah"],
-        actionLink: { label: "Seed Data Demo", to: "/masuk" },
+          "Saat ini tarif wilayah layanan sedang diperbarui oleh tim operasional. Silakan cek kembali beberapa saat lagi.",
+        suggestions: ["Hitung 10 liter jelantah", "Promo UMKM aktif"],
+        actionLink: { label: "Masuk Akun", to: "/masuk" },
         timestamp: now,
       };
     }
@@ -239,8 +239,8 @@ export async function handleChatMessage(
       "Promo UMKM aktif",
     ],
     actionLink: actor
-      ? { label: "Buka Dashboard Role", to: "/dashboard" }
-      : { label: "Masuk / Coba 9 Role", to: "/masuk" },
+      ? { label: "Buka Dashboard Saya", to: "/dashboard" }
+      : { label: "Masuk / Daftar Akun", to: "/masuk" },
     timestamp: now,
   };
 }

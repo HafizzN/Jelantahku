@@ -76,7 +76,7 @@ onMounted(async () => {
             class="btn-lime inline-flex items-center gap-2 px-7 py-3.5 text-sm shadow-md"
           >
             <LayoutDashboard class="h-4 w-4" />
-            {{ auth.isAuthenticated ? "Buka Dashboard Saya" : "Mulai & Coba 5 Peran" }}
+            {{ auth.isAuthenticated ? "Buka Dashboard Saya" : "Mulai Setor Sekarang" }}
             <ArrowRight class="h-4 w-4" />
           </router-link>
 
@@ -214,11 +214,11 @@ onMounted(async () => {
       <div>
         <h2 class="text-2xl font-extrabold text-white">Siap mulai berkontribusi?</h2>
         <p class="mt-1 text-sm text-[#def7cd]/85">
-          Masuk 1 klik untuk mencoba dashboard khusus Rumah Tangga, UMKM, Petugas, Merchant, atau Operator.
+          Daftar gratis dan jadwalkan penjemputan minyak jelantah pertama Anda hari ini.
         </p>
       </div>
       <router-link to="/masuk" class="btn-lime shrink-0 inline-flex items-center gap-2 px-7 py-3.5 text-sm">
-        Masuk Sekarang
+        Masuk / Daftar
         <ArrowRight class="h-4 w-4" />
       </router-link>
     </section>
