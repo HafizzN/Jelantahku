@@ -136,24 +136,36 @@ apiRouter.get("/leaderboard", async (_req, res) => {
 });
 
 apiRouter.get("/seed", async (_req, res) => {
+  if (process.env.NODE_ENV === "production") {
+    res.status(404).json({ ok: false, error: "Not found" });
+    return;
+  }
   await seedDummyData();
   res.json({
     ok: true,
-    message: "Akun dummy untuk seluruh 9 peran berhasil disiapkan.",
+    message: "Data awal berhasil disiapkan.",
     accounts: DUMMY_ACCOUNTS,
   });
 });
 
 apiRouter.post("/seed", async (_req, res) => {
+  if (process.env.NODE_ENV === "production") {
+    res.status(404).json({ ok: false, error: "Not found" });
+    return;
+  }
   await seedDummyData();
   res.json({
     ok: true,
-    message: "Akun dummy untuk seluruh 9 peran berhasil disiapkan.",
+    message: "Data awal berhasil disiapkan.",
     accounts: DUMMY_ACCOUNTS,
   });
 });
 
 apiRouter.get("/auth/demo-accounts", (_req, res) => {
+  if (process.env.NODE_ENV === "production") {
+    res.status(404).json({ ok: false, error: "Not found" });
+    return;
+  }
   res.json({ accounts: DUMMY_ACCOUNTS });
 });
 

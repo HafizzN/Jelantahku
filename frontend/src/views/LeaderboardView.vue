@@ -133,7 +133,7 @@ onMounted(loadLeaderboard);
       </div>
 
       <div v-if="filtered.length === 0" class="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500">
-        Belum ada data peringkat. Klik Seed Data Demo di halaman Masuk untuk melihat simulasi peringkat!
+        Belum ada data peringkat tercatat saat ini.
       </div>
 
       <div v-else class="space-y-3">

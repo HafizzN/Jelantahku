@@ -2,9 +2,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { apiFetch } from "../lib/api";
-import { CORE_DEMO_ROLES } from "../lib/core-roles";
 import { useAuthStore } from "../stores/auth";
-import { useToastStore } from "../stores/toast";
 import AnimatedNumber from "../components/AnimatedNumber.vue";
 import SparklineChart from "../components/SparklineChart.vue";
 import AreaTrendChart from "../components/AreaTrendChart.vue";
@@ -39,19 +37,15 @@ import {
   Download,
   RefreshCw,
   Lightbulb,
-  Layers,
 } from "lucide-vue-next";
 
 const auth = useAuthStore();
-const toast = useToastStore();
 const router = useRouter();
 
 const dashboard = ref<any>(null);
 const selectedRole = ref<string | undefined>(undefined);
 const loading = ref(true);
-const switchingDemo = ref<string | null>(null);
 const error = ref("");
-const showDemoSwitcher = ref(false);
 const showCertModal = ref(false);
 
 function formatKpiText(kpi: any) {
@@ -133,23 +127,6 @@ async function loadDashboard(role?: string) {
     error.value = err?.message || "Gagal memuat dashboard";
   } finally {
     loading.value = false;
-  }
-}
-
-async function switchToDemoRole(email: string, password: string, targetRoleKey: string) {
-  switchingDemo.value = targetRoleKey;
-  try {
-    await auth.login(email, password);
-    showDemoSwitcher.value = false;
-    await loadDashboard(targetRoleKey);
-    toast.show(`Dashboard ${dashboard.value?.activeRole?.label || targetRoleKey}`, {
-      detail: "Tampilan disesuaikan dengan peran aktif.",
-      variant: "info",
-    });
-  } catch (err: any) {
-    error.value = err?.message || "Gagal berpindah peran";
-  } finally {
-    switchingDemo.value = null;
   }
 }
 
@@ -235,13 +212,6 @@ watch(
           </router-link>
 
           <button
-            @click="showDemoSwitcher = !showDemoSwitcher"
-            class="flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 transition cursor-pointer"
-          >
-            <Layers class="h-4 w-4 text-[#82eb34]" /> Ganti Role
-          </button>
-
-          <button
             @click="loadDashboard(selectedRole)"
             :disabled="loading"
             class="rounded-full border border-white/20 bg-white/10 p-2.5 text-white hover:bg-white/20 transition cursor-pointer"
@@ -252,30 +222,6 @@ watch(
         </div>
       </div>
     </section>
-
-    <!-- 5-ROLE DEMO SWITCHER -->
-    <transition name="page">
-      <div v-if="showDemoSwitcher" class="wise-card rounded-[28px] p-5 border-[#82eb34]">
-        <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
-          <button
-            v-for="acc in CORE_DEMO_ROLES"
-            :key="acc.roleKey"
-            @click="switchToDemoRole(acc.email, acc.password, acc.roleKey)"
-            :disabled="Boolean(switchingDemo)"
-            class="flex items-center justify-between rounded-2xl border p-3 text-left transition cursor-pointer"
-            :class="roleKey === acc.roleKey ? 'border-[#123802] bg-[#def7cd]' : 'border-slate-200 bg-[#f8fdf5] hover:border-[#82eb34]'"
-          >
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-[#123802]">{{ acc.shortLabel }}</div>
-              <div class="truncate text-[11px] text-slate-600">{{ acc.displayName }}</div>
-            </div>
-            <span class="ml-2 shrink-0 rounded-full bg-[#123802] px-2.5 py-0.5 text-[10px] font-bold text-[#82eb34]">
-              {{ switchingDemo === acc.roleKey ? "..." : roleKey === acc.roleKey ? "Aktif" : "Buka" }}
-            </span>
-          </button>
-        </div>
-      </div>
-    </transition>
 
     <div v-if="error" class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{{ error }}</div>
 
