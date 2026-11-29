@@ -12,6 +12,7 @@
 | 2 | **Wandi Akbar Zein** | `23367053` |
 | 3 | **Dea Anantha Putri** | `23367011` |
 | 4 | **Muhammad Ikhwan Alwavy** | `24367018` |
+| 5 | **Gian Agra Prana** | `23367022` |
 
 ---
 
