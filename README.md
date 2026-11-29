@@ -8,10 +8,10 @@
 
 | No | Nama Anggota | NIM |
 | :-: | --- | --- |
-| 1 | **Wandi Akbar Zein** | `23367053` |
-| 2 | **Dea Anantha Putri** | `23367011` |
-| 3 | **Muhammad Ikhwan Alwavy** | `24367018` |
-| 4 | **Hafizul Hanif** | `23367025` |
+| 1 | **Hafizul Hanif** | `23367025` |
+| 2 | **Wandi Akbar Zein** | `23367053` |
+| 3 | **Dea Anantha Putri** | `23367011` |
+| 4 | **Muhammad Ikhwan Alwavy** | `24367018` |
 
 ---
 
