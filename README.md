@@ -4,6 +4,17 @@
 
 ---
 
+## 👥 Tugas Kelompok 4 — Tim 4
+
+| No | Nama Anggota | NIM |
+| :-: | --- | --- |
+| 1 | **Wandi Akbar Zein** | `23367053` |
+| 2 | **Dea Anantha Putri** | `23367011` |
+| 3 | **Muhammad Ikhwan Alwavy** | `24367018` |
+| 4 | **Hafizul Hanif** | `23367025` |
+
+---
+
 ## 🛠️ Tech Stack
 
 | Lapisan | Teknologi |
