@@ -40,14 +40,14 @@ onMounted(loadOffers);
         <AppIcon name="groceries" :size="30" />
       </div>
       <div>
-        <span class="inline-block rounded-full bg-[#def7cd] px-3 py-0.5 text-[11px] font-extrabold text-[#123802]">
+        <span class="inline-block rounded-full bg-[#FEF3C7] px-3 py-0.5 text-[11px] font-extrabold text-[#133C2D]">
           Merchant UMKM Mitra
         </span>
-        <h1 class="mt-1 text-2xl font-extrabold text-[#0e0f0c]">Katalog Promo Green Points</h1>
+        <h1 class="mt-1 text-2xl font-extrabold text-[#133C2D]">Katalog Promo Green Points</h1>
       </div>
     </div>
 
-    <div v-if="msg" class="mb-4 rounded-2xl border border-[#82eb34] bg-[#def7cd] p-3.5 text-xs font-bold text-[#123802]">{{ msg }}</div>
+    <div v-if="msg" class="mb-4 rounded-2xl border border-[#E59A24] bg-[#FEF3C7] p-3.5 text-xs font-bold text-[#133C2D]">{{ msg }}</div>
     <div v-if="err" class="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-medium text-rose-800">{{ err }}</div>
 
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -59,17 +59,17 @@ onMounted(loadOffers);
       >
         <div>
           <div class="flex items-center justify-between gap-2">
-            <span class="rounded-full bg-[#def7cd] px-3 py-1 text-[11px] font-extrabold text-[#123802]">
+            <span class="rounded-full bg-[#FEF3C7] px-3 py-1 text-[11px] font-extrabold text-[#133C2D]">
               {{ offer.merchant_name }}
             </span>
             <span class="text-xs font-mono font-bold text-slate-500">Stok: {{ offer.remaining }}</span>
           </div>
-          <h3 class="mt-3 text-base font-extrabold text-[#0e0f0c]">{{ offer.title }}</h3>
+          <h3 class="mt-3 text-base font-extrabold text-[#133C2D]">{{ offer.title }}</h3>
           <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">{{ offer.terms }}</p>
         </div>
 
         <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-          <div class="flex items-center gap-1.5 text-sm font-extrabold text-[#123802]">
+          <div class="flex items-center gap-1.5 text-sm font-extrabold text-[#133C2D]">
             <AppIcon name="gift" :size="18" />
             {{ offer.price_points }} pts
           </div>
@@ -81,7 +81,7 @@ onMounted(loadOffers);
           >
             {{ busyId === offer.id ? "Menukar..." : "Tukar Poin" }}
           </button>
-          <router-link v-else to="/masuk" class="rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-[#0e0f0c]">
+          <router-link v-else to="/masuk" class="rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-[#133C2D]">
             Masuk untuk Tukar
           </router-link>
         </div>

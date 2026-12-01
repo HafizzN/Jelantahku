@@ -25,8 +25,8 @@ withDefaults(
     </div>
 
     <div v-if="showText" class="flex flex-col">
-      <span class="text-xl font-extrabold tracking-tight text-[#0e0f0c] leading-none">
-        Jelantah<span class="text-[#207505]">Ku</span>
+      <span class="text-xl font-extrabold tracking-tight text-[#133C2D] leading-none">
+        Jelantah<span class="text-[#E59A24]">Ku</span>
       </span>
       <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-1">
         Ekonomi Sirkular Minyak

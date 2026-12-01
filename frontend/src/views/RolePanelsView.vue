@@ -68,7 +68,7 @@ watch(panelType, loadPanel);
 
 <template>
   <div class="mx-auto max-w-[1280px] px-6 py-8 md:px-10">
-    <div v-if="msg" class="mb-4 rounded-2xl border border-[#82eb34] bg-[#def7cd] p-3.5 text-xs font-bold text-[#123802]">{{ msg }}</div>
+    <div v-if="msg" class="mb-4 rounded-2xl border border-[#E59A24] bg-[#FEF3C7] p-3.5 text-xs font-bold text-[#133C2D]">{{ msg }}</div>
     <div v-if="err" class="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-medium text-rose-800">{{ err }}</div>
 
     <!-- PANEL PETUGAS -->
@@ -76,7 +76,7 @@ watch(panelType, loadPanel);
       <div class="mb-6 flex items-center gap-3">
         <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="refugees" :size="30" /></div>
         <div>
-          <h1 class="text-2xl font-extrabold text-[#0e0f0c]">Panel Petugas Lapangan</h1>
+          <h1 class="text-2xl font-extrabold text-[#133C2D]">Panel Petugas Lapangan</h1>
           <p class="text-xs text-slate-600">Kelola perjalanan penjemputan & catat pengukuran volumetrik di lokasi.</p>
         </div>
       </div>
@@ -84,10 +84,10 @@ watch(panelType, loadPanel);
         <div v-for="t in data.tasks" :key="t.id" class="wise-card rounded-[28px] p-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-base font-extrabold text-[#0e0f0c]">{{ t.donor_name }}</span>
-              <span class="ml-2 rounded-full bg-[#def7cd] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#123802]">{{ t.status }}</span>
+              <span class="text-base font-extrabold text-[#133C2D]">{{ t.donor_name }}</span>
+              <span class="ml-2 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#133C2D]">{{ t.status }}</span>
             </div>
-            <span class="font-mono text-xs font-bold text-[#123802]">{{ t.zone_name }} · Est. {{ Number(t.estimated_l).toFixed(1) }} L</span>
+            <span class="font-mono text-xs font-bold text-[#133C2D]">{{ t.zone_name }} · Est. {{ Number(t.estimated_l).toFixed(1) }} L</span>
           </div>
           <p class="mt-1.5 text-xs text-slate-600">Alamat: {{ t.address_private }}</p>
           <div class="mt-4 flex flex-wrap items-center gap-3">
@@ -95,8 +95,8 @@ watch(panelType, loadPanel);
               Mulai Perjalanan (En Route)
             </button>
             <div v-if="t.status === 'en_route'" class="flex flex-wrap items-center gap-2">
-              <input v-model.number="inspectMap[t.id].offered" type="number" step="0.5" placeholder="Diserahkan (L)" class="w-28 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0e0f0c]" />
-              <input v-model.number="inspectMap[t.id].accepted" type="number" step="0.5" placeholder="Diterima (L)" class="w-28 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0e0f0c]" />
+              <input v-model.number="inspectMap[t.id].offered" type="number" step="0.5" placeholder="Diserahkan (L)" class="w-28 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#133C2D]" />
+              <input v-model.number="inspectMap[t.id].accepted" type="number" step="0.5" placeholder="Diterima (L)" class="w-28 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#133C2D]" />
               <button
                 @click="
                   runAction(
@@ -128,30 +128,30 @@ watch(panelType, loadPanel);
       <div class="mb-6 flex items-center gap-3">
         <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="canned-food" :size="30" /></div>
         <div>
-          <h1 class="text-2xl font-extrabold text-[#0e0f0c]">{{ data.organization?.org_name }}</h1>
+          <h1 class="text-2xl font-extrabold text-[#133C2D]">{{ data.organization?.org_name }}</h1>
           <p class="text-xs text-slate-600">Kelola staf dapur, saldo usaha, dan status Green Badge.</p>
         </div>
       </div>
       <div class="grid gap-5 lg:grid-cols-2">
         <div class="wise-card rounded-[28px] p-6">
-          <h2 class="text-base font-extrabold text-[#0e0f0c] mb-3">Anggota Tim Dapur</h2>
+          <h2 class="text-base font-extrabold text-[#133C2D] mb-3">Anggota Tim Dapur</h2>
           <div class="space-y-2 mb-4">
-            <div v-for="s in data.staff" :key="s.user_id" class="flex items-center justify-between rounded-2xl bg-[#f8fdf5] border border-slate-100 px-4 py-2.5 text-xs">
+            <div v-for="s in data.staff" :key="s.user_id" class="flex items-center justify-between rounded-2xl bg-[#FAF9F6] border border-slate-100 px-4 py-2.5 text-xs">
               <div>
-                <div class="font-bold text-[#0e0f0c]">{{ s.display_name }}</div>
+                <div class="font-bold text-[#133C2D]">{{ s.display_name }}</div>
                 <div class="text-slate-500">{{ s.email }}</div>
               </div>
-              <span class="rounded-full bg-[#def7cd] px-2.5 py-0.5 font-extrabold uppercase text-[#123802]">{{ s.role }}</span>
+              <span class="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 font-extrabold uppercase text-[#133C2D]">{{ s.role }}</span>
             </div>
           </div>
           <form v-if="data.role === 'owner'" @submit.prevent="runAction(() => apiFetch('/culinary/staff', { method: 'POST', body: JSON.stringify({ email: staffEmail }) }), 'Staf dapur berhasil ditambahkan!'); staffEmail = ''" class="flex gap-2">
-            <input v-model="staffEmail" type="email" required placeholder="Email akun staf..." class="flex-1 rounded-2xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-[#0e0f0c]" />
+            <input v-model="staffEmail" type="email" required placeholder="Email akun staf..." class="flex-1 rounded-2xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-[#133C2D]" />
             <button class="btn-lime px-4 py-2 text-xs cursor-pointer">Tambah Staf</button>
           </form>
         </div>
         <div class="wise-card rounded-[28px] p-6">
-          <h2 class="text-base font-extrabold text-[#0e0f0c] mb-2">Status Green Badge Publik</h2>
-          <p v-if="data.badge" class="text-xs font-semibold text-[#123802]">
+          <h2 class="text-base font-extrabold text-[#133C2D] mb-2">Status Green Badge Publik</h2>
+          <p v-if="data.badge" class="text-xs font-semibold text-[#133C2D]">
             Kode Publik: <code class="font-mono">{{ data.badge.public_code }}</code> · Berlaku hingga {{ new Date(data.badge.valid_until).toLocaleDateString("id-ID") }}
           </p>
           <p v-else class="text-xs text-slate-500">Belum ada Green Badge aktif. Lanjutkan setoran rutin agar otomatis dievaluasi.</p>
@@ -164,14 +164,14 @@ watch(panelType, loadPanel);
       <div class="mb-6 flex items-center gap-3">
         <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="groceries" :size="30" /></div>
         <div>
-          <h1 class="text-2xl font-extrabold text-[#0e0f0c]">Panel Merchant · {{ data.merchant?.org_name }}</h1>
+          <h1 class="text-2xl font-extrabold text-[#133C2D]">Panel Merchant · {{ data.merchant?.org_name }}</h1>
           <p class="text-xs text-slate-600">Validasi token QR pelanggan di kasir & pantau promo aktif.</p>
         </div>
       </div>
       <div class="grid gap-5 lg:grid-cols-2">
         <div class="wise-card rounded-[28px] p-6 space-y-3">
-          <h2 class="text-base font-extrabold text-[#0e0f0c]">Validasi & Gunakan Voucher QR</h2>
-          <input v-model="qrInput" placeholder="Tempel token QR voucher (v1.uuid.sig)..." class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-mono text-[#0e0f0c]" />
+          <h2 class="text-base font-extrabold text-[#133C2D]">Validasi & Gunakan Voucher QR</h2>
+          <input v-model="qrInput" placeholder="Tempel token QR voucher (v1.uuid.sig)..." class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-mono text-[#133C2D]" />
           <div class="flex gap-2">
             <button @click="runAction(() => apiFetch('/vouchers/validate', { method: 'POST', body: JSON.stringify({ tokenOrCode: qrInput, confirmUse: false }) }), 'Voucher VALID dan siap dipakai!')" class="btn-forest px-4 py-2 text-xs cursor-pointer">
               Cek Validitas
@@ -182,11 +182,11 @@ watch(panelType, loadPanel);
           </div>
         </div>
         <div class="wise-card rounded-[28px] p-6">
-          <h2 class="text-base font-extrabold text-[#0e0f0c] mb-3">Daftar Promo Anda</h2>
+          <h2 class="text-base font-extrabold text-[#133C2D] mb-3">Daftar Promo Anda</h2>
           <div class="space-y-2">
-            <div v-for="o in data.offers" :key="o.id" class="flex items-center justify-between rounded-2xl bg-[#f8fdf5] border border-slate-100 px-4 py-2.5 text-xs">
-              <span class="font-bold text-[#0e0f0c]">{{ o.title }}</span>
-              <span class="font-mono font-bold text-[#123802]">{{ o.price_points }} pts · Stok {{ o.remaining }}</span>
+            <div v-for="o in data.offers" :key="o.id" class="flex items-center justify-between rounded-2xl bg-[#FAF9F6] border border-slate-100 px-4 py-2.5 text-xs">
+              <span class="font-bold text-[#133C2D]">{{ o.title }}</span>
+              <span class="font-mono font-bold text-[#133C2D]">{{ o.price_points }} pts · Stok {{ o.remaining }}</span>
             </div>
           </div>
         </div>
@@ -198,15 +198,15 @@ watch(panelType, loadPanel);
       <div class="mb-6 flex items-center gap-3">
         <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="environment" :size="30" /></div>
         <div>
-          <h1 class="text-2xl font-extrabold text-[#0e0f0c]">Panel Fasilitas Pengolah Biofuel</h1>
+          <h1 class="text-2xl font-extrabold text-[#133C2D]">Panel Fasilitas Pengolah Biofuel</h1>
           <p class="text-xs text-slate-600">Konfirmasi penerimaan batch UCO dan unggah tanda terima digital.</p>
         </div>
       </div>
       <div class="space-y-4">
         <div v-for="b in data.batches" :key="b.id" class="wise-card rounded-[28px] p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div class="text-base font-extrabold text-[#0e0f0c]">{{ b.batch_code }} · {{ String(b.pathway).toUpperCase() }}</div>
-            <div class="text-xs text-slate-600">Dikirim: {{ Number(b.sent_l).toFixed(1) }} L · Status: <strong class="text-[#123802] uppercase">{{ b.status }}</strong></div>
+            <div class="text-base font-extrabold text-[#133C2D]">{{ b.batch_code }} · {{ String(b.pathway).toUpperCase() }}</div>
+            <div class="text-xs text-slate-600">Dikirim: {{ Number(b.sent_l).toFixed(1) }} L · Status: <strong class="text-[#133C2D] uppercase">{{ b.status }}</strong></div>
           </div>
           <button v-if="b.status === 'sent'" @click="runAction(() => apiFetch(`/shipments/${b.id}/receive`, { method: 'POST', body: JSON.stringify({ acceptedL: Number(b.sent_l), rejectedL: 0, evidenceContent: `Berita Acara ${b.batch_code}` }) }), `Batch ${b.batch_code} berhasil diterima!`)" class="btn-lime flex items-center gap-1.5 px-4 py-2 text-xs cursor-pointer">
             <CheckCircle2 class="h-4 w-4" /> Konfirmasi Terima Batch
@@ -221,7 +221,7 @@ watch(panelType, loadPanel);
         <div class="flex items-center gap-3">
           <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="event" :size="30" /></div>
           <div>
-            <h1 class="text-2xl font-extrabold text-[#0e0f0c]">Panel Operasional, Keuangan & Penelaah</h1>
+            <h1 class="text-2xl font-extrabold text-[#133C2D]">Panel Operasional, Keuangan & Penelaah</h1>
             <p class="text-xs text-slate-600">Tugaskan petugas, selesaikan payout, dan ekspor rekonsiliasi.</p>
           </div>
         </div>
@@ -232,15 +232,15 @@ watch(panelType, loadPanel);
 
       <div class="grid gap-5 lg:grid-cols-2">
         <div class="wise-card rounded-[28px] p-6">
-          <h2 class="text-base font-extrabold text-[#0e0f0c] mb-3">Antrean Setoran & Penugasan</h2>
+          <h2 class="text-base font-extrabold text-[#133C2D] mb-3">Antrean Setoran & Penugasan</h2>
           <div class="space-y-3">
-            <div v-for="d in data.deposits.slice(0, 10)" :key="d.id" class="rounded-2xl bg-[#f8fdf5] border border-slate-100 p-3.5 text-xs">
+            <div v-for="d in data.deposits.slice(0, 10)" :key="d.id" class="rounded-2xl bg-[#FAF9F6] border border-slate-100 p-3.5 text-xs">
               <div class="flex items-center justify-between">
-                <span class="font-bold text-[#0e0f0c]">{{ d.donor_name }} · {{ d.zone_name }}</span>
-                <span class="rounded-full bg-[#def7cd] px-2.5 py-0.5 uppercase text-[#123802] font-extrabold text-[10px]">{{ d.status }}</span>
+                <span class="font-bold text-[#133C2D]">{{ d.donor_name }} · {{ d.zone_name }}</span>
+                <span class="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 uppercase text-[#133C2D] font-extrabold text-[10px]">{{ d.status }}</span>
               </div>
               <div v-if="data.permissions?.canOps && d.status === 'requested'" class="mt-2 flex gap-2">
-                <select v-model="assignMap[d.id]" class="flex-1 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0e0f0c]">
+                <select v-model="assignMap[d.id]" class="flex-1 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#133C2D]">
                   <option value="" disabled>Pilih Petugas...</option>
                   <option v-for="c in data.collectors" :key="c.id" :value="c.id">{{ c.display_name }}</option>
                 </select>
@@ -253,11 +253,11 @@ watch(panelType, loadPanel);
         </div>
 
         <div class="wise-card rounded-[28px] p-6">
-          <h2 class="text-base font-extrabold text-[#0e0f0c] mb-3">Antrean Payout Keuangan</h2>
+          <h2 class="text-base font-extrabold text-[#133C2D] mb-3">Antrean Payout Keuangan</h2>
           <div class="space-y-3">
-            <div v-for="p in data.payouts.slice(0, 10)" :key="p.id" class="flex items-center justify-between rounded-2xl bg-[#f8fdf5] border border-slate-100 p-3.5 text-xs">
+            <div v-for="p in data.payouts.slice(0, 10)" :key="p.id" class="flex items-center justify-between rounded-2xl bg-[#FAF9F6] border border-slate-100 p-3.5 text-xs">
               <div>
-                <div class="font-bold text-[#0e0f0c]">{{ p.donor_name }}</div>
+                <div class="font-bold text-[#133C2D]">{{ p.donor_name }}</div>
                 <div class="text-slate-500">Rp {{ Number(p.amount).toLocaleString("id-ID") }} · {{ p.status }}</div>
               </div>
               <button v-if="data.permissions?.canFinance && ['held', 'processing', 'review'].includes(p.status)" @click="runAction(() => apiFetch(`/payouts/${p.id}/resolve`, { method: 'POST', body: JSON.stringify({ outcome: 'paid', externalRef: `TRF-${Date.now()}` }) }), 'Payout ditandai TERBAYAR!')" class="btn-lime px-3.5 py-1.5 text-xs cursor-pointer">
@@ -273,17 +273,17 @@ watch(panelType, loadPanel);
     <template v-else>
       <div class="max-w-lg mx-auto wise-card rounded-[32px] p-6">
         <div class="flex items-center gap-3 mb-4">
-          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f4fcf0]"><AppIcon name="old-people" :size="28" /></div>
-          <h1 class="text-xl font-extrabold text-[#0e0f0c]">Profil Akun Saya</h1>
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FAF9F6]"><AppIcon name="old-people" :size="28" /></div>
+          <h1 class="text-xl font-extrabold text-[#133C2D]">Profil Akun Saya</h1>
         </div>
         <form @submit.prevent="runAction(async () => { await apiFetch('/auth/profile', { method: 'PATCH', body: JSON.stringify({ displayName: profileName }) }); await auth.fetchMe(); }, 'Profil berhasil diperbarui!')" class="space-y-4">
           <div>
-            <label class="mb-1 block text-xs font-bold text-[#0e0f0c]">Email</label>
+            <label class="mb-1 block text-xs font-bold text-[#133C2D]">Email</label>
             <input :value="auth.actor?.email" disabled class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-bold text-[#0e0f0c]">Nama Tampilan</label>
-            <input v-model="profileName" required class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0e0f0c]" />
+            <label class="mb-1 block text-xs font-bold text-[#133C2D]">Nama Tampilan</label>
+            <input v-model="profileName" required class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#133C2D]" />
           </div>
           <button class="btn-lime w-full py-2.5 text-sm cursor-pointer">Simpan Perubahan</button>
         </form>

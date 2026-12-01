@@ -93,18 +93,18 @@ const isMerchantRole = computed(() => roleKey.value === "merchant");
 const isOperatorRole = computed(() => ["operator", "finance", "reviewer", "processor"].includes(roleKey.value));
 
 const accentHexMap: Record<string, string> = {
-  household: "#207505",
+  household: "#E59A24",
   culinary_owner: "#b45309",
   culinary_staff: "#0f766e",
   collector: "#0369a1",
   merchant: "#6d28d9",
   processor: "#be123c",
-  operator: "#123802",
+  operator: "#133C2D",
   finance: "#b45309",
   reviewer: "#0f766e",
 };
 
-const activeAccentHex = computed(() => accentHexMap[roleKey.value] || "#123802");
+const activeAccentHex = computed(() => accentHexMap[roleKey.value] || "#133C2D");
 
 const impactEquiv = computed(() => {
   const kpi0 = dashboard.value?.kpis?.[0];
@@ -133,7 +133,7 @@ async function loadDashboard(role?: string) {
 
 function statusPillClass(status: string) {
   const s = String(status || "").toLowerCase();
-  if (["credited", "paid", "used", "received", "active"].includes(s)) return "bg-[#def7cd] text-[#123802]";
+  if (["credited", "paid", "used", "received", "active"].includes(s)) return "bg-[#FEF3C7] text-[#133C2D]";
   if (["assigned", "en_route", "awaiting_approval", "sent", "issued", "held", "processing"].includes(s)) return "bg-amber-100 text-amber-900";
   if (["requested", "draft", "open"].includes(s)) return "bg-slate-100 text-slate-700";
   return "bg-rose-100 text-rose-800";
@@ -166,15 +166,15 @@ watch(
           : isMerchantRole
             ? 'bg-gradient-to-br from-[#3b0764] via-[#4c1d95] to-[#2e1065] text-white'
             : roleKey === 'culinary_owner'
-              ? 'bg-gradient-to-br from-[#451a03] via-[#78350f] to-[#123802] text-white'
+              ? 'bg-gradient-to-br from-[#451a03] via-[#78350f] to-[#133C2D] text-white'
               : 'wise-card-forest'
       "
     >
       <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#82eb34] px-3 py-1 text-[11px] font-extrabold text-[#123802]">
-              <span class="h-1.5 w-1.5 rounded-full bg-[#123802] live-pulse-dot"></span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#E59A24] px-3 py-1 text-[11px] font-extrabold text-[#133C2D]">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#133C2D] live-pulse-dot"></span>
               {{ dashboard?.activeRole?.label || auth.actor?.display_name }}
             </span>
             <span v-if="dashboard?.activeRole?.orgName" class="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-white/90">
@@ -197,7 +197,7 @@ watch(
           <button
             v-if="isDonorRole"
             @click="showCertModal = true"
-            class="flex items-center gap-1.5 rounded-full border border-[#82eb34]/60 bg-[#82eb34]/15 px-4 py-2.5 text-xs font-extrabold text-[#82eb34] hover:bg-[#82eb34] hover:text-[#123802] transition cursor-pointer"
+            class="flex items-center gap-1.5 rounded-full border border-[#E59A24]/60 bg-[#E59A24]/15 px-4 py-2.5 text-xs font-extrabold text-[#E59A24] hover:bg-[#E59A24] hover:text-[#133C2D] transition cursor-pointer"
           >
             <Award class="h-4 w-4" /> Sertifikat PNG
           </button>
@@ -240,14 +240,14 @@ watch(
           :class="`stagger-${idx + 1}`"
         >
           <div class="flex items-center justify-between gap-2">
-            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f4fcf0] ring-1 ring-[#def7cd]">
+            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FAF9F6] ring-1 ring-[#FEF3C7]">
               <AppIcon :name="kpi.icon" :size="26" />
             </div>
             <SparklineChart :data="kpi.sparkline" :color="activeAccentHex" :height="32" />
           </div>
 
           <div class="mt-3.5 text-xs font-semibold text-slate-500">{{ kpi.label }}</div>
-          <div class="mt-0.5 text-2xl font-extrabold tracking-tight text-[#0e0f0c]">
+          <div class="mt-0.5 text-2xl font-extrabold tracking-tight text-[#133C2D]">
             <AnimatedNumber
               :value="kpi.value"
               :decimals="kpi.decimals || 0"
@@ -255,7 +255,7 @@ watch(
               :suffix="kpi.suffix || ''"
             />
           </div>
-          <div class="mt-2 text-[11px] font-bold" :class="kpi.deltaPositive ? 'text-[#207505]' : 'text-amber-700'">
+          <div class="mt-2 text-[11px] font-bold" :class="kpi.deltaPositive ? 'text-[#E59A24]' : 'text-amber-700'">
             {{ kpi.delta }}
           </div>
         </div>
@@ -265,8 +265,8 @@ watch(
       <section class="grid gap-5 lg:grid-cols-12">
         <div class="wise-card animate-enter stagger-2 rounded-[28px] p-6 lg:col-span-7">
           <div class="mb-4 flex items-center justify-between">
-            <h2 class="text-base font-extrabold text-[#0e0f0c]">{{ dashboard.usageSeries.title }}</h2>
-            <span class="rounded-full bg-[#def7cd] px-3 py-1 text-[11px] font-bold text-[#123802]">6 Bulan</span>
+            <h2 class="text-base font-extrabold text-[#133C2D]">{{ dashboard.usageSeries.title }}</h2>
+            <span class="rounded-full bg-[#FEF3C7] px-3 py-1 text-[11px] font-bold text-[#133C2D]">6 Bulan</span>
           </div>
           <AreaTrendChart
             :labels="dashboard.usageSeries.labels"
@@ -281,11 +281,11 @@ watch(
 
         <div class="wise-card animate-enter stagger-3 rounded-[28px] p-6 lg:col-span-5 flex flex-col justify-between gap-5">
           <div>
-            <h2 class="mb-4 text-base font-extrabold text-[#0e0f0c]">{{ dashboard.breakdown.title }}</h2>
+            <h2 class="mb-4 text-base font-extrabold text-[#133C2D]">{{ dashboard.breakdown.title }}</h2>
             <DonutChart :items="dashboard.breakdown.items" />
           </div>
 
-          <div v-if="dashboard.insights?.[0]" class="flex items-start gap-2.5 rounded-2xl bg-[#f4fcf0] p-3.5 border border-[#def7cd] text-xs text-[#123802]">
+          <div v-if="dashboard.insights?.[0]" class="flex items-start gap-2.5 rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#FEF3C7] text-xs text-[#133C2D]">
             <AppIcon name="info" :size="18" class="mt-0.5" />
             <span class="font-medium leading-relaxed">{{ dashboard.insights[0] }}</span>
           </div>
@@ -296,14 +296,14 @@ watch(
       <!-- Penyetor & UMKM Kuliner: Konversi Dampak Nyata -->
       <section
         v-if="isDonorRole"
-        class="animate-enter stagger-3 rounded-[28px] border border-[#82eb34]/45 bg-[#def7cd] p-5 sm:p-6"
+        class="animate-enter stagger-3 rounded-[28px] border border-white/85 bg-[#FEF3C7]/75 backdrop-blur-md p-5 sm:p-6 shadow-[0_12px_30px_-12px_rgba(19,60,45,0.12)]"
       >
         <div class="mb-3 flex items-center justify-between">
-          <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#123802]">
-            <Leaf class="h-4 w-4 text-[#207505]" />
+          <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#133C2D]">
+            <Leaf class="h-4 w-4 text-[#E59A24]" />
             Dampak Nyata Anda Setara Dengan
           </div>
-          <router-link to="/leaderboard" class="text-xs font-extrabold text-[#123802] hover:underline">
+          <router-link to="/leaderboard" class="text-xs font-extrabold text-[#133C2D] hover:underline">
             Papan Peringkat →
           </router-link>
         </div>
@@ -312,21 +312,21 @@ watch(
             <AppIcon name="water" :size="36" />
             <div>
               <div class="text-xs text-slate-500">Air Minum (19L)</div>
-              <div class="mt-0.5 text-xl font-extrabold text-[#123802]"><AnimatedNumber :value="impactEquiv.gallons" suffix=" galon" /></div>
+              <div class="mt-0.5 text-xl font-extrabold text-[#133C2D]"><AnimatedNumber :value="impactEquiv.gallons" suffix=" galon" /></div>
             </div>
           </div>
           <div class="flex items-center gap-3.5 rounded-2xl bg-white p-4">
             <AppIcon name="environment" :size="36" />
             <div>
               <div class="text-xs text-slate-500">Serapan Karbon</div>
-              <div class="mt-0.5 text-xl font-extrabold text-[#207505]"><AnimatedNumber :value="impactEquiv.trees" suffix=" pohon/thn" /></div>
+              <div class="mt-0.5 text-xl font-extrabold text-[#E59A24]"><AnimatedNumber :value="impactEquiv.trees" suffix=" pohon/thn" /></div>
             </div>
           </div>
           <div class="flex items-center gap-3.5 rounded-2xl bg-white p-4">
             <AppIcon name="economy" :size="36" />
             <div>
               <div class="text-xs text-slate-500">Energi Biodiesel</div>
-              <div class="mt-0.5 text-xl font-extrabold text-[#123802]"><AnimatedNumber :value="impactEquiv.biofuelKm" suffix=" km" /></div>
+              <div class="mt-0.5 text-xl font-extrabold text-[#133C2D]"><AnimatedNumber :value="impactEquiv.biofuelKm" suffix=" km" /></div>
             </div>
           </div>
         </div>
@@ -351,9 +351,9 @@ watch(
       <!-- RECENT ACTIVITY (Full-width clean list) -->
       <section class="wise-card animate-enter stagger-4 rounded-[28px] p-6">
         <div class="mb-4 flex items-center justify-between">
-          <h2 class="text-base font-extrabold text-[#0e0f0c]">Aktivitas Terbaru</h2>
-          <span class="inline-flex items-center gap-1.5 rounded-full bg-[#def7cd] px-3 py-1 text-[11px] font-bold text-[#123802]">
-            <span class="h-1.5 w-1.5 rounded-full bg-[#207505] live-pulse-dot"></span>
+          <h2 class="text-base font-extrabold text-[#133C2D]">Aktivitas Terbaru</h2>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3C7] px-3 py-1 text-[11px] font-bold text-[#133C2D]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#E59A24] live-pulse-dot"></span>
             Live
           </span>
         </div>
@@ -366,11 +366,11 @@ watch(
           <div
             v-for="item in dashboard.recentActivity"
             :key="item.id"
-            class="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-[#f8fdf5] px-4 py-3 transition hover:bg-[#def7cd]/45"
+            class="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-[#FAF9F6] px-4 py-3 transition hover:bg-[#FEF3C7]/45"
           >
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <span class="truncate text-sm font-bold text-[#0e0f0c]">{{ item.title }}</span>
+                <span class="truncate text-sm font-bold text-[#133C2D]">{{ item.title }}</span>
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase" :class="statusPillClass(item.status)">
                   {{ item.status }}
                 </span>
@@ -378,7 +378,7 @@ watch(
               <p class="mt-0.5 truncate text-xs text-slate-500">{{ item.detail }}</p>
             </div>
             <div class="shrink-0 text-right">
-              <div v-if="item.amountLabel" class="font-mono text-xs font-extrabold text-[#123802]">
+              <div v-if="item.amountLabel" class="font-mono text-xs font-extrabold text-[#133C2D]">
                 {{ item.amountLabel }}
               </div>
               <div class="text-[10px] text-slate-400">

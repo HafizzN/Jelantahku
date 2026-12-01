@@ -8,7 +8,7 @@ const confettiParticles = Array.from({ length: 14 }, (_, i) => ({
   id: i,
   left: `${8 + ((i * 7) % 84)}%`,
   delay: `${(i % 5) * 65}ms`,
-  color: i % 3 === 0 ? "#82eb34" : i % 3 === 1 ? "#123802" : "#fbbf24",
+  color: i % 3 === 0 ? "#E59A24" : i % 3 === 1 ? "#133C2D" : "#fbbf24",
 }));
 </script>
 
@@ -29,13 +29,13 @@ const confettiParticles = Array.from({ length: 14 }, (_, i) => ({
       <div
         v-for="item in toast.toasts"
         :key="item.id"
-        class="pointer-events-auto flex items-start gap-3 rounded-2xl border border-[#123802]/15 bg-white p-3.5 shadow-[0_14px_34px_-10px_rgba(18,56,2,0.22)]"
+        class="pointer-events-auto flex items-start gap-3 rounded-2xl border border-[#133C2D]/15 bg-white p-3.5 shadow-[0_14px_34px_-10px_rgba(18,56,2,0.22)]"
       >
-        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f4fcf0]">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FAF9F6]">
           <AppIcon :name="item.variant === 'success' ? 'donation' : 'info'" :size="22" />
         </div>
         <div class="min-w-0 flex-1">
-          <div class="text-xs font-extrabold text-[#0e0f0c]">{{ item.title }}</div>
+          <div class="text-xs font-extrabold text-[#133C2D]">{{ item.title }}</div>
           <p v-if="item.detail" class="mt-0.5 text-[11px] text-slate-500">{{ item.detail }}</p>
         </div>
         <button

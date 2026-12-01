@@ -18,19 +18,25 @@ onUnmounted(() => window.removeEventListener("scroll", updateScroll));
 </script>
 
 <template>
-  <div class="relative min-h-screen flex flex-col bg-[#f8fdf5] text-[#0e0f0c] overflow-x-clip">
+  <div class="relative min-h-screen flex flex-col bg-[#FAF9F6] text-[#374151] overflow-x-clip">
     <!-- Top Animated Scroll Progress Line -->
     <div class="fixed top-0 left-0 right-0 z-[120] h-[3px] bg-transparent pointer-events-none">
       <div
-        class="h-full bg-gradient-to-r from-[#123802] via-[#82eb34] to-[#207505] transition-[width] duration-150 ease-out"
+        class="h-full bg-gradient-to-r from-[#133C2D] via-[#E59A24] to-[#133C2D] transition-[width] duration-150 ease-out"
         :style="{ width: `${scrollProgress}%` }"
       ></div>
     </div>
 
-    <!-- Lightweight Static Eco Glow (Zero GPU Blur Repaint) -->
+    <!-- Rich Warm Glassmorphism Ambient Mesh (Porcelain · Lemon Chiffon · Golden Orange · Evergreen) -->
     <div
       class="pointer-events-none fixed inset-0 -z-10"
-      style="background: radial-gradient(circle at 12% 8%, rgba(130,235,52,0.14), transparent 38%), radial-gradient(circle at 88% 22%, rgba(222,247,205,0.6), transparent 42%);"
+      style="
+        background:
+          radial-gradient(circle at 12% 10%, rgba(254, 243, 199, 0.92), transparent 44%),
+          radial-gradient(circle at 86% 14%, rgba(229, 154, 36, 0.22), transparent 40%),
+          radial-gradient(circle at 80% 78%, rgba(19, 60, 45, 0.14), transparent 45%),
+          radial-gradient(circle at 18% 82%, rgba(254, 243, 199, 0.78), transparent 42%);
+      "
     ></div>
 
     <Navbar />
@@ -41,8 +47,8 @@ onUnmounted(() => window.removeEventListener("scroll", updateScroll));
         </transition>
       </router-view>
     </main>
-    <footer class="mt-16 border-t border-slate-200 bg-white py-6 px-6 text-center text-xs font-medium text-slate-500">
-      © 2026 <strong class="text-[#123802]">JelantahKu</strong> · Tim 4 (Kelompok 4). All rights reserved.
+    <footer class="mt-16 border-t border-white/70 bg-white/65 backdrop-blur-md py-6 px-6 text-center text-xs font-medium text-[#374151]">
+      © 2026 <strong class="text-[#133C2D]">JelantahKu</strong> · Tim 4 (Kelompok 4). All rights reserved.
     </footer>
     <FloatingChatWidget />
     <CommandPalette />

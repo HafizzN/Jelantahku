@@ -46,7 +46,7 @@ function downloadPng() {
 
   // Forest Green Premium Background
   const grad = ctx.createLinearGradient(0, 0, 1200, 630);
-  grad.addColorStop(0, "#123802");
+  grad.addColorStop(0, "#133C2D");
   grad.addColorStop(0.6, "#1a4d05");
   grad.addColorStop(1, "#0d2901");
   ctx.fillStyle = grad;
@@ -68,15 +68,15 @@ function downloadPng() {
   ctx.stroke();
 
   // Top Pill Badge
-  ctx.fillStyle = "#82eb34";
+  ctx.fillStyle = "#E59A24";
   roundRect(ctx, 76, 74, 340, 44, 22);
   ctx.fill();
-  ctx.fillStyle = "#123802";
+  ctx.fillStyle = "#133C2D";
   ctx.font = "800 18px 'Plus Jakarta Sans', sans-serif";
   ctx.fillText("SERTIFIKAT DAMPAK SIRKULAR", 104, 102);
 
   // Brand top right
-  ctx.fillStyle = "#def7cd";
+  ctx.fillStyle = "#FEF3C7";
   ctx.font = "800 28px 'Plus Jakarta Sans', sans-serif";
   ctx.textAlign = "right";
   ctx.fillText("JelantahKu", 1124, 105);
@@ -90,7 +90,7 @@ function downloadPng() {
   ctx.font = "800 50px 'Plus Jakarta Sans', sans-serif";
   ctx.fillText(props.displayName.slice(0, 32), 76, 225);
 
-  ctx.fillStyle = "#82eb34";
+  ctx.fillStyle = "#E59A24";
   ctx.font = "700 24px 'Plus Jakarta Sans', sans-serif";
   const roleText = props.orgName ? `${props.roleLabel} · ${props.orgName}` : props.roleLabel;
   ctx.fillText(roleText.slice(0, 56), 76, 268);
@@ -102,12 +102,12 @@ function downloadPng() {
   roundRect(ctx, 605, 320, 519, 165, 26);
   ctx.fill();
 
-  ctx.fillStyle = "#def7cd";
+  ctx.fillStyle = "#FEF3C7";
   ctx.font = "600 18px 'Plus Jakarta Sans', sans-serif";
   ctx.fillText(props.primaryMetricLabel, 110, 368);
   ctx.fillText(props.secondaryMetricLabel, 639, 368);
 
-  ctx.fillStyle = "#82eb34";
+  ctx.fillStyle = "#E59A24";
   ctx.font = "800 46px 'Plus Jakarta Sans', sans-serif";
   ctx.fillText(props.primaryMetricValue, 110, 438);
   ctx.fillStyle = "#ffffff";
@@ -153,14 +153,14 @@ async function copySummary() {
   <transition name="page">
     <div
       v-if="open"
-      class="fixed inset-0 z-[130] flex items-center justify-center bg-[#0e0f0c]/55 p-4"
+      class="fixed inset-0 z-[130] flex items-center justify-center bg-[#133C2D]/55 p-4"
       @click.self="emit('close')"
     >
       <div class="w-full max-w-2xl overflow-hidden rounded-[32px] bg-white p-6 shadow-2xl">
         <div class="mb-4 flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <Award class="h-5 w-5 text-[#207505]" />
-            <h3 class="text-base font-extrabold text-[#0e0f0c]">Kartu Dampak Sirkular Siap Bagikan</h3>
+            <Award class="h-5 w-5 text-[#E59A24]" />
+            <h3 class="text-base font-extrabold text-[#133C2D]">Kartu Dampak Sirkular Siap Bagikan</h3>
           </div>
           <button @click="emit('close')" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 cursor-pointer">
             <X class="h-5 w-5" />
@@ -168,33 +168,33 @@ async function copySummary() {
         </div>
 
         <!-- Live Certificate Preview -->
-        <div class="wise-card-forest rounded-[28px] p-6 sm:p-7 border-2 border-[#82eb34]/40">
+        <div class="wise-card-forest rounded-[28px] p-6 sm:p-7 border-2 border-[#E59A24]/40">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="rounded-full bg-[#82eb34] px-3.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#123802]">
+            <span class="rounded-full bg-[#E59A24] px-3.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#133C2D]">
               Sertifikat Dampak Sirkular
             </span>
-            <span class="text-sm font-extrabold text-[#def7cd]">JelantahKu</span>
+            <span class="text-sm font-extrabold text-[#FEF3C7]">JelantahKu</span>
           </div>
 
           <div class="mt-5">
             <div class="text-2xl font-extrabold text-white">{{ displayName }}</div>
-            <div class="mt-0.5 text-xs font-bold text-[#82eb34]">
+            <div class="mt-0.5 text-xs font-bold text-[#E59A24]">
               {{ roleLabel }}<template v-if="orgName"> · {{ orgName }}</template>
             </div>
           </div>
 
           <div class="mt-5 grid gap-3 sm:grid-cols-2">
             <div class="rounded-2xl bg-white/10 p-4">
-              <div class="text-[11px] text-[#def7cd]">{{ primaryMetricLabel }}</div>
-              <div class="mt-1 text-2xl font-extrabold text-[#82eb34]">{{ primaryMetricValue }}</div>
+              <div class="text-[11px] text-[#FEF3C7]">{{ primaryMetricLabel }}</div>
+              <div class="mt-1 text-2xl font-extrabold text-[#E59A24]">{{ primaryMetricValue }}</div>
             </div>
             <div class="rounded-2xl bg-white/10 p-4">
-              <div class="text-[11px] text-[#def7cd]">{{ secondaryMetricLabel }}</div>
+              <div class="text-[11px] text-[#FEF3C7]">{{ secondaryMetricLabel }}</div>
               <div class="mt-1 text-2xl font-extrabold text-white">{{ secondaryMetricValue }}</div>
             </div>
           </div>
 
-          <div class="mt-5 text-[11px] text-[#def7cd]/75">
+          <div class="mt-5 text-[11px] text-[#FEF3C7]/75">
             Terverifikasi langsung dari buku besar PostgreSQL JelantahKu · Siap bagikan ke WA / IG / LinkedIn
           </div>
         </div>
@@ -203,9 +203,9 @@ async function copySummary() {
         <div class="mt-5 flex flex-wrap items-center justify-end gap-2.5">
           <button
             @click="copySummary"
-            class="flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-[#0e0f0c] transition hover:bg-[#def7cd] cursor-pointer"
+            class="flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-[#133C2D] transition hover:bg-[#FEF3C7] cursor-pointer"
           >
-            <Check v-if="copied" class="h-4 w-4 text-[#207505]" />
+            <Check v-if="copied" class="h-4 w-4 text-[#E59A24]" />
             <Copy v-else class="h-4 w-4" />
             {{ copied ? "Teks Tersalin!" : "Salin Ringkasan Teks" }}
           </button>
