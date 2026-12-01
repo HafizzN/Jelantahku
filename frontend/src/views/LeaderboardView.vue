@@ -2,7 +2,8 @@
 import { computed, onMounted, ref } from "vue";
 import { apiFetch } from "../lib/api";
 import AnimatedNumber from "../components/AnimatedNumber.vue";
-import { Trophy, Droplets, Leaf, Store, Home, RefreshCw } from "lucide-vue-next";
+import AppIcon from "../components/AppIcon.vue";
+import { RefreshCw } from "lucide-vue-next";
 
 const items = ref<any[]>([]);
 const filter = ref<"all" | "household" | "culinary">("all");
@@ -36,7 +37,7 @@ onMounted(loadLeaderboard);
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span class="inline-flex items-center gap-1.5 rounded-full bg-[#82eb34] px-3.5 py-1 text-xs font-extrabold text-[#123802]">
-            <Trophy class="h-3.5 w-3.5" />
+            <AppIcon name="gift" :size="16" />
             Papan Peringkat Live
           </span>
           <h1 class="mt-3 text-2xl font-extrabold text-white sm:text-3xl">
@@ -103,8 +104,7 @@ onMounted(loadLeaderboard);
 
         <h2 class="mt-4 text-lg font-extrabold text-[#0e0f0c] truncate">{{ entry.name }}</h2>
         <div class="mt-1 flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-          <Store v-if="entry.kind === 'culinary'" class="h-3.5 w-3.5 text-[#207505]" />
-          <Home v-else class="h-3.5 w-3.5 text-[#207505]" />
+          <AppIcon :name="entry.kind === 'culinary' ? 'canned-food' : 'old-people'" :size="18" />
           {{ entry.kind === "culinary" ? "UMKM Kuliner" : "Rumah Tangga" }} · {{ entry.credited_visits }} setoran
         </div>
 
@@ -163,11 +163,11 @@ onMounted(loadLeaderboard);
           </div>
 
           <div class="flex flex-wrap items-center gap-4 text-xs font-mono">
-            <span class="inline-flex items-center gap-1 font-extrabold text-[#123802]">
-              <Droplets class="h-3.5 w-3.5 text-[#207505]" /> {{ entry.total_l }} L
+            <span class="inline-flex items-center gap-1.5 font-extrabold text-[#123802]">
+              <AppIcon name="water" :size="18" /> {{ entry.total_l }} L
             </span>
-            <span class="inline-flex items-center gap-1 font-bold text-slate-600">
-              <Leaf class="h-3.5 w-3.5 text-[#207505]" /> {{ entry.co2_saved_kg }} kg CO₂e
+            <span class="inline-flex items-center gap-1.5 font-bold text-slate-600">
+              <AppIcon name="environment" :size="18" /> {{ entry.co2_saved_kg }} kg CO₂e
             </span>
           </div>
         </div>

@@ -3,7 +3,8 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import BrandLogo from "../components/BrandLogo.vue";
-import { Lock, Mail, User, Building2, ShieldCheck, Droplets, Gift, Leaf } from "lucide-vue-next";
+import AppIcon from "../components/AppIcon.vue";
+import { Lock, Mail, User, Building2, ShieldCheck } from "lucide-vue-next";
 
 const auth = useAuthStore();
 const router = useRouter();
@@ -61,20 +62,20 @@ async function handleSubmit() {
 
           <div class="mt-7 space-y-3.5 text-xs font-semibold text-[#def7cd]">
             <div class="flex items-center gap-3">
-              <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#82eb34]/20 text-[#82eb34]">
-                <Droplets class="h-4 w-4" />
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/95">
+                <AppIcon name="water" :size="22" />
               </div>
               <span>Pengukuran volumetrik akurat langsung dalam liter</span>
             </div>
             <div class="flex items-center gap-3">
-              <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#82eb34]/20 text-[#82eb34]">
-                <Gift class="h-4 w-4" />
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/95">
+                <AppIcon name="gift" :size="22" />
               </div>
               <span>Insentif ganda: Saldo Rupiah &amp; Green Points UMKM</span>
             </div>
             <div class="flex items-center gap-3">
-              <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#82eb34]/20 text-[#82eb34]">
-                <Leaf class="h-4 w-4" />
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/95">
+                <AppIcon name="environment" :size="22" />
               </div>
               <span>Terlacak penuh hingga pengolahan energi biofuel</span>
             </div>

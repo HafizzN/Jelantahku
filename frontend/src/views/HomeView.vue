@@ -3,7 +3,8 @@ import { computed, onMounted, ref } from "vue";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
 import AnimatedNumber from "../components/AnimatedNumber.vue";
-import { ArrowRight, Droplets, Leaf, LayoutDashboard } from "lucide-vue-next";
+import AppIcon from "../components/AppIcon.vue";
+import { ArrowRight, LayoutDashboard } from "lucide-vue-next";
 
 const auth = useAuthStore();
 const metrics = ref<any>(null);
@@ -108,8 +109,8 @@ onMounted(async () => {
               <span class="text-[11px] font-bold uppercase tracking-wider text-[#82eb34]">Simulator Instan</span>
               <div class="font-mono text-lg font-extrabold text-white">{{ simLiters }} Liter Jelantah</div>
             </div>
-            <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#82eb34] text-[#123802]">
-              <Droplets class="h-5 w-5" />
+            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/95 shadow-xs">
+              <AppIcon name="water" :size="28" />
             </div>
           </div>
 
@@ -147,7 +148,7 @@ onMounted(async () => {
     <section v-if="metrics" class="animate-enter stagger-2 rounded-[36px] bg-[#def7cd] p-6 sm:p-8">
       <div class="mb-4 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#123802]">
-          <Leaf class="h-4 w-4 text-[#207505]" />
+          <AppIcon name="environment" :size="20" />
           Dampak Live Kota Padang
         </div>
         <router-link to="/leaderboard" class="text-xs font-extrabold text-[#123802] hover:underline">
@@ -155,28 +156,40 @@ onMounted(async () => {
         </router-link>
       </div>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="wise-card wise-card-hover rounded-[24px] p-5">
-          <div class="text-xs font-semibold text-slate-500">Jelantah Terkumpul</div>
-          <div class="mt-1 text-2xl font-extrabold text-[#123802]">
-            <AnimatedNumber :value="Number(metrics.collected?.total_credited_l || 0)" :decimals="1" suffix=" L" />
+        <div class="wise-card wise-card-hover flex items-center gap-3.5 rounded-[24px] p-5">
+          <AppIcon name="donation" :size="38" />
+          <div>
+            <div class="text-xs font-semibold text-slate-500">Jelantah Terkumpul</div>
+            <div class="mt-0.5 text-2xl font-extrabold text-[#123802]">
+              <AnimatedNumber :value="Number(metrics.collected?.total_credited_l || 0)" :decimals="1" suffix=" L" />
+            </div>
           </div>
         </div>
-        <div class="wise-card wise-card-hover rounded-[24px] p-5">
-          <div class="text-xs font-semibold text-slate-500">Air Terlindungi</div>
-          <div class="mt-1 text-2xl font-extrabold text-[#123802]">
-            <AnimatedNumber :value="Number(metrics.impact?.water?.value_l || 0)" suffix=" L" />
+        <div class="wise-card wise-card-hover flex items-center gap-3.5 rounded-[24px] p-5">
+          <AppIcon name="water" :size="38" />
+          <div>
+            <div class="text-xs font-semibold text-slate-500">Air Terlindungi</div>
+            <div class="mt-0.5 text-2xl font-extrabold text-[#123802]">
+              <AnimatedNumber :value="Number(metrics.impact?.water?.value_l || 0)" suffix=" L" />
+            </div>
           </div>
         </div>
-        <div class="wise-card wise-card-hover rounded-[24px] p-5">
-          <div class="text-xs font-semibold text-slate-500">Insentif Rupiah</div>
-          <div class="mt-1 text-2xl font-extrabold text-[#207505]">
-            <AnimatedNumber :value="Number(metrics.unit_economics?.donor_cash_obligation_idr || 0)" prefix="Rp " />
+        <div class="wise-card wise-card-hover flex items-center gap-3.5 rounded-[24px] p-5">
+          <AppIcon name="economy" :size="38" />
+          <div>
+            <div class="text-xs font-semibold text-slate-500">Insentif Rupiah</div>
+            <div class="mt-0.5 text-2xl font-extrabold text-[#207505]">
+              <AnimatedNumber :value="Number(metrics.unit_economics?.donor_cash_obligation_idr || 0)" prefix="Rp " />
+            </div>
           </div>
         </div>
-        <div class="wise-card wise-card-hover rounded-[24px] p-5">
-          <div class="text-xs font-semibold text-slate-500">Green Points</div>
-          <div class="mt-1 text-2xl font-extrabold text-[#123802]">
-            <AnimatedNumber :value="Number(metrics.points_and_vouchers?.points_issued || 0)" suffix=" pts" />
+        <div class="wise-card wise-card-hover flex items-center gap-3.5 rounded-[24px] p-5">
+          <AppIcon name="gift" :size="38" />
+          <div>
+            <div class="text-xs font-semibold text-slate-500">Green Points</div>
+            <div class="mt-0.5 text-2xl font-extrabold text-[#123802]">
+              <AnimatedNumber :value="Number(metrics.points_and_vouchers?.points_issued || 0)" suffix=" pts" />
+            </div>
           </div>
         </div>
       </div>
