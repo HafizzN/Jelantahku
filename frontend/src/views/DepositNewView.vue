@@ -2,7 +2,8 @@
 import { computed, onMounted, ref } from "vue";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
-import { PlusCircle, CheckCircle2, XCircle, MapPin, Droplets } from "lucide-vue-next";
+import AppIcon from "../components/AppIcon.vue";
+import { PlusCircle, CheckCircle2, XCircle, MapPin } from "lucide-vue-next";
 
 const auth = useAuthStore();
 const options = ref<any>({ zones: [], rates: [], slots: [] });
@@ -92,9 +93,14 @@ onMounted(loadAll);
 
 <template>
   <div class="mx-auto max-w-[1280px] px-6 py-8 md:px-10">
-    <div class="animate-enter mb-6">
-      <h1 class="text-2xl font-extrabold text-[#0e0f0c]">Pesan Penjemputan Minyak Jelantah</h1>
-      <p class="mt-1 text-sm text-slate-600">Pilih wilayah layanan, cek tarif berlaku, dan kunci slot penjemputan Anda.</p>
+    <div class="animate-enter mb-6 flex items-center gap-3.5">
+      <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80">
+        <AppIcon name="donation" :size="30" />
+      </div>
+      <div>
+        <h1 class="text-2xl font-extrabold text-[#0e0f0c]">Pesan Penjemputan Minyak Jelantah</h1>
+        <p class="mt-0.5 text-sm text-slate-600">Pilih wilayah layanan, cek tarif berlaku, dan kunci slot penjemputan Anda.</p>
+      </div>
     </div>
 
     <div v-if="message" class="mb-4 rounded-2xl border border-[#82eb34] bg-[#def7cd] p-3.5 text-xs font-bold text-[#123802]">{{ message }}</div>
@@ -156,7 +162,7 @@ onMounted(loadAll);
           <div v-for="d in deposits" :key="d.id" class="rounded-2xl border border-slate-200 bg-[#f8fdf5] p-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <Droplets class="h-4 w-4 text-[#207505]" />
+                <AppIcon name="water" :size="20" />
                 <span class="text-sm font-extrabold text-[#0e0f0c]">{{ d.zone_name }}</span>
                 <span class="rounded-full bg-[#def7cd] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#123802]">{{ d.status }}</span>
               </div>

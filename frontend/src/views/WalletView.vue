@@ -3,7 +3,8 @@ import { onMounted, ref } from "vue";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
 import AnimatedNumber from "../components/AnimatedNumber.vue";
-import { Wallet, Sparkles, QrCode, ArrowUpRight } from "lucide-vue-next";
+import AppIcon from "../components/AppIcon.vue";
+import { ArrowUpRight } from "lucide-vue-next";
 
 const auth = useAuthStore();
 const scope = ref<"personal" | "culinary">("personal");
@@ -62,22 +63,37 @@ onMounted(loadWallet);
 
     <template v-if="data">
       <div class="grid gap-4 sm:grid-cols-3 mb-6">
-        <div class="wise-card-forest rounded-[28px] p-5">
-          <div class="flex items-center gap-2 text-xs font-semibold text-[#def7cd]"><Wallet class="h-4 w-4 text-[#82eb34]" /> Saldo Tersedia</div>
-          <div class="mt-2 text-2xl font-extrabold text-[#82eb34]">
-            <AnimatedNumber :value="Number(data.balance.available_idr || 0)" prefix="Rp " />
+        <div class="wise-card-forest flex items-center gap-4 rounded-[28px] p-5">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/95">
+            <AppIcon name="economy" :size="30" />
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-[#def7cd]">Saldo Tersedia</div>
+            <div class="mt-1 text-2xl font-extrabold text-[#82eb34]">
+              <AnimatedNumber :value="Number(data.balance.available_idr || 0)" prefix="Rp " />
+            </div>
           </div>
         </div>
-        <div class="wise-card wise-card-hover rounded-[28px] p-5">
-          <div class="text-xs font-semibold text-slate-500">Saldo Tertahan (Payout)</div>
-          <div class="mt-2 text-2xl font-extrabold text-amber-700">
-            <AnimatedNumber :value="Number(data.balance.held_idr || 0)" prefix="Rp " />
+        <div class="wise-card wise-card-hover flex items-center gap-4 rounded-[28px] p-5">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f4fcf0]">
+            <AppIcon name="event" :size="30" />
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500">Saldo Tertahan (Payout)</div>
+            <div class="mt-1 text-2xl font-extrabold text-amber-700">
+              <AnimatedNumber :value="Number(data.balance.held_idr || 0)" prefix="Rp " />
+            </div>
           </div>
         </div>
-        <div class="wise-card wise-card-hover rounded-[28px] p-5">
-          <div class="flex items-center gap-2 text-xs font-semibold text-slate-500"><Sparkles class="h-4 w-4 text-[#207505]" /> Green Points</div>
-          <div class="mt-2 text-2xl font-extrabold text-[#123802]">
-            <AnimatedNumber :value="Number(data.balance.available_points || 0)" suffix=" pts" />
+        <div class="wise-card wise-card-hover flex items-center gap-4 rounded-[28px] p-5">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f4fcf0]">
+            <AppIcon name="gift" :size="30" />
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500">Green Points</div>
+            <div class="mt-1 text-2xl font-extrabold text-[#123802]">
+              <AnimatedNumber :value="Number(data.balance.available_points || 0)" suffix=" pts" />
+            </div>
           </div>
         </div>
       </div>
@@ -99,8 +115,8 @@ onMounted(loadWallet);
         </form>
 
         <div class="wise-card rounded-[32px] p-6 lg:col-span-7">
-          <div class="flex items-center gap-2 mb-4">
-            <QrCode class="h-5 w-5 text-[#123802]" />
+          <div class="flex items-center gap-2.5 mb-4">
+            <AppIcon name="groceries" :size="24" />
             <h2 class="text-base font-extrabold text-[#0e0f0c]">Voucher QR Saya</h2>
           </div>
           <div v-if="data.vouchers.length === 0" class="rounded-2xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">

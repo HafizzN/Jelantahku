@@ -2,7 +2,7 @@
 import { onMounted, ref } from "vue";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
-import { Gift, Sparkles } from "lucide-vue-next";
+import AppIcon from "../components/AppIcon.vue";
 
 const auth = useAuthStore();
 const offers = ref<any[]>([]);
@@ -35,12 +35,16 @@ onMounted(loadOffers);
 
 <template>
   <div class="mx-auto max-w-[1280px] px-6 py-8 md:px-10">
-    <div class="animate-enter mb-6">
-      <span class="inline-block rounded-full bg-[#def7cd] px-4 py-1 text-xs font-extrabold text-[#123802]">
-        Merchant UMKM Mitra
-      </span>
-      <h1 class="mt-2 text-2xl font-extrabold text-[#0e0f0c]">Katalog Promo Green Points</h1>
-      <p class="mt-1 text-sm text-slate-600">Tukarkan Green Points Anda menjadi voucher QR siap pakai di mitra UMKM lokal.</p>
+    <div class="animate-enter mb-6 flex items-center gap-3.5">
+      <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80">
+        <AppIcon name="groceries" :size="30" />
+      </div>
+      <div>
+        <span class="inline-block rounded-full bg-[#def7cd] px-3 py-0.5 text-[11px] font-extrabold text-[#123802]">
+          Merchant UMKM Mitra
+        </span>
+        <h1 class="mt-1 text-2xl font-extrabold text-[#0e0f0c]">Katalog Promo Green Points</h1>
+      </div>
     </div>
 
     <div v-if="msg" class="mb-4 rounded-2xl border border-[#82eb34] bg-[#def7cd] p-3.5 text-xs font-bold text-[#123802]">{{ msg }}</div>
@@ -66,7 +70,7 @@ onMounted(loadOffers);
 
         <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
           <div class="flex items-center gap-1.5 text-sm font-extrabold text-[#123802]">
-            <Sparkles class="h-4 w-4 text-[#207505]" />
+            <AppIcon name="gift" :size="18" />
             {{ offer.price_points }} pts
           </div>
           <button
@@ -75,7 +79,6 @@ onMounted(loadOffers);
             :disabled="busyId === offer.id || offer.remaining <= 0"
             class="btn-lime flex items-center gap-1.5 px-4 py-2 text-xs cursor-pointer disabled:opacity-40"
           >
-            <Gift class="h-3.5 w-3.5" />
             {{ busyId === offer.id ? "Menukar..." : "Tukar Poin" }}
           </button>
           <router-link v-else to="/masuk" class="rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-[#0e0f0c]">

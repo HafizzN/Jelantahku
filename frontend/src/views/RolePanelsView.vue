@@ -3,7 +3,8 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
-import { Truck, Store, Factory, Sliders, UserCircle, CheckCircle2, QrCode, Download } from "lucide-vue-next";
+import AppIcon from "../components/AppIcon.vue";
+import { CheckCircle2, Download } from "lucide-vue-next";
 
 const route = useRoute();
 const auth = useAuthStore();
@@ -73,7 +74,7 @@ watch(panelType, loadPanel);
     <!-- PANEL PETUGAS -->
     <template v-if="panelType === 'petugas' && data">
       <div class="mb-6 flex items-center gap-3">
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#123802] text-[#82eb34]"><Truck class="h-5 w-5" /></div>
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="refugees" :size="30" /></div>
         <div>
           <h1 class="text-2xl font-extrabold text-[#0e0f0c]">Panel Petugas Lapangan</h1>
           <p class="text-xs text-slate-600">Kelola perjalanan penjemputan & catat pengukuran volumetrik di lokasi.</p>
@@ -125,7 +126,7 @@ watch(panelType, loadPanel);
     <!-- PANEL USAHA KULINER -->
     <template v-else-if="panelType === 'usaha' && data">
       <div class="mb-6 flex items-center gap-3">
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#123802] text-[#82eb34]"><Store class="h-5 w-5" /></div>
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="canned-food" :size="30" /></div>
         <div>
           <h1 class="text-2xl font-extrabold text-[#0e0f0c]">{{ data.organization?.org_name }}</h1>
           <p class="text-xs text-slate-600">Kelola staf dapur, saldo usaha, dan status Green Badge.</p>
@@ -161,7 +162,7 @@ watch(panelType, loadPanel);
     <!-- PANEL MERCHANT -->
     <template v-else-if="panelType === 'merchant' && data">
       <div class="mb-6 flex items-center gap-3">
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#123802] text-[#82eb34]"><QrCode class="h-5 w-5" /></div>
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="groceries" :size="30" /></div>
         <div>
           <h1 class="text-2xl font-extrabold text-[#0e0f0c]">Panel Merchant · {{ data.merchant?.org_name }}</h1>
           <p class="text-xs text-slate-600">Validasi token QR pelanggan di kasir & pantau promo aktif.</p>
@@ -195,7 +196,7 @@ watch(panelType, loadPanel);
     <!-- PANEL FASILITAS -->
     <template v-else-if="panelType === 'fasilitas' && data">
       <div class="mb-6 flex items-center gap-3">
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#123802] text-[#82eb34]"><Factory class="h-5 w-5" /></div>
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="environment" :size="30" /></div>
         <div>
           <h1 class="text-2xl font-extrabold text-[#0e0f0c]">Panel Fasilitas Pengolah Biofuel</h1>
           <p class="text-xs text-slate-600">Konfirmasi penerimaan batch UCO dan unggah tanda terima digital.</p>
@@ -218,7 +219,7 @@ watch(panelType, loadPanel);
     <template v-else-if="panelType === 'operasional' && data">
       <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#123802] text-[#82eb34]"><Sliders class="h-5 w-5" /></div>
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="event" :size="30" /></div>
           <div>
             <h1 class="text-2xl font-extrabold text-[#0e0f0c]">Panel Operasional, Keuangan & Penelaah</h1>
             <p class="text-xs text-slate-600">Tugaskan petugas, selesaikan payout, dan ekspor rekonsiliasi.</p>
@@ -272,7 +273,7 @@ watch(panelType, loadPanel);
     <template v-else>
       <div class="max-w-lg mx-auto wise-card rounded-[32px] p-6">
         <div class="flex items-center gap-3 mb-4">
-          <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#def7cd] text-[#123802]"><UserCircle class="h-5 w-5" /></div>
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f4fcf0]"><AppIcon name="old-people" :size="28" /></div>
           <h1 class="text-xl font-extrabold text-[#0e0f0c]">Profil Akun Saya</h1>
         </div>
         <form @submit.prevent="runAction(async () => { await apiFetch('/auth/profile', { method: 'PATCH', body: JSON.stringify({ displayName: profileName }) }); await auth.fetchMe(); }, 'Profil berhasil diperbarui!')" class="space-y-4">

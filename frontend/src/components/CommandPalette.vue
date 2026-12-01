@@ -2,28 +2,14 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "../stores/auth";
-import {
-  Search,
-  LayoutDashboard,
-  PlusCircle,
-  Wallet,
-  Gift,
-  Truck,
-  Store,
-  Factory,
-  Sliders,
-  UserCircle,
-  Sparkles,
-  Home,
-  CornerDownLeft,
-  X,
-} from "lucide-vue-next";
+import AppIcon from "./AppIcon.vue";
+import { CornerDownLeft } from "lucide-vue-next";
 
 interface PaletteItem {
   id: string;
   label: string;
   subtitle: string;
-  icon: any;
+  iconName: string;
   run: () => any;
 }
 
@@ -48,38 +34,38 @@ function closePalette() {
 
 const allItems = computed<PaletteItem[]>(() => {
   const base: PaletteItem[] = [
-    { id: "home", label: "Beranda JelantahKu", subtitle: "Halaman utama & simulator insentif", icon: Home, run: () => router.push("/") },
-    { id: "katalog", label: "Katalog Promo UMKM", subtitle: "Tukarkan Green Points jadi voucher QR", icon: Gift, run: () => router.push("/katalog") },
-    { id: "leaderboard", label: "Papan Peringkat Pahlawan Sirkular", subtitle: "Top kontributor Rumah Tangga & UMKM", icon: Sparkles, run: () => router.push("/leaderboard") },
+    { id: "home", label: "Beranda JelantahKu", subtitle: "Halaman utama & simulator insentif", iconName: "home", run: () => router.push("/") },
+    { id: "katalog", label: "Katalog Promo UMKM", subtitle: "Tukarkan Green Points jadi voucher QR", iconName: "groceries", run: () => router.push("/katalog") },
+    { id: "leaderboard", label: "Papan Peringkat Pahlawan Sirkular", subtitle: "Top kontributor Rumah Tangga & UMKM", iconName: "gift", run: () => router.push("/leaderboard") },
   ];
 
   if (!auth.isAuthenticated) {
-    base.push({ id: "login", label: "Masuk / Daftar Akun", subtitle: "Akses dashboard, dompet & penjemputan", icon: UserCircle, run: () => router.push("/masuk") });
+    base.push({ id: "login", label: "Masuk / Daftar Akun", subtitle: "Akses dashboard, dompet & penjemputan", iconName: "user", run: () => router.push("/masuk") });
     return base;
   }
 
   const authed: PaletteItem[] = [
-    { id: "dash", label: "Dashboard Saya", subtitle: "Grafik tren, KPI & aktivitas terkini", icon: LayoutDashboard, run: () => router.push("/dashboard") },
-    { id: "setor", label: "Pesan Penjemputan Baru", subtitle: "Cek tarif wilayah & kunci slot jemput", icon: PlusCircle, run: () => router.push("/setor/baru") },
-    { id: "dompet", label: "Dompet & Voucher QR", subtitle: "Saldo rupiah, payout & kode QR", icon: Wallet, run: () => router.push("/dompet") },
+    { id: "dash", label: "Dashboard Saya", subtitle: "Grafik tren, KPI & aktivitas terkini", iconName: "event", run: () => router.push("/dashboard") },
+    { id: "setor", label: "Pesan Penjemputan Baru", subtitle: "Cek tarif wilayah & kunci slot jemput", iconName: "donation", run: () => router.push("/setor/baru") },
+    { id: "dompet", label: "Dompet & Voucher QR", subtitle: "Saldo rupiah, payout & kode QR", iconName: "economy", run: () => router.push("/dompet") },
   ];
 
   if (auth.actor?.culinary_donor_id) {
-    authed.push({ id: "usaha", label: "Panel Usaha UMKM Kuliner", subtitle: "Staf dapur & status Green Badge", icon: Store, run: () => router.push("/usaha") });
+    authed.push({ id: "usaha", label: "Panel Usaha UMKM Kuliner", subtitle: "Staf dapur & status Green Badge", iconName: "canned-food", run: () => router.push("/usaha") });
   }
   if (auth.hasRole("operator", "collector") || auth.hasRole("operator", "ops")) {
-    authed.push({ id: "petugas", label: "Panel Petugas Lapangan", subtitle: "Tugas jemput & pengukuran volumetrik", icon: Truck, run: () => router.push("/petugas") });
+    authed.push({ id: "petugas", label: "Panel Petugas Lapangan", subtitle: "Tugas jemput & pengukuran volumetrik", iconName: "refugees", run: () => router.push("/petugas") });
   }
   if (auth.hasRole("merchant")) {
-    authed.push({ id: "merchant", label: "Panel Merchant Mitra", subtitle: "Validasi QR voucher di kasir", icon: Store, run: () => router.push("/merchant") });
+    authed.push({ id: "merchant", label: "Panel Merchant Mitra", subtitle: "Validasi QR voucher di kasir", iconName: "groceries", run: () => router.push("/merchant") });
   }
   if (auth.hasRole("processor") || auth.hasRole("operator", "ops")) {
-    authed.push({ id: "fasilitas", label: "Panel Fasilitas Biofuel", subtitle: "Konfirmasi batch UCO & tanda terima", icon: Factory, run: () => router.push("/fasilitas") });
+    authed.push({ id: "fasilitas", label: "Panel Fasilitas Biofuel", subtitle: "Konfirmasi batch UCO & tanda terima", iconName: "environment", run: () => router.push("/fasilitas") });
   }
   if (auth.hasRole("operator", "ops") || auth.hasRole("operator", "finance") || auth.hasRole("operator", "reviewer")) {
-    authed.push({ id: "ops", label: "Panel Operasional & Keuangan", subtitle: "Penugasan petugas, payout & laporan CSV", icon: Sliders, run: () => router.push("/operasional") });
+    authed.push({ id: "ops", label: "Panel Operasional & Keuangan", subtitle: "Penugasan petugas, payout & laporan CSV", iconName: "event", run: () => router.push("/operasional") });
   }
-  authed.push({ id: "akun", label: "Profil Akun Saya", subtitle: "Ubah nama tampilan & info akun", icon: UserCircle, run: () => router.push("/akun") });
+  authed.push({ id: "akun", label: "Profil Akun Saya", subtitle: "Ubah nama tampilan & info akun", iconName: "user", run: () => router.push("/akun") });
 
   return [...authed, ...base];
 });
@@ -145,7 +131,7 @@ onUnmounted(() => {
     >
       <div class="w-full max-w-xl overflow-hidden rounded-[28px] border border-[#123802]/15 bg-white shadow-2xl">
         <div class="flex items-center gap-3 border-b border-slate-200 px-5 py-4">
-          <Search class="h-5 w-5 text-[#207505] shrink-0" />
+          <AppIcon name="search" :size="20" />
           <input
             ref="inputEl"
             v-model="query"
@@ -153,8 +139,8 @@ onUnmounted(() => {
             placeholder="Cari halaman atau menu cepat (mis. Dompet, Setor, Katalog)..."
             class="w-full bg-transparent text-sm font-medium text-[#0e0f0c] outline-none placeholder:text-slate-400"
           />
-          <button @click="closePalette" class="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer">
-            <X class="h-4 w-4" />
+          <button @click="closePalette" class="rounded-full p-1 hover:bg-slate-100 cursor-pointer">
+            <AppIcon name="cancel" :size="18" />
           </button>
         </div>
 
@@ -173,10 +159,9 @@ onUnmounted(() => {
           >
             <div class="flex items-center gap-3 min-w-0">
               <div
-                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                :class="idx === activeIndex ? 'bg-[#82eb34] text-[#123802]' : 'bg-[#def7cd] text-[#123802]'"
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white"
               >
-                <component :is="item.icon" class="h-4 w-4" />
+                <AppIcon :name="item.iconName" :size="22" />
               </div>
               <div class="min-w-0">
                 <div class="truncate text-xs font-extrabold">{{ item.label }}</div>

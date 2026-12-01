@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useToastStore } from "../stores/toast";
-import { CheckCircle2, Info, Sparkles, X } from "lucide-vue-next";
+import AppIcon from "./AppIcon.vue";
 
 const toast = useToastStore();
 
@@ -31,19 +31,8 @@ const confettiParticles = Array.from({ length: 14 }, (_, i) => ({
         :key="item.id"
         class="pointer-events-auto flex items-start gap-3 rounded-2xl border border-[#123802]/15 bg-white p-3.5 shadow-[0_14px_34px_-10px_rgba(18,56,2,0.22)]"
       >
-        <div
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
-          :class="
-            item.variant === 'success'
-              ? 'bg-[#def7cd] text-[#123802]'
-              : item.variant === 'warning'
-                ? 'bg-amber-100 text-amber-800'
-                : 'bg-[#123802] text-[#82eb34]'
-          "
-        >
-          <CheckCircle2 v-if="item.variant === 'success'" class="h-4 w-4" />
-          <Sparkles v-else-if="item.variant === 'info'" class="h-4 w-4" />
-          <Info v-else class="h-4 w-4" />
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f4fcf0]">
+          <AppIcon :name="item.variant === 'success' ? 'donation' : 'info'" :size="22" />
         </div>
         <div class="min-w-0 flex-1">
           <div class="text-xs font-extrabold text-[#0e0f0c]">{{ item.title }}</div>
@@ -51,9 +40,9 @@ const confettiParticles = Array.from({ length: 14 }, (_, i) => ({
         </div>
         <button
           @click="toast.dismiss(item.id)"
-          class="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+          class="rounded-full p-1 hover:bg-slate-100 cursor-pointer"
         >
-          <X class="h-3.5 w-3.5" />
+          <AppIcon name="cancel" :size="16" />
         </button>
       </div>
     </transition-group>

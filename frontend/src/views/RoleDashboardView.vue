@@ -9,6 +9,7 @@ import AreaTrendChart from "../components/AreaTrendChart.vue";
 import DonutChart from "../components/DonutChart.vue";
 import RadialGauge from "../components/RadialGauge.vue";
 import ImpactCertificateModal from "../components/ImpactCertificateModal.vue";
+import AppIcon from "../components/AppIcon.vue";
 import {
   Droplets,
   Wallet,
@@ -239,8 +240,8 @@ watch(
           :class="`stagger-${idx + 1}`"
         >
           <div class="flex items-center justify-between gap-2">
-            <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#def7cd] text-[#123802]">
-              <component :is="iconMap[kpi.icon] || Droplets" class="h-5 w-5" />
+            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f4fcf0] ring-1 ring-[#def7cd]">
+              <AppIcon :name="kpi.icon" :size="26" />
             </div>
             <SparklineChart :data="kpi.sparkline" :color="activeAccentHex" :height="32" />
           </div>
@@ -285,7 +286,7 @@ watch(
           </div>
 
           <div v-if="dashboard.insights?.[0]" class="flex items-start gap-2.5 rounded-2xl bg-[#f4fcf0] p-3.5 border border-[#def7cd] text-xs text-[#123802]">
-            <Lightbulb class="h-4 w-4 shrink-0 text-[#207505] mt-0.5" />
+            <AppIcon name="info" :size="18" class="mt-0.5" />
             <span class="font-medium leading-relaxed">{{ dashboard.insights[0] }}</span>
           </div>
         </div>
@@ -307,17 +308,26 @@ watch(
           </router-link>
         </div>
         <div class="grid gap-3 sm:grid-cols-3">
-          <div class="rounded-2xl bg-white p-4">
-            <div class="text-xs text-slate-500">💧 Air Minum (19L)</div>
-            <div class="mt-1 text-xl font-extrabold text-[#123802]"><AnimatedNumber :value="impactEquiv.gallons" suffix=" galon" /></div>
+          <div class="flex items-center gap-3.5 rounded-2xl bg-white p-4">
+            <AppIcon name="water" :size="36" />
+            <div>
+              <div class="text-xs text-slate-500">Air Minum (19L)</div>
+              <div class="mt-0.5 text-xl font-extrabold text-[#123802]"><AnimatedNumber :value="impactEquiv.gallons" suffix=" galon" /></div>
+            </div>
           </div>
-          <div class="rounded-2xl bg-white p-4">
-            <div class="text-xs text-slate-500">🌳 Serapan Karbon</div>
-            <div class="mt-1 text-xl font-extrabold text-[#207505]"><AnimatedNumber :value="impactEquiv.trees" suffix=" pohon/thn" /></div>
+          <div class="flex items-center gap-3.5 rounded-2xl bg-white p-4">
+            <AppIcon name="environment" :size="36" />
+            <div>
+              <div class="text-xs text-slate-500">Serapan Karbon</div>
+              <div class="mt-0.5 text-xl font-extrabold text-[#207505]"><AnimatedNumber :value="impactEquiv.trees" suffix=" pohon/thn" /></div>
+            </div>
           </div>
-          <div class="rounded-2xl bg-white p-4">
-            <div class="text-xs text-slate-500">🛵 Energi Biodiesel</div>
-            <div class="mt-1 text-xl font-extrabold text-[#123802]"><AnimatedNumber :value="impactEquiv.biofuelKm" suffix=" km" /></div>
+          <div class="flex items-center gap-3.5 rounded-2xl bg-white p-4">
+            <AppIcon name="economy" :size="36" />
+            <div>
+              <div class="text-xs text-slate-500">Energi Biodiesel</div>
+              <div class="mt-0.5 text-xl font-extrabold text-[#123802]"><AnimatedNumber :value="impactEquiv.biofuelKm" suffix=" km" /></div>
+            </div>
           </div>
         </div>
       </section>

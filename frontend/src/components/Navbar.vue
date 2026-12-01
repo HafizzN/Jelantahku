@@ -3,7 +3,8 @@ import { computed, ref } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import BrandLogo from "./BrandLogo.vue";
-import { LogOut, User, Menu, X, Search } from "lucide-vue-next";
+import AppIcon from "./AppIcon.vue";
+import { LogOut, Menu, X } from "lucide-vue-next";
 
 function openCommandPalette() {
   window.dispatchEvent(new CustomEvent("open-command-palette"));
@@ -80,19 +81,19 @@ async function handleLogout() {
       <div class="ml-auto flex items-center gap-2">
         <button
           @click="openCommandPalette"
-          title="Cari cepat atau ganti role (Ctrl+K)"
+          title="Cari cepat (Ctrl+K)"
           class="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-[#f8fdf5] px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-[#82eb34] hover:bg-[#def7cd] hover:text-[#123802] md:flex cursor-pointer"
         >
-          <Search class="h-3.5 w-3.5 text-[#207505]" />
+          <AppIcon name="search" :size="16" />
           <kbd class="font-mono text-[10px] font-bold text-slate-500">Ctrl K</kbd>
         </button>
 
         <template v-if="auth.isAuthenticated">
           <router-link
             to="/akun"
-            class="hidden items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-[#0e0f0c] transition hover:bg-[#def7cd] sm:flex"
+            class="hidden items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm font-semibold text-[#0e0f0c] transition hover:bg-[#def7cd] sm:flex"
           >
-            <User class="h-4 w-4 text-[#123802]" />
+            <AppIcon name="user" :size="20" />
             <span class="max-w-[11rem] truncate">{{ auth.actor?.display_name }}</span>
           </router-link>
           <button
