@@ -1,7 +1,7 @@
 /**
  * Full-screen "spilled cooking oil" effect.
  *
- * 1. A glossy golden puddle with an organic, wobbly edge spreads out from (x, y)
+ * 1. A glossy black-to-gold puddle with an organic, wobbly edge spreads out from (x, y)
  *    until it covers the viewport.
  * 2. `onCovered` runs while the screen is hidden under the oil (e.g. swap theme).
  * 3. The oil drains downward as a dripping curtain, revealing the page again.
@@ -77,7 +77,7 @@ function curtainSvg(): string {
       d += ` A${r},${r} 0 1,1 ${x + w * 0.58},${tip + r}`;
       d += ` C${x + w * 0.62},${tip + len * 0.45} ${x + w * 0.8},${TOP - 8} ${x + w},${TOP}`;
       shine.push(
-        `<path d="M${x + w * 0.42},${TOP - 10} L${x + w * 0.46},${tip + r * 2}" stroke="#FFFBEB" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>`
+        `<path d="M${x + w * 0.42},${TOP - 10} L${x + w * 0.46},${tip + r * 2}" stroke="#FDE68A" stroke-width="2.2" stroke-linecap="round" opacity="0.35"/>`
       );
       if (len > 90) {
         drops.push(
@@ -91,15 +91,16 @@ function curtainSvg(): string {
   return `<svg viewBox="0 0 1440 1160" preserveAspectRatio="none" aria-hidden="true">
     <defs>
       <linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="0" y1="${TOP}" x2="0" y2="1160">
-        <stop offset="0%" stop-color="#FDE68A"/>
-        <stop offset="35%" stop-color="#FBBF24"/>
-        <stop offset="72%" stop-color="#F59E0B"/>
-        <stop offset="100%" stop-color="#B45309"/>
+        <stop offset="0%" stop-color="#050403"/>
+        <stop offset="28%" stop-color="#1C1208"/>
+        <stop offset="52%" stop-color="#5C3A06"/>
+        <stop offset="76%" stop-color="#C27C0E"/>
+        <stop offset="100%" stop-color="#FBBF24"/>
       </linearGradient>
     </defs>
-    <path d="${d}" fill="url(#${gradId})" stroke="#D97706" stroke-width="2"/>
+    <path d="${d}" fill="url(#${gradId})" stroke="#000" stroke-width="2"/>
     ${shine.join("")}
-    <g fill="#FBBF24">${drops.join("")}</g>
+    <g fill="#0A0806">${drops.join("")}</g>
   </svg>`;
 }
 
