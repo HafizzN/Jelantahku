@@ -651,7 +651,7 @@ onMounted(loadWallet);
   color: #15803d;
   font-weight: 800;
 }
-:global(html.dark) .pos {
+:where(html.dark) .pos {
   color: #4ade80;
 }
 .neg {
