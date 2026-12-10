@@ -5,7 +5,7 @@ import { useAuthStore } from "../stores/auth";
 import AnimatedNumber from "../components/AnimatedNumber.vue";
 import AppIcon from "../components/AppIcon.vue";
 import LiquidBioVessel from "../components/LiquidBioVessel.vue";
-import { ArrowRight, LayoutDashboard, Sparkles } from "lucide-vue-next";
+import { ArrowRight, LayoutDashboard } from "lucide-vue-next";
 
 const auth = useAuthStore();
 const metrics = ref<any>(null);
@@ -141,14 +141,21 @@ onMounted(async () => {
           class="wise-card-forest bento-organic p-6 sm:p-7"
         >
           <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#C8D5B9]/20 pb-4">
-            <div>
-              <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#8FC0A9]">
-                <Sparkles class="h-3.5 w-3.5 text-[#68B0AB]" />
-                Interactive Bio-Chamber
-              </span>
-              <h2 class="mt-0.5 text-xl font-bold text-[#FAF3DD]">
-                Simulasi Konversi <em class="font-editorial-italic text-[#8FC0A9]">Volumetrik</em>
-              </h2>
+            <div class="flex items-center gap-3">
+              <!-- Bespoke Golden Oil Droplet Reactor Icon -->
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FEF08A] via-[#FBBF24] to-[#D97706] shadow-md ring-2 ring-[#FDE68A]/45">
+                <svg viewBox="0 0 24 24" class="h-5 w-5 fill-[#1E3526]" aria-hidden="true">
+                  <path d="M12 2.5C12 2.5 5.5 10.2 5.5 15C5.5 18.59 8.41 21.5 12 21.5C15.59 21.5 18.5 18.59 18.5 15C18.5 10.2 12 2.5 12 2.5ZM10.2 16.8C9.2 15.8 9 14.1 9.6 12.7C9.8 14.2 10.7 15.4 12.1 16C11.4 16.7 10.7 17.1 10.2 16.8Z" />
+                </svg>
+              </div>
+              <div>
+                <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#FDE68A]">
+                  Simulator Minyak Jelantah
+                </span>
+                <h2 class="mt-0.5 text-xl font-extrabold text-[#FAF3DD]">
+                  Simulasi Konversi <em class="font-editorial-italic text-[#FBBF24]">Volumetrik</em>
+                </h2>
+              </div>
             </div>
             <div class="flex gap-1.5">
               <button
@@ -159,7 +166,7 @@ onMounted(async () => {
                 class="rounded-full px-2.5 py-1 font-mono text-[11px] font-bold transition cursor-pointer"
                 :class="
                   simLiters === p
-                    ? 'bg-[#68B0AB] text-[#16291D] shadow-sm'
+                    ? 'bg-[#FBBF24] text-[#16291D] shadow-sm'
                     : 'bg-white/10 text-[#FAF3DD]/80 hover:bg-white/20'
                 "
               >
@@ -170,14 +177,14 @@ onMounted(async () => {
 
           <!-- Bio-Vessel + Controls Split -->
           <div class="relative z-10 mt-5 flex flex-col items-center gap-6 sm:flex-row">
-            <!-- Rare Live Sloshing Dual-Wave Liquid Tank -->
-            <LiquidBioVessel :liters="simLiters" :max-liters="100" label="Tangki UCO" />
+            <!-- Rare Live Sloshing Dual-Wave Golden Oil Tank -->
+            <LiquidBioVessel :liters="simLiters" :max-liters="100" label="Minyak Jelantah" />
 
             <div class="flex-1 w-full space-y-4">
               <div>
                 <div class="flex items-baseline justify-between">
-                  <span class="text-xs font-medium text-[#C8D5B9]">Geser Volume Setoran</span>
-                  <span class="font-mono text-2xl font-extrabold text-[#FAF3DD]">{{ simLiters }} Liter</span>
+                  <span class="text-xs font-medium text-[#C8D5B9]">Geser Volume Minyak</span>
+                  <span class="font-mono text-2xl font-extrabold text-[#FDE047]">{{ simLiters }} Liter</span>
                 </div>
                 <input
                   v-model.number="simLiters"
@@ -189,9 +196,9 @@ onMounted(async () => {
               </div>
 
               <div class="grid grid-cols-2 gap-2.5">
-                <div class="rounded-2xl border border-[#8FC0A9]/25 bg-white/10 p-3 backdrop-blur-xs">
+                <div class="rounded-2xl border border-[#FDE68A]/25 bg-white/10 p-3 backdrop-blur-xs">
                   <div class="text-[10px] font-semibold uppercase tracking-wider text-[#C8D5B9]">Nilai Rupiah</div>
-                  <div class="mt-0.5 font-mono text-base font-bold text-[#8FC0A9]">
+                  <div class="mt-0.5 font-mono text-base font-bold text-[#FDE047]">
                     <AnimatedNumber :value="simCash" prefix="Rp " />
                   </div>
                 </div>
@@ -399,7 +406,7 @@ onMounted(async () => {
   width: 22px;
   height: 22px;
   border-radius: 9999px;
-  background: #68B0AB;
+  background: #FBBF24;
   border: 3px solid #FAF3DD;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
   transition: transform 0.18s ease, background-color 0.18s ease;
@@ -407,14 +414,14 @@ onMounted(async () => {
 
 .bio-range::-webkit-slider-thumb:hover {
   transform: scale(1.16);
-  background: #8FC0A9;
+  background: #FDE047;
 }
 
 .bio-range::-moz-range-thumb {
   width: 22px;
   height: 22px;
   border-radius: 9999px;
-  background: #68B0AB;
+  background: #FBBF24;
   border: 3px solid #FAF3DD;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
 }

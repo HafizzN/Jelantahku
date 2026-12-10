@@ -21,30 +21,24 @@ html {
 body {
   background-color: var(--eggshell);
   color: var(--jungle-deep);
-  font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  font-feature-settings: "calt" 1, "cv02" 1, "cv03" 1, "cv04" 1, "cv11" 1;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   overflow-x: hidden;
 }
 
-/* Editorial Display Serif Pairing */
-h1, h2, .font-display {
-  font-family: "Fraunces", Georgia, serif;
-  font-variation-settings: "SOFT" 60, "WONK" 1;
-  letter-spacing: -0.025em;
-}
-
-h3, h4 {
-  font-family: "Space Grotesk", system-ui, sans-serif;
-  letter-spacing: -0.02em;
+/* Plus Jakarta Sans Display & Headings */
+h1, h2, h3, h4, .font-display {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  letter-spacing: -0.03em;
 }
 
 .font-editorial-italic {
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-style: italic;
-  font-weight: 600;
-  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-weight: 800;
 }
 
 code, pre, .font-mono {
