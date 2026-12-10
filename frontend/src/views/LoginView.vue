@@ -1,15 +1,25 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import { useRouter } from "vue-router";
+import { ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../stores/auth";
+import { useUiStore } from "../stores/ui";
 import BrandLogo from "../components/BrandLogo.vue";
 import AppIcon from "../components/AppIcon.vue";
 import { Lock, Mail, User, Building2, ShieldCheck } from "lucide-vue-next";
 
 const auth = useAuthStore();
+const ui = useUiStore();
+const route = useRoute();
 const router = useRouter();
 
-const mode = ref<"login" | "register">("login");
+const mode = ref<"login" | "register">(route.query.mode === "register" ? "register" : "login");
+
+watch(
+  () => route.query.mode,
+  (m) => {
+    mode.value = m === "register" ? "register" : "login";
+  }
+);
 const email = ref("");
 const password = ref("");
 const displayName = ref("");
@@ -34,6 +44,7 @@ async function handleSubmit() {
         orgName: accountType.value === "household" ? undefined : orgName.value,
       });
     }
+    ui.triggerOilSpill();
     router.push("/dashboard");
   } catch (err: any) {
     error.value = err?.message || "Email atau kata sandi tidak sesuai";
@@ -44,8 +55,8 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-[1040px] px-6 py-10 md:px-10 md:py-14">
-    <div class="grid overflow-hidden rounded-[36px] border border-slate-200/90 bg-white shadow-xl lg:grid-cols-12">
+  <div class="mx-auto max-w-[1060px] py-2">
+    <div class="grid overflow-hidden rounded-[32px] border border-[var(--jk-tile-border)] bg-[var(--jk-tile-solid)] shadow-xl lg:grid-cols-12">
       <!-- Left Brand & Value Panel -->
       <div class="wise-card-forest flex flex-col justify-between p-8 sm:p-10 lg:col-span-5">
         <div>
@@ -89,13 +100,13 @@ async function handleSubmit() {
       </div>
 
       <!-- Right Auth Form -->
-      <div class="p-8 sm:p-10 lg:col-span-7">
-        <div class="mb-6 flex items-center gap-1.5 rounded-full border border-[#C8D5B9] bg-[#FAF3DD] p-1.5">
+      <div class="p-7 sm:p-10 lg:col-span-7 text-[var(--jk-ink)]">
+        <div class="mb-6 flex items-center gap-1.5 rounded-full border border-[var(--jk-line)] bg-[var(--jk-tile-soft)] p-1.5">
           <button
             type="button"
             @click="mode = 'login'; error = ''"
             class="flex-1 rounded-full py-2.5 text-xs font-extrabold transition cursor-pointer"
-            :class="mode === 'login' ? 'bg-[#1E3526] text-white shadow-xs' : 'text-slate-600 hover:text-[#1E3526]'"
+            :class="mode === 'login' ? 'bg-[#0F2E2A] text-[#FBBF24] shadow-xs' : 'text-[var(--jk-ink-2)] hover:text-[var(--jk-ink)]'"
           >
             Masuk Akun
           </button>
@@ -103,16 +114,16 @@ async function handleSubmit() {
             type="button"
             @click="mode = 'register'; error = ''"
             class="flex-1 rounded-full py-2.5 text-xs font-extrabold transition cursor-pointer"
-            :class="mode === 'register' ? 'bg-[#1E3526] text-white shadow-xs' : 'text-slate-600 hover:text-[#1E3526]'"
+            :class="mode === 'register' ? 'bg-[#0F2E2A] text-[#FBBF24] shadow-xs' : 'text-[var(--jk-ink-2)] hover:text-[var(--jk-ink)]'"
           >
             Daftar Baru
           </button>
         </div>
 
-        <h1 class="text-2xl font-extrabold text-[#1E3526]">
+        <h1 class="text-2xl font-extrabold text-[var(--jk-ink)]">
           {{ mode === "login" ? "Selamat Datang Kembali" : "Buat Akun JelantahKu" }}
         </h1>
-        <p class="mt-1 text-xs text-slate-500">
+        <p class="mt-1 text-xs text-[var(--jk-ink-3)]">
           {{
             mode === "login"
               ? "Masukkan email dan kata sandi terdaftar untuk mengakses dashboard Anda."

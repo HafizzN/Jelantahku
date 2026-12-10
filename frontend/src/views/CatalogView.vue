@@ -1,11 +1,22 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
+import { useUiStore } from "../stores/ui";
 import AppIcon from "../components/AppIcon.vue";
 
 const auth = useAuthStore();
+const ui = useUiStore();
 const offers = ref<any[]>([]);
+const visibleOffers = computed(() => {
+  const q = ui.searchQuery.trim().toLowerCase();
+  if (!q) return offers.value;
+  return offers.value.filter(
+    (o) =>
+      String(o.title || "").toLowerCase().includes(q) ||
+      String(o.merchant_name || "").toLowerCase().includes(q)
+  );
+});
 const msg = ref("");
 const err = ref("");
 const busyId = ref<string | null>(null);
@@ -34,7 +45,7 @@ onMounted(loadOffers);
 </script>
 
 <template>
-  <div class="mx-auto max-w-[1280px] px-6 py-8 md:px-10">
+  <div class="py-2">
     <div class="animate-enter mb-6 flex items-center gap-3.5">
       <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80">
         <AppIcon name="groceries" :size="30" />
@@ -52,7 +63,7 @@ onMounted(loadOffers);
 
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       <div
-        v-for="(offer, i) in offers"
+        v-for="(offer, i) in visibleOffers"
         :key="offer.id"
         v-spotlight
         class="wise-card bento-organic animate-enter flex flex-col justify-between p-5"

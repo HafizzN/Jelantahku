@@ -67,7 +67,7 @@ watch(panelType, loadPanel);
 </script>
 
 <template>
-  <div class="mx-auto max-w-[1280px] px-6 py-8 md:px-10">
+  <div class="py-2">
     <div v-if="msg" class="mb-4 rounded-2xl border border-[#68B0AB] bg-[#C8D5B9] p-3.5 text-xs font-bold text-[#1E3526]">{{ msg }}</div>
     <div v-if="err" class="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-medium text-rose-800">{{ err }}</div>
 

@@ -58,7 +58,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-[1240px] space-y-20 px-5 py-10 md:px-8 md:py-14">
+  <div class="space-y-14 py-2">
     <!-- EDITORIAL ASYMMETRIC HERO + LIVE LIQUID BIO-CHAMBER -->
     <section class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
       <!-- Left Editorial Column (6 cols) -->

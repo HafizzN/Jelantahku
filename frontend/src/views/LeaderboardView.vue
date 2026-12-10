@@ -31,7 +31,7 @@ onMounted(loadLeaderboard);
 </script>
 
 <template>
-  <div class="mx-auto max-w-[1280px] px-6 py-8 md:px-10">
+  <div class="py-2">
     <!-- Hero Header -->
     <section class="wise-card-forest animate-enter rounded-[36px] p-6 sm:p-8">
       <div class="flex flex-wrap items-end justify-between gap-4">

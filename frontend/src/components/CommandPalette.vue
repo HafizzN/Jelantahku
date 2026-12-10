@@ -129,17 +129,17 @@ onUnmounted(() => {
       class="fixed inset-0 z-[130] flex items-start justify-center bg-[#1E3526]/45 px-4 pt-[10vh]"
       @click.self="closePalette"
     >
-      <div class="w-full max-w-xl overflow-hidden rounded-[28px] border border-[#1E3526]/15 bg-white shadow-2xl">
-        <div class="flex items-center gap-3 border-b border-slate-200 px-5 py-4">
+      <div class="w-full max-w-xl overflow-hidden rounded-[28px] border border-[var(--jk-line-strong)] bg-[var(--jk-tile-solid)] shadow-2xl">
+        <div class="flex items-center gap-3 border-b border-[var(--jk-line)] px-5 py-4">
           <AppIcon name="search" :size="20" />
           <input
             ref="inputEl"
             v-model="query"
             type="text"
             placeholder="Cari halaman atau menu cepat (mis. Dompet, Setor, Katalog)..."
-            class="w-full bg-transparent text-sm font-medium text-[#1E3526] outline-none placeholder:text-slate-400"
+            class="w-full bg-transparent text-sm font-medium text-[var(--jk-ink)] outline-none placeholder:text-[var(--jk-ink-3)]"
           />
-          <button @click="closePalette" class="rounded-full p-1 hover:bg-slate-100 cursor-pointer">
+          <button @click="closePalette" class="rounded-full p-1 hover:bg-[var(--jk-tile-soft)] cursor-pointer">
             <AppIcon name="cancel" :size="18" />
           </button>
         </div>
@@ -155,7 +155,7 @@ onUnmounted(() => {
             @mouseenter="activeIndex = idx"
             @click="executeItem(item)"
             class="flex w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left transition cursor-pointer"
-            :class="idx === activeIndex ? 'bg-[#1E3526] text-white' : 'text-[#1E3526] hover:bg-[#FAF3DD]'"
+            :class="idx === activeIndex ? 'bg-[#1E3526] text-white' : 'text-[var(--jk-ink)] hover:bg-[var(--jk-tile-soft)]'"
           >
             <div class="flex items-center gap-3 min-w-0">
               <div
@@ -174,13 +174,13 @@ onUnmounted(() => {
           </button>
         </div>
 
-        <div class="flex items-center justify-between border-t border-slate-100 bg-[#FAF3DD] px-5 py-2.5 text-[11px] text-slate-500">
+        <div class="flex items-center justify-between border-t border-[var(--jk-line)] bg-[var(--jk-tile-soft)] px-5 py-2.5 text-[11px] text-[var(--jk-ink-3)]">
           <div class="flex items-center gap-3">
-            <span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px]">↑↓</kbd> pilih</span>
-            <span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px]">Enter</kbd> buka</span>
-            <span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px]">Esc</kbd> tutup</span>
+            <span><kbd class="rounded border border-[var(--jk-line-strong)] bg-[var(--jk-tile-solid)] px-1.5 py-0.5 font-mono text-[10px]">↑↓</kbd> pilih</span>
+            <span><kbd class="rounded border border-[var(--jk-line-strong)] bg-[var(--jk-tile-solid)] px-1.5 py-0.5 font-mono text-[10px]">Enter</kbd> buka</span>
+            <span><kbd class="rounded border border-[var(--jk-line-strong)] bg-[var(--jk-tile-solid)] px-1.5 py-0.5 font-mono text-[10px]">Esc</kbd> tutup</span>
           </div>
-          <span class="font-bold text-[#1E3526]">JelantahKu Quick Command</span>
+          <span class="font-bold text-[var(--jk-ink)]">JelantahKu Quick Command</span>
         </div>
       </div>
     </div>
