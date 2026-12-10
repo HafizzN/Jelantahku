@@ -21,7 +21,6 @@ import {
   LogIn,
   Sparkles,
   Search,
-  Droplets,
   Sun,
   Moon,
   Download,
@@ -124,16 +123,6 @@ async function logout() {
             <span class="tip">Unduh Sertifikat / Laporan</span>
           </button>
 
-          <button
-            type="button"
-            class="rail-link rail-oil"
-            aria-label="Tuang Animasi Minyak"
-            @click="ui.triggerOilSpill($event)"
-          >
-            <Droplets class="rail-ic text-[#D97706]" />
-            <span class="tip">Tuang Animasi Minyak</span>
-          </button>
-
           <div class="relative">
             <button type="button" class="rail-link" aria-label="Notifikasi" @click="showNotif = !showNotif">
               <Bell class="rail-ic" />
@@ -147,7 +136,7 @@ async function logout() {
               </div>
               <p class="notif-item">• Wilayah layanan Kota Padang aktif (Air Tawar Barat, Purus, Lolong, Jati).</p>
               <p class="notif-item">• Tarif resmi jelantah mulai Rp5.000/L + Green Points.</p>
-              <p class="notif-item">• Gunakan tombol tetes minyak emas atau ikon Bulan/Matahari untuk mengganti mode.</p>
+              <p class="notif-item">• Gunakan ikon Bulan/Matahari untuk mengganti mode terang atau gelap.</p>
             </div>
           </div>
 
@@ -445,9 +434,6 @@ async function logout() {
   cursor: pointer;
 }
 
-.rail-oil:hover {
-  background: #fef3c7;
-}
 .rail-link .pip {
   position: absolute;
   top: 9px;

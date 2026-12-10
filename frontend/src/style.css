@@ -540,13 +540,13 @@ html.dark .app-frame textarea {
 }
 /* darker meniscus running slightly ahead of the golden pool */
 .oil-spill-rim {
-  background: #92400e;
+  background: #0a0806;
   animation-name: oilSpreadRim;
 }
 .oil-spill-pool {
   background:
-    radial-gradient(120% 70% at 30% 15%, rgba(255, 255, 255, 0.28), transparent 55%),
-    linear-gradient(180deg, #fde68a 0%, #fbbf24 35%, #f59e0b 72%, #b45309 100%);
+    radial-gradient(120% 70% at 30% 15%, rgba(255, 255, 255, 0.1), transparent 55%),
+    linear-gradient(180deg, #050403 0%, #1c1208 28%, #5c3a06 52%, #c27c0e 76%, #fbbf24 100%);
 }
 .oil-spill-shine {
   position: absolute;
@@ -556,7 +556,7 @@ html.dark .app-frame textarea {
   height: 30vmax;
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 251, 235, 0.75), rgba(255, 251, 235, 0.25) 55%, transparent);
+  background: radial-gradient(closest-side, rgba(253, 224, 71, 0.55), rgba(253, 224, 71, 0.15) 55%, transparent);
   filter: blur(6px);
   transform: scale(0);
   animation: oilShine var(--spread) cubic-bezier(0.4, 0, 0.2, 1) forwards;
@@ -614,7 +614,7 @@ html.dark .app-frame textarea {
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 -10px 24px rgba(120, 53, 15, 0.3));
+  filter: drop-shadow(0 -10px 24px rgba(0, 0, 0, 0.35));
 }
 .oil-spill-stage.is-covered .oil-spill-curtain {
   visibility: visible;
