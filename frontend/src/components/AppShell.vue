@@ -146,7 +146,7 @@ async function logout() {
             type="button"
             class="rail-link"
             :aria-label="ui.theme === 'dark' ? 'Aktifkan Mode Terang' : 'Aktifkan Mode Gelap'"
-            @click="ui.toggleTheme()"
+            @click="ui.toggleTheme($event)"
           >
             <Sun v-if="ui.theme === 'dark'" class="rail-ic text-amber-400" />
             <Moon v-else class="rail-ic" />
@@ -214,7 +214,7 @@ async function logout() {
             class="round round-oil"
             title="Tuang Animasi Minyak"
             aria-label="Tuang Animasi Minyak"
-            @click="ui.triggerOilSpill()"
+            @click="ui.triggerOilSpill($event)"
           >
             <Droplets class="h-4 w-4 text-[#D97706]" />
           </button>
@@ -225,7 +225,7 @@ async function logout() {
             class="round"
             :title="ui.theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'"
             aria-label="Ganti Mode Gelap atau Terang"
-            @click="ui.toggleTheme()"
+            @click="ui.toggleTheme($event)"
           >
             <Sun v-if="ui.theme === 'dark'" class="h-4 w-4 text-[#FBBF24]" />
             <Moon v-else class="h-4 w-4" />
