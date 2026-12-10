@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
 import { useUiStore } from "../stores/ui";
+import PickupRouteMap from "../components/PickupRouteMap.vue";
 import {
   Store,
   Home,
@@ -35,6 +36,10 @@ const culinaryOrgName = computed(
 
 const accountLabel = computed(() =>
   asCulinary.value && auth.actor?.culinary_donor_id ? culinaryOrgName.value : "Pribadi"
+);
+
+const selectedZoneName = computed(
+  () => options.value.zones.find((z: any) => z.id === selectedZoneId.value)?.name || "Kota Padang"
 );
 
 const activeRate = computed(() => options.value.rates.find((r: any) => r.zone_id === selectedZoneId.value));
@@ -311,6 +316,8 @@ onMounted(loadAll);
               </span>
             </div>
           </div>
+
+          <PickupRouteMap :zone-name="selectedZoneName" :liters="estimatedL" :address="addressStreet" />
         </div>
 
         <!-- STEP 3: PILIH SLOT -->
