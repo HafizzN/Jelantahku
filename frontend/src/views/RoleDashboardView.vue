@@ -1285,7 +1285,7 @@ onBeforeUnmount(() => {
   animation: barRise 1.1s var(--ease-ios) both;
   transition: filter 0.25s, background 0.3s;
 }
-:global(html.dark) .bcol .b {
+:where(html.dark) .bcol .b {
   background: linear-gradient(180deg, rgba(243, 245, 239, 0.22), rgba(243, 245, 239, 0.04));
   border-top-color: rgba(243, 245, 239, 0.45);
 }
