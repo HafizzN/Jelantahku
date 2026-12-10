@@ -91,7 +91,7 @@ async function logout() {
   <div class="d-wrap">
     <div class="app-frame">
       <!-- Subtle Golden Oil Spill Rim at Top Edge of Frame -->
-      <OilSpillOverlay variant="rim" />
+      <OilSpillOverlay />
 
       <!-- LEFT 56px ICON RAIL (Consistent on ALL Pages including Home & Login) -->
       <nav class="rail" aria-label="Navigasi utama">
