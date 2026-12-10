@@ -77,7 +77,7 @@ function curtainSvg(): string {
       d += ` A${r},${r} 0 1,1 ${x + w * 0.58},${tip + r}`;
       d += ` C${x + w * 0.62},${tip + len * 0.45} ${x + w * 0.8},${TOP - 8} ${x + w},${TOP}`;
       shine.push(
-        `<path d="M${x + w * 0.42},${TOP - 10} L${x + w * 0.46},${tip + r * 2}" stroke="#FDE68A" stroke-width="2.2" stroke-linecap="round" opacity="0.35"/>`
+        `<path d="M${x + w * 0.42},${TOP - 10} L${x + w * 0.46},${tip + r * 2}" stroke="#FFD60A" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>`
       );
       if (len > 90) {
         drops.push(
@@ -91,16 +91,17 @@ function curtainSvg(): string {
   return `<svg viewBox="0 0 1440 1160" preserveAspectRatio="none" aria-hidden="true">
     <defs>
       <linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="0" y1="${TOP}" x2="0" y2="1160">
-        <stop offset="0%" stop-color="#050403"/>
-        <stop offset="28%" stop-color="#1C1208"/>
-        <stop offset="52%" stop-color="#5C3A06"/>
-        <stop offset="76%" stop-color="#C27C0E"/>
-        <stop offset="100%" stop-color="#FBBF24"/>
+        <stop offset="0%" stop-color="#000000"/>
+        <stop offset="30%" stop-color="#0B0703"/>
+        <stop offset="46%" stop-color="#2E1A00"/>
+        <stop offset="62%" stop-color="#9A5800"/>
+        <stop offset="78%" stop-color="#F29F05"/>
+        <stop offset="100%" stop-color="#FFD60A"/>
       </linearGradient>
     </defs>
-    <path d="${d}" fill="url(#${gradId})" stroke="#000" stroke-width="2"/>
+    <path d="${d}" fill="url(#${gradId})" stroke="#FFC400" stroke-width="3"/>
     ${shine.join("")}
-    <g fill="#0A0806">${drops.join("")}</g>
+    <g fill="#000" stroke="#FFC400" stroke-width="2">${drops.join("")}</g>
   </svg>`;
 }
 
