@@ -42,7 +42,7 @@ onMounted(loadWallet);
 </script>
 
 <template>
-  <div class="mx-auto max-w-[1280px] px-6 py-8 md:px-10">
+  <div class="py-2">
     <div class="animate-enter flex flex-wrap items-center justify-between gap-4 mb-6">
       <div>
         <h1 class="text-2xl font-extrabold text-[#1E3526]">Dompet Sirkular & Voucher QR</h1>
@@ -129,7 +129,7 @@ onMounted(loadWallet);
                 <span class="rounded-full bg-[#C8D5B9] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#1E3526]">{{ v.status }}</span>
               </div>
               <div class="text-xs text-slate-500 mt-0.5">{{ v.merchant_name }} · {{ v.points_cost }} pts</div>
-              <div v-if="v.qrDataUrl" class="mt-3 flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-3">
+              <div v-if="v.qrDataUrl" class="qr-safe mt-3 flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-3">
                 <img :src="v.qrDataUrl" alt="QR Voucher" class="h-36 w-36" />
                 <code class="mt-2 max-w-full truncate text-[10px] text-slate-700">{{ v.qrToken }}</code>
               </div>

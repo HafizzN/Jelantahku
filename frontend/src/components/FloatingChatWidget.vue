@@ -144,12 +144,12 @@ watch(
 </script>
 
 <template>
-  <div class="fixed right-5 bottom-5 z-[90] flex flex-col items-end">
+  <div class="fixed right-5 bottom-24 md:right-6 md:bottom-6 z-[90] flex flex-col items-end">
     <!-- Floating Chat Window -->
     <transition name="chat-pop">
       <div
         v-if="isOpen"
-        class="mb-4 flex h-[520px] max-h-[78vh] w-[360px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-[32px] border border-[#1E3526]/12 bg-white shadow-[0_24px_64px_-12px_rgba(18,56,2,0.28)]"
+        class="mb-4 flex h-[520px] max-h-[78vh] w-[360px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-[32px] border border-[var(--jk-line-strong)] bg-[var(--jk-tile-solid)] shadow-[0_24px_64px_-12px_rgba(18,56,2,0.28)]"
       >
         <!-- Header -->
         <div class="relative overflow-hidden bg-[#1E3526] px-5 py-4 text-white">
@@ -200,7 +200,7 @@ watch(
         </div>
 
         <!-- Messages Canvas -->
-        <div ref="messagesEl" class="flex-1 space-y-3.5 overflow-y-auto bg-[#FAF3DD] px-4 py-4">
+        <div ref="messagesEl" class="flex-1 space-y-3.5 overflow-y-auto bg-[var(--jk-tile-soft)] px-4 py-4">
           <div
             v-for="m in messages"
             :key="m.id"
@@ -212,7 +212,7 @@ watch(
               :class="
                 m.sender === 'user'
                   ? 'rounded-br-md bg-[#1E3526] text-white font-medium'
-                  : 'rounded-bl-md border border-slate-200/80 bg-white text-[#1E3526]'
+                  : 'rounded-bl-md border border-[var(--jk-line)] bg-[var(--jk-tile-solid)] text-[var(--jk-ink)]'
               "
             >
               <div v-if="m.sender === 'bot'" v-html="formatRichText(m.text)"></div>
@@ -260,13 +260,13 @@ watch(
         <!-- Input Bar -->
         <form
           @submit.prevent="sendMessage()"
-          class="flex items-center gap-2 border-t border-slate-200 bg-white px-3.5 py-3"
+          class="flex items-center gap-2 border-t border-[var(--jk-line)] bg-[var(--jk-tile-solid)] px-3.5 py-3"
         >
           <input
             v-model="inputText"
             type="text"
             placeholder="Tanya tarif, saldo, atau 15 liter..."
-            class="flex-1 rounded-full border border-slate-200 bg-[#FAF3DD] px-4 py-2 text-xs text-[#1E3526] outline-none transition focus:border-[#1E3526] focus:bg-white"
+            class="flex-1 rounded-full border border-[var(--jk-line-strong)] bg-[var(--jk-input-bg)] px-4 py-2 text-xs text-[var(--jk-ink)] outline-none transition focus:border-[#68B0AB]"
           />
           <button
             type="submit"
@@ -285,7 +285,7 @@ watch(
       <!-- Hover Tooltip Pill -->
       <div
         v-if="!isOpen"
-        class="pointer-events-none hidden items-center gap-1.5 rounded-full border border-[#8FC0A9] bg-white/95 px-3.5 py-2 text-xs font-extrabold text-[#1E3526] shadow-lg transition-all duration-300 group-hover:-translate-x-1 sm:flex"
+        class="pointer-events-none hidden items-center gap-1.5 rounded-full border border-[#8FC0A9] bg-[var(--jk-tile-solid)] px-3.5 py-2 text-xs font-extrabold text-[var(--jk-ink)] shadow-lg transition-all duration-300 group-hover:-translate-x-1 sm:flex"
       >
         <span class="h-2 w-2 rounded-full bg-[#F59E0B]"></span>
         <span>Tanya JelaBot</span>
