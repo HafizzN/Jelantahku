@@ -177,6 +177,83 @@ export function hasOperatorRole(
 // 1. CEK KELAYAKAN & PESAN SLOT PENJEMPUTAN
 // ============================================================================
 
+/** Locks a deposit row (FOR UPDATE) or throws NOT_FOUND. */
+export async function lockDeposit(client: DbClient, depositId: string) {
+  const res = await client.query(
+    `SELECT * FROM deposit WHERE id = $1 FOR UPDATE`,
+    [depositId]
+  );
+  if (res.rowCount === 0) {
+    throw new DomainError("NOT_FOUND", "Setoran tidak ditemukan");
+  }
+  return res.rows[0];
+}
+
+/** Locks a shipment row (FOR UPDATE) or throws NOT_FOUND. */
+export async function lockShipment(client: DbClient, shipmentId: string) {
+  const res = await client.query(
+    `SELECT * FROM shipment WHERE id = $1 FOR UPDATE`,
+    [shipmentId]
+  );
+  if (res.rowCount === 0) {
+    throw new DomainError("NOT_FOUND", "Batch pengiriman tidak ditemukan");
+  }
+  return res.rows[0];
+}
+
+/**
+ * Locks a credited deposit and allocates `allocL` liters of it to a shipment,
+ * ensuring the total across all other shipments never exceeds accepted liters.
+ */
+export async function allocateDepositToShipmentInTx(
+  client: DbClient,
+  shipmentId: string,
+  depositId: string,
+  allocL: number
+) {
+  const depRes = await client.query(
+    `SELECT d.*, i.accepted_l
+     FROM deposit d
+     JOIN inspection i ON i.deposit_id = d.id
+     WHERE d.id = $1
+     FOR UPDATE OF d`,
+    [depositId]
+  );
+  if (depRes.rowCount === 0) {
+    throw new DomainError("DEPOSIT_NOT_FOUND", `Setoran ${depositId} tidak ditemukan`);
+  }
+  const dep = depRes.rows[0];
+  if (dep.status !== "credited") {
+    throw new DomainError(
+      "DEPOSIT_NOT_CREDITED",
+      "Hanya setoran berstatus dikreditkan (credited) yang dapat dialokasikan ke batch"
+    );
+  }
+
+  const otherAllocRes = await client.query(
+    `SELECT COALESCE(SUM(allocated_l), 0) AS other_allocated_l
+     FROM shipment_item
+     WHERE deposit_id = $1 AND shipment_id <> $2`,
+    [depositId, shipmentId]
+  );
+  const otherAllocated = Number(otherAllocRes.rows[0].other_allocated_l);
+  const maxAvailable = Number((Number(dep.accepted_l) - otherAllocated).toFixed(3));
+  if (allocL > maxAvailable + 0.0001) {
+    throw new DomainError(
+      "ALLOCATION_EXCEEDS_ACCEPTED",
+      `Alokasi ${allocL} L melampaui sisa liter diterima setoran (${maxAvailable} L)`
+    );
+  }
+
+  await client.query(
+    `INSERT INTO shipment_item (shipment_id, deposit_id, allocated_l)
+     VALUES ($1, $2, $3)
+     ON CONFLICT (shipment_id, deposit_id)
+     DO UPDATE SET allocated_l = EXCLUDED.allocated_l`,
+    [shipmentId, depositId, allocL.toFixed(3)]
+  );
+}
+
 export async function checkEligibility(params: {
   zoneId: string;
   estimatedL: number;
@@ -435,14 +512,7 @@ export async function assignCollector(params: {
       );
     }
 
-    const depRes = await client.query(
-      `SELECT * FROM deposit WHERE id = $1 FOR UPDATE`,
-      [params.depositId]
-    );
-    if (depRes.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Setoran tidak ditemukan");
-    }
-    const dep = depRes.rows[0];
+    const dep = await lockDeposit(client, params.depositId);
     if (!["requested", "assigned"].includes(dep.status)) {
       throw new DomainError(
         "INVALID_STATE_TRANSITION",
@@ -472,14 +542,7 @@ export async function markCollectorEnRoute(params: {
   depositId: string;
 }) {
   return withTransaction(async (client) => {
-    const depRes = await client.query(
-      `SELECT * FROM deposit WHERE id = $1 FOR UPDATE`,
-      [params.depositId]
-    );
-    if (depRes.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Setoran tidak ditemukan");
-    }
-    const dep = depRes.rows[0];
+    const dep = await lockDeposit(client, params.depositId);
     const profile = await getActorProfile(params.actorId, client);
     const isOps = hasOperatorRole(profile, "ops");
     if (dep.collector_id !== params.actorId && !isOps) {
@@ -514,14 +577,7 @@ export async function cancelDeposit(params: {
   reason?: string;
 }) {
   return withTransaction(async (client) => {
-    const depRes = await client.query(
-      `SELECT * FROM deposit WHERE id = $1 FOR UPDATE`,
-      [params.depositId]
-    );
-    if (depRes.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Setoran tidak ditemukan");
-    }
-    const dep = depRes.rows[0];
+    const dep = await lockDeposit(client, params.depositId);
 
     const profile = await getActorProfile(params.actorId, client);
     const isOps = hasOperatorRole(profile, "ops");
@@ -563,14 +619,7 @@ export async function markPickupFailed(params: {
         "Kunjungan gagal wajib mencantumkan alasan"
       );
     }
-    const depRes = await client.query(
-      `SELECT * FROM deposit WHERE id = $1 FOR UPDATE`,
-      [params.depositId]
-    );
-    if (depRes.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Setoran tidak ditemukan");
-    }
-    const dep = depRes.rows[0];
+    const dep = await lockDeposit(client, params.depositId);
     const profile = await getActorProfile(params.actorId, client);
     if (dep.collector_id !== params.actorId && !hasOperatorRole(profile, "ops")) {
       throw new DomainError(
@@ -608,14 +657,7 @@ export async function recordInspection(params: {
   reason?: string;
 }) {
   return withTransaction(async (client) => {
-    const depRes = await client.query(
-      `SELECT * FROM deposit WHERE id = $1 FOR UPDATE`,
-      [params.depositId]
-    );
-    if (depRes.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Setoran tidak ditemukan");
-    }
-    const dep = depRes.rows[0];
+    const dep = await lockDeposit(client, params.depositId);
 
     if (dep.collector_id !== params.actorId) {
       throw new DomainError(
@@ -661,6 +703,15 @@ export async function recordInspection(params: {
     );
 
     const isRemeasure = existingInsp.rowCount > 0;
+    const inspectionValues = [
+      params.depositId,
+      offeredL.toFixed(3),
+      acceptedL.toFixed(3),
+      rejectedL.toFixed(3),
+      method,
+      reason,
+      params.actorId,
+    ];
 
     if (isRemeasure) {
       await client.query(
@@ -668,30 +719,14 @@ export async function recordInspection(params: {
          SET offered_l = $2, accepted_l = $3, rejected_l = $4,
              method = $5, reason = $6, measured_by = $7, measured_at = now()
          WHERE deposit_id = $1`,
-        [
-          params.depositId,
-          offeredL.toFixed(3),
-          acceptedL.toFixed(3),
-          rejectedL.toFixed(3),
-          method,
-          reason,
-          params.actorId,
-        ]
+        inspectionValues
       );
     } else {
       await client.query(
         `INSERT INTO inspection (
           deposit_id, offered_l, accepted_l, rejected_l, method, reason, measured_by
         ) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-        [
-          params.depositId,
-          offeredL.toFixed(3),
-          acceptedL.toFixed(3),
-          rejectedL.toFixed(3),
-          method,
-          reason,
-          params.actorId,
-        ]
+        inspectionValues
       );
     }
 
@@ -744,14 +779,7 @@ export async function rejectHandoverDuringApproval(params: {
         "Pembatalan serah terima saat menunggu persetujuan wajib mencantumkan alasan"
       );
     }
-    const depRes = await client.query(
-      `SELECT * FROM deposit WHERE id = $1 FOR UPDATE`,
-      [params.depositId]
-    );
-    if (depRes.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Setoran tidak ditemukan");
-    }
-    const dep = depRes.rows[0];
+    const dep = await lockDeposit(client, params.depositId);
     if (dep.status !== "awaiting_approval") {
       throw new DomainError(
         "INVALID_STATE_TRANSITION",
@@ -1882,14 +1910,7 @@ export async function allocateShipmentItems(params: {
     }
 
     // 1. Lock shipment first
-    const shipRes = await client.query(
-      `SELECT * FROM shipment WHERE id = $1 FOR UPDATE`,
-      [params.shipmentId]
-    );
-    if (shipRes.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Batch pengiriman tidak ditemukan");
-    }
-    const shipment = shipRes.rows[0];
+    const shipment = await lockShipment(client, params.shipmentId);
     if (shipment.status !== "draft") {
       throw new DomainError(
         "SHIPMENT_FROZEN",
@@ -1910,54 +1931,7 @@ export async function allocateShipmentItems(params: {
           "Liter alokasi harus lebih besar dari 0"
         );
       }
-
-      const depRes = await client.query(
-        `SELECT d.*, i.accepted_l
-         FROM deposit d
-         JOIN inspection i ON i.deposit_id = d.id
-         WHERE d.id = $1
-         FOR UPDATE OF d`,
-        [item.depositId]
-      );
-      if (depRes.rowCount === 0) {
-        throw new DomainError(
-          "DEPOSIT_NOT_FOUND",
-          `Setoran ${item.depositId} tidak ditemukan`
-        );
-      }
-      const dep = depRes.rows[0];
-      if (dep.status !== "credited") {
-        throw new DomainError(
-          "DEPOSIT_NOT_CREDITED",
-          "Hanya setoran berstatus dikreditkan (credited) yang dapat dialokasikan ke batch"
-        );
-      }
-
-      // Sum allocations in other shipments
-      const otherAllocRes = await client.query(
-        `SELECT COALESCE(SUM(allocated_l), 0) AS other_allocated_l
-         FROM shipment_item
-         WHERE deposit_id = $1 AND shipment_id <> $2`,
-        [item.depositId, params.shipmentId]
-      );
-      const otherAllocated = Number(otherAllocRes.rows[0].other_allocated_l);
-      const maxAvailable = Number(
-        (Number(dep.accepted_l) - otherAllocated).toFixed(3)
-      );
-      if (allocL > maxAvailable + 0.0001) {
-        throw new DomainError(
-          "ALLOCATION_EXCEEDS_ACCEPTED",
-          `Alokasi ${allocL} L melampaui sisa liter diterima setoran (${maxAvailable} L)`
-        );
-      }
-
-      await client.query(
-        `INSERT INTO shipment_item (shipment_id, deposit_id, allocated_l)
-         VALUES ($1, $2, $3)
-         ON CONFLICT (shipment_id, deposit_id)
-         DO UPDATE SET allocated_l = EXCLUDED.allocated_l`,
-        [params.shipmentId, item.depositId, allocL.toFixed(3)]
-      );
+      await allocateDepositToShipmentInTx(client, params.shipmentId, item.depositId, allocL);
     }
 
     let updatedShipment = shipment;
@@ -2008,14 +1982,7 @@ export async function receiveShipmentBatch(params: {
   return withTransaction(async (client) => {
     const profile = await getActorProfile(params.actorId, client);
 
-    const shipRes = await client.query(
-      `SELECT * FROM shipment WHERE id = $1 FOR UPDATE`,
-      [params.shipmentId]
-    );
-    if (shipRes.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Batch pengiriman tidak ditemukan");
-    }
-    const shipment = shipRes.rows[0];
+    const shipment = await lockShipment(client, params.shipmentId);
 
     const isFacilityMember = profile.memberships.some(
       (m) =>

@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { Router } from "express";
+import { Request, Response, Router } from "express";
 import QRCode from "qrcode";
 import {
   authenticateWithPassword,
@@ -135,7 +135,7 @@ apiRouter.get("/leaderboard", async (_req, res) => {
   res.json({ updated_at: new Date().toISOString(), leaderboard: items });
 });
 
-apiRouter.get("/seed", async (_req, res) => {
+const seedHandler = async (_req: Request, res: Response) => {
   if (process.env.NODE_ENV === "production") {
     res.status(404).json({ ok: false, error: "Not found" });
     return;
@@ -146,20 +146,10 @@ apiRouter.get("/seed", async (_req, res) => {
     message: "Data awal berhasil disiapkan.",
     accounts: DUMMY_ACCOUNTS,
   });
-});
+};
 
-apiRouter.post("/seed", async (_req, res) => {
-  if (process.env.NODE_ENV === "production") {
-    res.status(404).json({ ok: false, error: "Not found" });
-    return;
-  }
-  await seedDummyData();
-  res.json({
-    ok: true,
-    message: "Data awal berhasil disiapkan.",
-    accounts: DUMMY_ACCOUNTS,
-  });
-});
+apiRouter.get("/seed", seedHandler);
+apiRouter.post("/seed", seedHandler);
 
 apiRouter.get("/auth/demo-accounts", (_req, res) => {
   if (process.env.NODE_ENV === "production") {

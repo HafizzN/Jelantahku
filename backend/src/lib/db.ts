@@ -93,7 +93,10 @@ async function openRaw(): Promise<RawConn> {
       release: () => c.release(),
     };
   }
-  const pg = await getRawPglite();
+  return pgliteRawConn(await getRawPglite());
+}
+
+function pgliteRawConn(pg: PGlite): RawConn {
   return {
     exec: (sql) => pg.exec(sql),
     client: {
@@ -131,17 +134,7 @@ async function migrate(opts: { reset: boolean }): Promise<void> {
   }
 
   await enqueuePgliteOp(async (pg) => {
-    const raw: RawConn = {
-      exec: (sql) => pg.exec(sql),
-      client: {
-        query: async (text, params) => {
-          const r = await pg.query(text, params);
-          return { rows: r.rows as any[], rowCount: r.rows.length || r.affectedRows || 0 };
-        },
-      },
-      release: () => {},
-    };
-    await runMigrations(raw, opts.reset);
+    await runMigrations(pgliteRawConn(pg), opts.reset);
   });
 }
 

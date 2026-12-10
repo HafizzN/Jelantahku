@@ -3,9 +3,11 @@ import { DbClient, withTransaction } from "./db";
 import {
   assertCanDepositForDonor,
   assertCanManageDonorFinances,
+  allocateDepositToShipmentInTx,
   DomainError,
   getActorProfile,
   hasOperatorRole,
+  lockShipment,
 } from "./domain";
 
 async function requireOps(client: DbClient, actorId: string) {
@@ -44,6 +46,103 @@ function assertMerchantAccess(
   if (!ok) {
     throw new DomainError("FORBIDDEN", "Bukan pengelola merchant UMKM ini");
   }
+}
+
+/** Throws IN_USE when `sql` (taking $1 = id) returns any row. */
+async function assertUnused(client: DbClient, sql: string, id: string, message: string) {
+  const used = await client.query(sql, [id]);
+  if (used.rowCount > 0) throw new DomainError("IN_USE", message);
+}
+
+function normalizeRate(params: { cashPerL: number; pointsPerL: number; minL: number }) {
+  const cashPerL = Math.round(Number(params.cashPerL));
+  const pointsPerL = Math.round(Number(params.pointsPerL));
+  const minL = Number(Number(params.minL).toFixed(3));
+  if (cashPerL <= 0 || pointsPerL <= 0 || minL < 0 || Number.isNaN(minL)) {
+    throw new DomainError(
+      "INVALID_RATE",
+      "Tarif rupiah/L dan poin/L harus lebih dari 0, minimum liter >= 0"
+    );
+  }
+  return { cashPerL, pointsPerL, minL };
+}
+
+function normalizeOrgName(raw: string) {
+  const name = raw.trim();
+  if (name.length < 2) {
+    throw new DomainError("INVALID_NAME", "Nama organisasi minimal 2 karakter");
+  }
+  return name;
+}
+
+function normalizeOffer(params: {
+  title: string;
+  terms: string;
+  pricePoints: number;
+  reimbursement: number;
+  remaining: number;
+}) {
+  const title = params.title.trim();
+  const terms = params.terms.trim();
+  const pricePoints = Math.round(Number(params.pricePoints));
+  const reimbursement = Math.round(Number(params.reimbursement));
+  const remaining = Math.round(Number(params.remaining));
+  if (!title || !terms) {
+    throw new DomainError("INVALID_OFFER", "Judul dan syarat wajib diisi");
+  }
+  if (pricePoints <= 0 || reimbursement < 0 || remaining < 0) {
+    throw new DomainError("INVALID_OFFER", "Nilai poin, penggantian, atau stok tidak valid");
+  }
+  return { title, terms, pricePoints, reimbursement, remaining };
+}
+
+function assertOfferDates(startsAt: string, endsAt: string) {
+  if (new Date(endsAt) <= new Date(startsAt)) {
+    throw new DomainError(
+      "INVALID_OFFER_DATES",
+      "Tanggal berakhir harus lebih akhir daripada tanggal mulai"
+    );
+  }
+}
+
+/** Locks an offer and checks the actor may manage its merchant. */
+async function lockOwnedOffer(client: DbClient, actorId: string, offerId: string) {
+  const existing = await client.query<{ merchant_id: string }>(
+    `SELECT merchant_id FROM offer WHERE id = $1 FOR UPDATE`,
+    [offerId]
+  );
+  if (existing.rowCount === 0) {
+    throw new DomainError("NOT_FOUND", "Penawaran tidak ditemukan");
+  }
+  const profile = await getActorProfile(actorId, client);
+  assertMerchantAccess(profile, existing.rows[0].merchant_id);
+}
+
+async function requireCulinaryOrgId(client: DbClient, actorId: string, culinaryDonorId: string) {
+  const donor = await assertCanManageDonorFinances(client, actorId, culinaryDonorId);
+  if (!donor.culinary_org_id) {
+    throw new DomainError("INVALID_ORG", "Bukan dompet UMKM kuliner");
+  }
+  return donor.culinary_org_id as string;
+}
+
+function normalizeBadgeRule(params: {
+  version: string;
+  windowDays: number;
+  minVisits: number;
+  minL: number;
+}) {
+  const version = params.version.trim();
+  const windowDays = Math.round(Number(params.windowDays));
+  const minVisits = Math.round(Number(params.minVisits));
+  const minL = Number(Number(params.minL).toFixed(3));
+  if (!version || windowDays <= 0 || minVisits <= 0 || minL <= 0) {
+    throw new DomainError(
+      "INVALID_BADGE_RULE",
+      "Versi aturan wajib diisi dan nilai ambang harus lebih dari 0"
+    );
+  }
+  return { version, windowDays, minVisits, minL };
 }
 
 // ============================================================================
@@ -133,15 +232,7 @@ export async function createRatePlan(params: {
   pointsPerL: number;
   minL: number;
 }) {
-  const cashPerL = Math.round(Number(params.cashPerL));
-  const pointsPerL = Math.round(Number(params.pointsPerL));
-  const minL = Number(Number(params.minL).toFixed(3));
-  if (cashPerL <= 0 || pointsPerL <= 0 || minL < 0 || Number.isNaN(minL)) {
-    throw new DomainError(
-      "INVALID_RATE",
-      "Tarif rupiah/L dan poin/L harus lebih dari 0, minimum liter >= 0"
-    );
-  }
+  const { cashPerL, pointsPerL, minL } = normalizeRate(params);
   return withTransaction(async (client) => {
     await requireOps(client, params.actorId);
     const startsAt = params.startsAt || new Date().toISOString();
@@ -163,24 +254,15 @@ export async function updateRatePlan(params: {
   pointsPerL: number;
   minL: number;
 }) {
-  const cashPerL = Math.round(Number(params.cashPerL));
-  const pointsPerL = Math.round(Number(params.pointsPerL));
-  const minL = Number(Number(params.minL).toFixed(3));
-  if (cashPerL <= 0 || pointsPerL <= 0 || minL < 0 || Number.isNaN(minL)) {
-    throw new DomainError("INVALID_RATE", "Nilai tarif tidak valid");
-  }
+  const { cashPerL, pointsPerL, minL } = normalizeRate(params);
   return withTransaction(async (client) => {
     await requireOps(client, params.actorId);
-    const used = await client.query(
+    await assertUnused(
+      client,
       `SELECT 1 FROM deposit WHERE rate_id = $1 LIMIT 1`,
-      [params.rateId]
+      params.rateId,
+      "Tarif sudah dipakai pada transaksi setoran. Buat versi tarif baru alih-alih mengubah tarif lama."
     );
-    if (used.rowCount > 0) {
-      throw new DomainError(
-        "IN_USE",
-        "Tarif sudah dipakai pada transaksi setoran. Buat versi tarif baru alih-alih mengubah tarif lama."
-      );
-    }
     const res = await client.query(
       `UPDATE rate_plan
        SET starts_at = $2, cash_per_l = $3, points_per_l = $4, min_l = $5
@@ -201,16 +283,12 @@ export async function deleteRatePlan(params: {
 }) {
   return withTransaction(async (client) => {
     await requireOps(client, params.actorId);
-    const used = await client.query(
+    await assertUnused(
+      client,
       `SELECT 1 FROM deposit WHERE rate_id = $1 LIMIT 1`,
-      [params.rateId]
+      params.rateId,
+      "Tarif sudah direferensikan oleh setoran sehingga tidak dapat dihapus"
     );
-    if (used.rowCount > 0) {
-      throw new DomainError(
-        "IN_USE",
-        "Tarif sudah direferensikan oleh setoran sehingga tidak dapat dihapus"
-      );
-    }
     const res = await client.query(
       `DELETE FROM rate_plan WHERE id = $1 RETURNING id`,
       [params.rateId]
@@ -343,10 +421,7 @@ export async function createOrganization(params: {
   verified?: boolean;
   active?: boolean;
 }) {
-  const name = params.name.trim();
-  if (name.length < 2) {
-    throw new DomainError("INVALID_NAME", "Nama organisasi minimal 2 karakter");
-  }
+  const name = normalizeOrgName(params.name);
   return withTransaction(async (client) => {
     await requireOps(client, params.actorId);
     const res = await client.query(
@@ -378,10 +453,7 @@ export async function updateOrganization(params: {
   active: boolean;
   verified: boolean;
 }) {
-  const name = params.name.trim();
-  if (name.length < 2) {
-    throw new DomainError("INVALID_NAME", "Nama organisasi minimal 2 karakter");
-  }
+  const name = normalizeOrgName(params.name);
   return withTransaction(async (client) => {
     await requireOps(client, params.actorId);
     const res = await client.query(
@@ -582,14 +654,7 @@ export async function addCulinaryStaffByEmail(params: {
 }) {
   const email = params.email.trim().toLowerCase();
   return withTransaction(async (client) => {
-    const donor = await assertCanManageDonorFinances(
-      client,
-      params.actorId,
-      params.culinaryDonorId
-    );
-    if (!donor.culinary_org_id) {
-      throw new DomainError("INVALID_ORG", "Bukan dompet UMKM kuliner");
-    }
+    const culinaryOrgId = await requireCulinaryOrgId(client, params.actorId, params.culinaryDonorId);
     const targetRes = await client.query<{
       account_id: string;
       display_name: string;
@@ -615,7 +680,7 @@ export async function addCulinaryStaffByEmail(params: {
       `INSERT INTO membership (org_id, user_id, role)
        VALUES ($1, $2, 'staff')
        ON CONFLICT DO NOTHING`,
-      [donor.culinary_org_id, target.account_id]
+      [culinaryOrgId, target.account_id]
     );
     return {
       userId: target.account_id,
@@ -631,18 +696,11 @@ export async function removeCulinaryStaff(params: {
   userId: string;
 }) {
   return withTransaction(async (client) => {
-    const donor = await assertCanManageDonorFinances(
-      client,
-      params.actorId,
-      params.culinaryDonorId
-    );
-    if (!donor.culinary_org_id) {
-      throw new DomainError("INVALID_ORG", "Bukan dompet UMKM kuliner");
-    }
+    const culinaryOrgId = await requireCulinaryOrgId(client, params.actorId, params.culinaryDonorId);
     await client.query(
       `DELETE FROM membership
        WHERE org_id = $1 AND user_id = $2 AND role = 'staff'`,
-      [donor.culinary_org_id, params.userId]
+      [culinaryOrgId, params.userId]
     );
     return { removed: true };
   });
@@ -725,28 +783,13 @@ export async function createMerchantOffer(params: {
   startsAt?: string;
   endsAt?: string;
 }) {
-  const title = params.title.trim();
-  const terms = params.terms.trim();
-  const pricePoints = Math.round(Number(params.pricePoints));
-  const reimbursement = Math.round(Number(params.reimbursement));
-  const remaining = Math.round(Number(params.remaining));
-  if (!title || !terms) {
-    throw new DomainError("INVALID_OFFER", "Judul dan syarat wajib diisi");
-  }
-  if (pricePoints <= 0 || reimbursement < 0 || remaining < 0) {
-    throw new DomainError("INVALID_OFFER", "Nilai poin, penggantian, atau stok tidak valid");
-  }
+  const { title, terms, pricePoints, reimbursement, remaining } = normalizeOffer(params);
   const startsAt =
     params.startsAt || new Date(Date.now() - 60_000).toISOString();
   const endsAt =
     params.endsAt ||
     new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString();
-  if (new Date(endsAt) <= new Date(startsAt)) {
-    throw new DomainError(
-      "INVALID_OFFER_DATES",
-      "Tanggal berakhir harus lebih akhir daripada tanggal mulai"
-    );
-  }
+  assertOfferDates(startsAt, endsAt);
 
   return withTransaction(async (client) => {
     const profile = await getActorProfile(params.actorId, client);
@@ -784,34 +827,11 @@ export async function updateMerchantOffer(params: {
   startsAt: string;
   endsAt: string;
 }) {
-  const title = params.title.trim();
-  const terms = params.terms.trim();
-  const pricePoints = Math.round(Number(params.pricePoints));
-  const reimbursement = Math.round(Number(params.reimbursement));
-  const remaining = Math.round(Number(params.remaining));
-  if (!title || !terms) {
-    throw new DomainError("INVALID_OFFER", "Judul dan syarat wajib diisi");
-  }
-  if (pricePoints <= 0 || reimbursement < 0 || remaining < 0) {
-    throw new DomainError("INVALID_OFFER", "Nilai poin, penggantian, atau stok tidak valid");
-  }
-  if (new Date(params.endsAt) <= new Date(params.startsAt)) {
-    throw new DomainError(
-      "INVALID_OFFER_DATES",
-      "Tanggal berakhir harus lebih akhir daripada tanggal mulai"
-    );
-  }
+  const { title, terms, pricePoints, reimbursement, remaining } = normalizeOffer(params);
+  assertOfferDates(params.startsAt, params.endsAt);
 
   return withTransaction(async (client) => {
-    const existing = await client.query<{ merchant_id: string }>(
-      `SELECT merchant_id FROM offer WHERE id = $1 FOR UPDATE`,
-      [params.offerId]
-    );
-    if (existing.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Penawaran tidak ditemukan");
-    }
-    const profile = await getActorProfile(params.actorId, client);
-    assertMerchantAccess(profile, existing.rows[0].merchant_id);
+    await lockOwnedOffer(client, params.actorId, params.offerId);
 
     const res = await client.query(
       `UPDATE offer
@@ -840,15 +860,7 @@ export async function deleteMerchantOffer(params: {
   offerId: string;
 }) {
   return withTransaction(async (client) => {
-    const existing = await client.query<{ merchant_id: string }>(
-      `SELECT merchant_id FROM offer WHERE id = $1 FOR UPDATE`,
-      [params.offerId]
-    );
-    if (existing.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Penawaran tidak ditemukan");
-    }
-    const profile = await getActorProfile(params.actorId, client);
-    assertMerchantAccess(profile, existing.rows[0].merchant_id);
+    await lockOwnedOffer(client, params.actorId, params.offerId);
 
     const vRes = await client.query(
       `SELECT 1 FROM voucher WHERE offer_id = $1 LIMIT 1`,
@@ -886,14 +898,8 @@ export async function updateDraftShipment(params: {
   return withTransaction(async (client) => {
     await requireOps(client, params.actorId);
 
-    const shipRes = await client.query(
-      `SELECT * FROM shipment WHERE id = $1 FOR UPDATE`,
-      [params.shipmentId]
-    );
-    if (shipRes.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Batch pengiriman tidak ditemukan");
-    }
-    if (shipRes.rows[0].status !== "draft") {
+    const shipment = await lockShipment(client, params.shipmentId);
+    if (shipment.status !== "draft") {
       throw new DomainError(
         "SHIPMENT_FROZEN",
         "Batch yang sudah dikirim atau diterima tidak dapat diubah atau dihapus"
@@ -915,50 +921,7 @@ export async function updateDraftShipment(params: {
 
     for (const item of sorted) {
       const allocL = Number(Number(item.allocatedL).toFixed(3));
-      const depRes = await client.query(
-        `SELECT d.*, i.accepted_l
-         FROM deposit d
-         JOIN inspection i ON i.deposit_id = d.id
-         WHERE d.id = $1
-         FOR UPDATE OF d`,
-        [item.depositId]
-      );
-      if (depRes.rowCount === 0) {
-        throw new DomainError(
-          "DEPOSIT_NOT_FOUND",
-          `Setoran ${item.depositId} tidak ditemukan`
-        );
-      }
-      const dep = depRes.rows[0];
-      if (dep.status !== "credited") {
-        throw new DomainError(
-          "DEPOSIT_NOT_CREDITED",
-          "Hanya setoran berstatus credited yang dapat dialokasikan ke batch"
-        );
-      }
-      const otherAllocRes = await client.query(
-        `SELECT COALESCE(SUM(allocated_l), 0) AS other_allocated_l
-         FROM shipment_item
-         WHERE deposit_id = $1 AND shipment_id <> $2`,
-        [item.depositId, params.shipmentId]
-      );
-      const maxAvailable = Number(
-        (
-          Number(dep.accepted_l) -
-          Number(otherAllocRes.rows[0].other_allocated_l)
-        ).toFixed(3)
-      );
-      if (allocL > maxAvailable + 0.0001) {
-        throw new DomainError(
-          "ALLOCATION_EXCEEDS_ACCEPTED",
-          `Alokasi ${allocL} L melampaui sisa liter tersedia (${maxAvailable} L)`
-        );
-      }
-      await client.query(
-        `INSERT INTO shipment_item (shipment_id, deposit_id, allocated_l)
-         VALUES ($1, $2, $3)`,
-        [params.shipmentId, item.depositId, allocL.toFixed(3)]
-      );
+      await allocateDepositToShipmentInTx(client, params.shipmentId, item.depositId, allocL);
     }
 
     if (params.dispatchNow) {
@@ -1031,16 +994,7 @@ export async function createBadgeRule(params: {
   minL: number;
   startsAt: string;
 }) {
-  const version = params.version.trim();
-  const windowDays = Math.round(Number(params.windowDays));
-  const minVisits = Math.round(Number(params.minVisits));
-  const minL = Number(Number(params.minL).toFixed(3));
-  if (!version || windowDays <= 0 || minVisits <= 0 || minL <= 0) {
-    throw new DomainError(
-      "INVALID_BADGE_RULE",
-      "Versi aturan wajib diisi dan nilai ambang harus lebih dari 0"
-    );
-  }
+  const { version, windowDays, minVisits, minL } = normalizeBadgeRule(params);
   return withTransaction(async (client) => {
     await requireReviewer(client, params.actorId);
     const res = await client.query(
@@ -1062,25 +1016,15 @@ export async function updateBadgeRule(params: {
   minL: number;
   startsAt: string;
 }) {
-  const version = params.version.trim();
-  const windowDays = Math.round(Number(params.windowDays));
-  const minVisits = Math.round(Number(params.minVisits));
-  const minL = Number(Number(params.minL).toFixed(3));
-  if (!version || windowDays <= 0 || minVisits <= 0 || minL <= 0) {
-    throw new DomainError("INVALID_BADGE_RULE", "Data aturan badge tidak valid");
-  }
+  const { version, windowDays, minVisits, minL } = normalizeBadgeRule(params);
   return withTransaction(async (client) => {
     await requireReviewer(client, params.actorId);
-    const used = await client.query(
+    await assertUnused(
+      client,
       `SELECT 1 FROM badge_award WHERE rule_id = $1 LIMIT 1`,
-      [params.ruleId]
+      params.ruleId,
+      "Aturan sudah dipakai untuk menerbitkan Green Badge. Buat versi aturan baru."
     );
-    if (used.rowCount > 0) {
-      throw new DomainError(
-        "IN_USE",
-        "Aturan sudah dipakai untuk menerbitkan Green Badge. Buat versi aturan baru."
-      );
-    }
     const res = await client.query(
       `UPDATE badge_rule
        SET version = $2, window_days = $3, min_visits = $4, min_l = $5, starts_at = $6
@@ -1101,16 +1045,12 @@ export async function deleteBadgeRule(params: {
 }) {
   return withTransaction(async (client) => {
     await requireReviewer(client, params.actorId);
-    const used = await client.query(
+    await assertUnused(
+      client,
       `SELECT 1 FROM badge_award WHERE rule_id = $1 LIMIT 1`,
-      [params.ruleId]
+      params.ruleId,
+      "Aturan sudah dipakai pada badge_award dan tidak dapat dihapus"
     );
-    if (used.rowCount > 0) {
-      throw new DomainError(
-        "IN_USE",
-        "Aturan sudah dipakai pada badge_award dan tidak dapat dihapus"
-      );
-    }
     const res = await client.query(
       `DELETE FROM badge_rule WHERE id = $1 RETURNING id`,
       [params.ruleId]

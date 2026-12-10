@@ -46,6 +46,14 @@ export async function hasAnyAccount(): Promise<boolean> {
   return Boolean(res.rows[0]?.has_any);
 }
 
+function normalizeDisplayName(raw: string) {
+  const displayName = raw.trim();
+  if (displayName.length < 2) {
+    throw new DomainError("INVALID_DISPLAY_NAME", "Nama tampilan minimal 2 karakter");
+  }
+  return displayName;
+}
+
 export async function registerAccount(params: {
   displayName: string;
   email: string;
@@ -53,13 +61,7 @@ export async function registerAccount(params: {
   accountType: RegistrationAccountType;
   orgName?: string;
 }) {
-  const displayName = params.displayName.trim();
-  if (displayName.length < 2) {
-    throw new DomainError(
-      "INVALID_DISPLAY_NAME",
-      "Nama tampilan minimal 2 karakter"
-    );
-  }
+  const displayName = normalizeDisplayName(params.displayName);
   const email = normalizeEmail(params.email);
   if (!params.password || params.password.length < 8) {
     throw new DomainError(
@@ -285,13 +287,7 @@ export async function updateOwnProfile(params: {
   currentPassword?: string;
   newPassword?: string;
 }) {
-  const displayName = params.displayName.trim();
-  if (displayName.length < 2) {
-    throw new DomainError(
-      "INVALID_DISPLAY_NAME",
-      "Nama tampilan minimal 2 karakter"
-    );
-  }
+  const displayName = normalizeDisplayName(params.displayName);
 
   return withTransaction(async (client) => {
     const upd = await client.query<{
