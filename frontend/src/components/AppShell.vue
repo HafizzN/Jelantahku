@@ -71,35 +71,6 @@ const railItems = computed<RailItem[]>(() => {
   return items;
 });
 
-const titles: Record<string, string> = {
-  "/": "Ekonomi Sirkular",
-  "/masuk": "Masuk & Daftar",
-  "/dashboard": "Ringkasan tangki",
-  "/setor/baru": "Jadwalkan penjemputan",
-  "/dompet": "Dompet & Voucher QR",
-  "/katalog": "Katalog poin",
-  "/leaderboard": "Papan peringkat",
-  "/usaha": "Usaha & Green Badge",
-  "/petugas": "Tugas petugas",
-  "/merchant": "Panel merchant",
-  "/fasilitas": "Fasilitas biofuel",
-  "/operasional": "Operasional",
-  "/akun": "Akun saya",
-};
-
-const pageTitle = computed(() => titles[route.path] || "JelantahKu");
-
-const firstName = computed(() => String(auth.actor?.display_name || "Pengguna").split(" ")[0]);
-
-const initials = computed(() =>
-  String(auth.actor?.display_name || "JK")
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((s) => s[0]?.toUpperCase())
-    .join("")
-);
-
 function isActive(to: string) {
   if (to === "/") return route.path === "/";
   return route.path === to || route.path.startsWith(to + "/");
@@ -143,6 +114,44 @@ async function logout() {
 
         <div class="rail-bottom">
           <button
+            v-if="auth.isAuthenticated && route.path === '/dashboard'"
+            type="button"
+            class="rail-link"
+            aria-label="Unduh atau lihat laporan"
+            @click="ui.triggerCertOrReport()"
+          >
+            <Download class="rail-ic" />
+            <span class="tip">Unduh Sertifikat / Laporan</span>
+          </button>
+
+          <button
+            type="button"
+            class="rail-link rail-oil"
+            aria-label="Tuang Animasi Minyak"
+            @click="ui.triggerOilSpill($event)"
+          >
+            <Droplets class="rail-ic text-[#D97706]" />
+            <span class="tip">Tuang Animasi Minyak</span>
+          </button>
+
+          <div class="relative">
+            <button type="button" class="rail-link" aria-label="Notifikasi" @click="showNotif = !showNotif">
+              <Bell class="rail-ic" />
+              <span class="pip"></span>
+              <span class="tip">Notifikasi</span>
+            </button>
+            <div v-if="showNotif" class="notif-pop">
+              <div class="notif-head">
+                <span>Status Ekosistem</span>
+                <button type="button" @click="showNotif = false">Tutup</button>
+              </div>
+              <p class="notif-item">• Wilayah layanan Kota Padang aktif (Air Tawar Barat, Purus, Lolong, Jati).</p>
+              <p class="notif-item">• Tarif resmi jelantah mulai Rp5.000/L + Green Points.</p>
+              <p class="notif-item">• Gunakan tombol tetes minyak emas atau ikon Bulan/Matahari untuk mengganti mode.</p>
+            </div>
+          </div>
+
+          <button
             type="button"
             class="rail-link"
             :aria-label="ui.theme === 'dark' ? 'Aktifkan Mode Terang' : 'Aktifkan Mode Gelap'"
@@ -178,104 +187,18 @@ async function logout() {
 
       <!-- RIGHT SHELL CONTENT -->
       <div class="frame-content">
-        <!-- TOP HEADER BAR -->
-        <header class="top">
-          <router-link to="/" class="mobile-logo" aria-label="Beranda JelantahKu">
-            <img src="/images/logo-jelantahku.jpg" alt="JelantahKu" />
-          </router-link>
-
-          <h1>{{ pageTitle }}</h1>
-
-          <div class="search">
-            <Search class="h-4 w-4 shrink-0 opacity-65" />
-            <input
-              v-model="ui.searchQuery"
-              type="text"
-              placeholder="Cari setoran, batch…"
-              aria-label="Cari setoran, menu, atau batch"
-              @keydown.enter="openCommandPalette"
-            />
-            <button type="button" class="kbd-btn" title="Pencarian Cepat (Ctrl+K)" @click="openCommandPalette">⌘K</button>
-          </div>
-
-          <button
-            type="button"
-            class="round round-search-mobile"
-            title="Pencarian Cepat"
-            aria-label="Cari"
-            @click="openCommandPalette"
-          >
-            <Search class="h-4 w-4" />
-          </button>
-
-          <!-- Golden Oil Spill Trigger -->
-          <button
-            type="button"
-            class="round round-oil"
-            title="Tuang Animasi Minyak"
-            aria-label="Tuang Animasi Minyak"
-            @click="ui.triggerOilSpill($event)"
-          >
-            <Droplets class="h-4 w-4 text-[#D97706]" />
-          </button>
-
-          <!-- Dark / Light Mode Toggle -->
-          <button
-            type="button"
-            class="round"
-            :title="ui.theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'"
-            aria-label="Ganti Mode Gelap atau Terang"
-            @click="ui.toggleTheme($event)"
-          >
-            <Sun v-if="ui.theme === 'dark'" class="h-4 w-4 text-[#FBBF24]" />
-            <Moon v-else class="h-4 w-4" />
-          </button>
-
-          <!-- Download Certificate / Report on Dashboard -->
-          <button
-            v-if="auth.isAuthenticated && route.path === '/dashboard'"
-            type="button"
-            class="round"
-            title="Unduh Sertifikat / Laporan"
-            aria-label="Unduh atau lihat laporan"
-            @click="ui.triggerCertOrReport()"
-          >
-            <Download class="h-4 w-4" />
-          </button>
-
-          <!-- Notification Bell -->
-          <div class="relative">
-            <button
-              type="button"
-              class="round"
-              aria-label="Notifikasi"
-              @click="showNotif = !showNotif"
-            >
-              <Bell class="h-4 w-4" />
-              <span class="pip"></span>
-            </button>
-
-            <div v-if="showNotif" class="notif-pop">
-              <div class="notif-head">
-                <span>Status Ekosistem</span>
-                <button type="button" @click="showNotif = false">Tutup</button>
-              </div>
-              <p class="notif-item">• Wilayah layanan Kota Padang aktif (Air Tawar Barat, Purus, Lolong, Jati).</p>
-              <p class="notif-item">• Tarif resmi jelantah mulai Rp5.000/L + Green Points.</p>
-              <p class="notif-item">• Gunakan tombol tetes minyak emas atau ikon Bulan/Matahari untuk mengganti mode.</p>
-            </div>
-          </div>
-
-          <!-- User / Login Pill -->
-          <router-link v-if="auth.isAuthenticated" to="/akun" class="who" title="Kelola akun saya">
-            <span class="av">{{ initials }}</span>
-            <span class="who-name">{{ firstName }}</span>
-          </router-link>
-          <router-link v-else to="/masuk" class="who" title="Masuk atau Daftar akun">
-            <span class="av"><LogIn class="h-4 w-4" /></span>
-            <span class="who-name">Masuk</span>
-          </router-link>
-        </header>
+        <!-- SEARCH (the only thing kept from the old top header) -->
+        <div class="search">
+          <Search class="h-4 w-4 shrink-0 opacity-65" />
+          <input
+            v-model="ui.searchQuery"
+            type="text"
+            placeholder="Cari setoran, batch…"
+            aria-label="Cari setoran, menu, atau batch"
+            @keydown.enter="openCommandPalette"
+          />
+          <button type="button" class="kbd-btn" title="Pencarian Cepat (Ctrl+K)" @click="openCommandPalette">⌘K</button>
+        </div>
 
         <main class="frame-main">
           <slot />
@@ -474,44 +397,10 @@ async function logout() {
   z-index: 10;
 }
 
-/* TOP HEADER */
-.top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
-  padding-top: 6px;
-}
-
-.mobile-logo {
-  display: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 2px;
-  flex: none;
-  box-shadow: 0 0 0 2px rgba(127, 209, 190, 0.5);
-}
-.mobile-logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  border-radius: 9px;
-}
-
-.top h1 {
-  font-size: clamp(22px, 2.5vw, 32px);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  color: var(--jk-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.top .search {
+/* SEARCH */
+.search {
   margin-left: auto;
+  margin-bottom: 18px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -521,18 +410,18 @@ async function logout() {
   padding: 0 10px 0 15px;
   height: 44px;
   border-radius: 99px;
-  min-width: 240px;
+  width: min(100%, 360px);
   background: var(--jk-search-bg);
   border: 1px solid var(--jk-line);
   transition:
     border-color 0.2s,
     background 0.2s;
 }
-.top .search:focus-within {
+.search:focus-within {
   background: var(--jk-input-bg);
   border-color: #14b8a6;
 }
-.top .search input {
+.search input {
   border: 0;
   background: transparent !important;
   flex: 1;
@@ -540,7 +429,7 @@ async function logout() {
   color: var(--jk-ink);
   min-width: 0;
 }
-.top .search input:focus {
+.search input:focus {
   outline: none;
 }
 
@@ -556,79 +445,24 @@ async function logout() {
   cursor: pointer;
 }
 
-.round {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--jk-pill-bg);
-  color: var(--jk-ink);
-  border: 1px solid var(--jk-line);
-  cursor: pointer;
-  flex: none;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-  position: relative;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.round:hover {
-  transform: translateY(-2px);
-}
-.round-oil:hover {
+.rail-oil:hover {
   background: #fef3c7;
-  border-color: rgba(245, 158, 11, 0.45);
 }
-.round-search-mobile {
-  display: none;
-}
-.round .pip {
+.rail-link .pip {
   position: absolute;
-  top: 10px;
-  right: 11px;
+  top: 9px;
+  right: 10px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: #f08a1c;
-  border: 2px solid var(--jk-pill-bg);
-}
-
-.who {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 5px 14px 5px 5px;
-  border-radius: 99px;
-  background: var(--jk-pill-bg);
-  color: var(--jk-ink);
-  border: 1px solid var(--jk-line);
-  text-decoration: none;
-  flex: none;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.who:hover {
-  transform: translateY(-2px);
-}
-.who .av {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #0f2e2a;
-  color: #fbbf24;
-  font-size: 12px;
-  font-weight: 800;
-}
-.who-name {
-  font-size: 13.5px;
-  font-weight: 700;
+  border: 2px solid var(--jk-frame);
 }
 
 .notif-pop {
   position: absolute;
-  right: 0;
-  top: 52px;
+  left: 54px;
+  bottom: 0;
   width: 300px;
   z-index: 60;
   border-radius: 22px;
@@ -735,16 +569,6 @@ async function logout() {
   color: #1a2e05;
 }
 
-@media (max-width: 1080px) {
-  .top .search {
-    display: none;
-  }
-  .round-search-mobile {
-    display: grid;
-    margin-left: auto;
-  }
-}
-
 @media (max-width: 760px) {
   .d-wrap {
     padding: 10px 10px 88px;
@@ -757,25 +581,8 @@ async function logout() {
   .rail {
     display: none;
   }
-  .mobile-logo {
-    display: block;
-  }
-  .top {
-    gap: 7px;
-  }
-  .round {
-    width: 38px;
-    height: 38px;
-  }
-  .who {
-    padding: 4px;
-  }
-  .who .av {
-    width: 30px;
-    height: 30px;
-  }
-  .who-name {
-    display: none;
+  .search {
+    width: 100%;
   }
   .tabbar {
     display: flex;
