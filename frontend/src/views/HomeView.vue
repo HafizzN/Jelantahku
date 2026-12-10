@@ -4,11 +4,13 @@ import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
 import AnimatedNumber from "../components/AnimatedNumber.vue";
 import AppIcon from "../components/AppIcon.vue";
-import { ArrowRight, LayoutDashboard } from "lucide-vue-next";
+import LiquidBioVessel from "../components/LiquidBioVessel.vue";
+import { ArrowRight, LayoutDashboard, Sparkles } from "lucide-vue-next";
 
 const auth = useAuthStore();
 const metrics = ref<any>(null);
-const simLiters = ref(12);
+const simLiters = ref(35);
+const presets = [10, 25, 50, 75, 100];
 
 const simCash = computed(() => simLiters.value * 5500);
 const simPoints = computed(() => simLiters.value * 10);
@@ -19,26 +21,30 @@ const steps = [
   {
     n: "01",
     img: "/images/step-pickup.svg",
-    title: "Pesan slot jemput",
-    body: "Pilih wilayah, cek tarif transparan per liter, dan kunci jadwal.",
+    tag: "Jadwal Transparan",
+    title: "Kunci Slot Penjemputan",
+    body: "Pilih zona aktif Kota Padang, tinjau tarif resmi per liter, dan kunci kapasitas jadwal secara instan.",
   },
   {
     n: "02",
     img: "/images/step-wallet.jpg",
-    title: "Ukur & langsung cair",
-    body: "Petugas ukur volumetrik di lokasi — saldo & poin masuk otomatis.",
+    tag: "Ukur Volumetrik",
+    title: "Validasi & Kredit Instan",
+    body: "Petugas menakar liter aktual di lokasi — begitu disetujui, saldo Rupiah & Green Points otomatis tercatat.",
   },
   {
     n: "03",
     img: "/images/step-merchant.svg",
-    title: "Tukar di UMKM mitra",
-    body: "Belanjakan Green Points via voucher QR di merchant lokal.",
+    tag: "Sirkular Lokal",
+    title: "Belanja Voucher QR UMKM",
+    body: "Konversi Green Points menjadi voucher QR kriptografis siap pakai di jaringan merchant mitra.",
   },
   {
     n: "04",
     img: "/images/step-biofuel.jpg",
-    title: "Olah jadi biofuel",
-    body: "Setiap liter terlacak hingga fasilitas pengolah energi bersih.",
+    tag: "Hilir Terlacak",
+    title: "Konversi Energi Biofuel",
+    body: "Setiap tetes jelantah dialokasikan ke batch kilang pengolah demi mencegah pencemaran air bersih.",
   },
 ];
 
@@ -52,142 +58,250 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-[1280px] space-y-16 px-6 py-10 md:px-10 md:py-14">
-    <!-- HERO -->
-    <section class="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-      <div class="animate-enter space-y-6">
-        <span class="inline-flex items-center gap-2 rounded-full bg-[#FEF3C7] px-4 py-1.5 text-xs font-extrabold text-[#133C2D]">
-          <span class="h-2 w-2 rounded-full bg-[#E59A24] live-pulse-dot"></span>
-          Ekonomi Sirkular Minyak Jelantah · Kota Padang
-        </span>
+  <div class="mx-auto max-w-[1240px] space-y-20 px-5 py-10 md:px-8 md:py-14">
+    <!-- EDITORIAL ASYMMETRIC HERO + LIVE LIQUID BIO-CHAMBER -->
+    <section class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <!-- Left Editorial Column (6 cols) -->
+      <div class="animate-enter space-y-6 lg:col-span-6">
+        <div
+          class="inline-flex items-center gap-2.5 rounded-full border border-[#8FC0A9] bg-[#C8D5B9]/45 px-4 py-1.5 text-xs font-bold text-[#1E3526] shadow-2xs"
+        >
+          <span class="h-2 w-2 rounded-full bg-[#68B0AB] live-pulse-dot"></span>
+          <span>Ekosistem Bio-Sirkular · Kota Padang</span>
+        </div>
 
-        <h1 class="text-4xl font-extrabold leading-[1.12] tracking-tight text-[#133C2D] sm:text-5xl">
-          Setor jelantah, dapat
-          <span class="text-eco-gradient">rupiah & poin</span>
-          sekaligus jaga bumi.
+        <h1 class="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#1E3526] sm:text-5xl lg:text-[3.45rem]">
+          Ubah jelantah jadi
+          <span class="relative inline-block">
+            <em class="font-editorial-italic text-eco-gradient pr-1">energi bersih</em>
+            <!-- Hand-crafted Botanical SVG Underline -->
+            <svg
+              viewBox="0 0 220 14"
+              fill="none"
+              class="pointer-events-none absolute -bottom-1.5 left-0 w-full"
+              aria-hidden="true"
+            >
+              <path
+                d="M3 10.5C56 3.5 148 2.5 217 9.5"
+                stroke="#68B0AB"
+                stroke-width="3.5"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          dan nilai ekonomi.
         </h1>
 
-        <p class="max-w-lg text-base leading-relaxed text-[#374151]">
-          Terukur akurat dalam liter, transparan di buku besar, dan terhubung dari dapur rumah tangga hingga fasilitas biofuel.
+        <p class="max-w-lg text-base leading-relaxed text-[#3D5B47]">
+          Platform daur ulang minyak jelantah generasi baru — penakaran liter presisi, buku besar transparan, serta konversi langsung ke saldo Rupiah, voucher UMKM, dan bahan bakar nabati.
         </p>
 
-        <div class="flex flex-wrap items-center gap-3 pt-1">
+        <div class="flex flex-wrap items-center gap-3.5 pt-2">
           <router-link
+            v-magnetic
             :to="auth.isAuthenticated ? '/dashboard' : '/masuk'"
-            class="btn-lime inline-flex items-center gap-2 px-7 py-3.5 text-sm shadow-md"
+            class="btn-lime inline-flex items-center gap-2.5 px-7 py-3.5 text-sm"
           >
             <LayoutDashboard class="h-4 w-4" />
-            {{ auth.isAuthenticated ? "Buka Dashboard Saya" : "Mulai Setor Sekarang" }}
+            {{ auth.isAuthenticated ? "Buka Ruang Kendali" : "Mulai Setor Jelantah" }}
             <ArrowRight class="h-4 w-4" />
           </router-link>
 
           <router-link
+            v-magnetic="0.14"
             to="/katalog"
-            class="rounded-full border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-[#133C2D] transition hover:border-[#E59A24] hover:bg-[#FEF3C7]"
+            class="rounded-full border border-[#8FC0A9] bg-white/75 px-6 py-3.5 text-sm font-bold text-[#1E3526] shadow-2xs transition hover:border-[#4A7C59] hover:bg-white"
           >
-            Katalog Promo
+            Jelajahi Katalog UMKM
           </router-link>
+        </div>
+
+        <!-- Mini Editorial Stat Strip -->
+        <div class="grid max-w-lg grid-cols-3 gap-3 border-t border-[#C8D5B9] pt-5">
+          <div>
+            <div class="font-mono text-lg font-bold text-[#1E3526]">Rp 5.500</div>
+            <div class="text-[11px] font-medium text-[#3D5B47]">Insentif / Liter</div>
+          </div>
+          <div>
+            <div class="font-mono text-lg font-bold text-[#4A7C59]">1 : 1.000 L</div>
+            <div class="text-[11px] font-medium text-[#3D5B47]">Proteksi Air Bersih</div>
+          </div>
+          <div>
+            <div class="font-mono text-lg font-bold text-[#1E3526]">100%</div>
+            <div class="text-[11px] font-medium text-[#3D5B47]">Ledger Terverifikasi</div>
+          </div>
         </div>
       </div>
 
-      <!-- Hero Visual + Compact Simulator -->
-      <div class="animate-enter stagger-2 space-y-4">
-        <div class="group relative overflow-hidden rounded-[32px] border border-slate-200/80 bg-white p-2 shadow-lg">
-          <img
-            src="/images/hero-jelantah.jpg"
-            alt="Penjemputan minyak jelantah JelantahKu"
-            class="h-56 w-full rounded-[24px] object-cover transition-transform duration-700 group-hover:scale-105 sm:h-64"
-          />
-          <div class="animate-float absolute bottom-5 left-5 rounded-full bg-[#133C2D]/95 px-4 py-1.5 text-xs font-extrabold text-[#E59A24] shadow-lg">
-            Rp 5.500 + 10 pts / Liter
+      <!-- Right Interactive Liquid Bio-Reactor Bento (6 cols) -->
+      <div class="animate-enter stagger-2 space-y-4 lg:col-span-6">
+        <!-- Interactive Sloshing Bio-Vessel Simulator Card -->
+        <div
+          v-spotlight="{ tilt: false }"
+          class="wise-card-forest bento-organic p-6 sm:p-7"
+        >
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#C8D5B9]/20 pb-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#8FC0A9]">
+                <Sparkles class="h-3.5 w-3.5 text-[#68B0AB]" />
+                Interactive Bio-Chamber
+              </span>
+              <h2 class="mt-0.5 text-xl font-bold text-[#FAF3DD]">
+                Simulasi Konversi <em class="font-editorial-italic text-[#8FC0A9]">Volumetrik</em>
+              </h2>
+            </div>
+            <div class="flex gap-1.5">
+              <button
+                v-for="p in presets"
+                :key="p"
+                type="button"
+                @click="simLiters = p"
+                class="rounded-full px-2.5 py-1 font-mono text-[11px] font-bold transition cursor-pointer"
+                :class="
+                  simLiters === p
+                    ? 'bg-[#68B0AB] text-[#16291D] shadow-sm'
+                    : 'bg-white/10 text-[#FAF3DD]/80 hover:bg-white/20'
+                "
+              >
+                {{ p }}L
+              </button>
+            </div>
+          </div>
+
+          <!-- Bio-Vessel + Controls Split -->
+          <div class="relative z-10 mt-5 flex flex-col items-center gap-6 sm:flex-row">
+            <!-- Rare Live Sloshing Dual-Wave Liquid Tank -->
+            <LiquidBioVessel :liters="simLiters" :max-liters="100" label="Tangki UCO" />
+
+            <div class="flex-1 w-full space-y-4">
+              <div>
+                <div class="flex items-baseline justify-between">
+                  <span class="text-xs font-medium text-[#C8D5B9]">Geser Volume Setoran</span>
+                  <span class="font-mono text-2xl font-extrabold text-[#FAF3DD]">{{ simLiters }} Liter</span>
+                </div>
+                <input
+                  v-model.number="simLiters"
+                  type="range"
+                  min="2"
+                  max="100"
+                  class="bio-range mt-2.5 w-full cursor-pointer"
+                />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="rounded-2xl border border-[#8FC0A9]/25 bg-white/10 p-3 backdrop-blur-xs">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-[#C8D5B9]">Nilai Rupiah</div>
+                  <div class="mt-0.5 font-mono text-base font-bold text-[#8FC0A9]">
+                    <AnimatedNumber :value="simCash" prefix="Rp " />
+                  </div>
+                </div>
+                <div class="rounded-2xl border border-[#8FC0A9]/25 bg-white/10 p-3 backdrop-blur-xs">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-[#C8D5B9]">Green Points</div>
+                  <div class="mt-0.5 font-mono text-base font-bold text-[#FAF3DD]">
+                    <AnimatedNumber :value="simPoints" suffix=" pts" />
+                  </div>
+                </div>
+                <div class="rounded-2xl border border-[#8FC0A9]/25 bg-white/10 p-3 backdrop-blur-xs">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-[#C8D5B9]">Air Diselamatkan</div>
+                  <div class="mt-0.5 font-mono text-base font-bold text-[#68B0AB]">
+                    <AnimatedNumber :value="simWater" suffix=" L" />
+                  </div>
+                </div>
+                <div class="rounded-2xl border border-[#8FC0A9]/25 bg-white/10 p-3 backdrop-blur-xs">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-[#C8D5B9]">Reduksi CO₂e</div>
+                  <div class="mt-0.5 font-mono text-base font-bold text-[#FAF3DD]">
+                    <AnimatedNumber :value="simCo2" :decimals="1" suffix=" kg" />
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="wise-card-forest rounded-[28px] p-5">
-          <div class="flex items-center justify-between gap-3">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-[#E59A24]">Simulator Instan</span>
-              <div class="font-mono text-lg font-extrabold text-white">{{ simLiters }} Liter Jelantah</div>
-            </div>
-            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/95 shadow-xs">
-              <AppIcon name="water" :size="28" />
-            </div>
-          </div>
-
-          <input
-            v-model.number="simLiters"
-            type="range"
-            min="2"
-            max="100"
-            class="mt-3 w-full accent-[#E59A24] cursor-pointer"
+        <!-- Compact Visual Photo Strip with 3D Spotlight -->
+        <div
+          v-spotlight
+          class="wise-card group relative flex items-center gap-4 overflow-hidden rounded-[26px] p-3"
+        >
+          <img
+            src="/images/hero-jelantah.jpg"
+            alt="Penjemputan minyak jelantah JelantahKu"
+            class="h-20 w-28 shrink-0 rounded-2xl object-cover transition-transform duration-700 group-hover:scale-105 sm:w-36"
           />
-
-          <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <div class="rounded-2xl bg-white/10 p-2.5">
-              <div class="text-[10px] text-[#FEF3C7]">Rupiah</div>
-              <div class="text-sm font-extrabold text-[#E59A24]"><AnimatedNumber :value="simCash" prefix="Rp " /></div>
-            </div>
-            <div class="rounded-2xl bg-white/10 p-2.5">
-              <div class="text-[10px] text-[#FEF3C7]">Poin</div>
-              <div class="text-sm font-extrabold text-white"><AnimatedNumber :value="simPoints" suffix=" pts" /></div>
-            </div>
-            <div class="rounded-2xl bg-white/10 p-2.5">
-              <div class="text-[10px] text-[#FEF3C7]">Air Aman</div>
-              <div class="text-sm font-extrabold text-[#FEF3C7]"><AnimatedNumber :value="simWater" suffix=" L" /></div>
-            </div>
-            <div class="rounded-2xl bg-white/10 p-2.5">
-              <div class="text-[10px] text-[#FEF3C7]">CO₂e</div>
-              <div class="text-sm font-extrabold text-white"><AnimatedNumber :value="simCo2" :decimals="1" suffix=" kg" /></div>
-            </div>
+          <div class="relative z-10 pr-2">
+            <span class="rounded-full bg-[#C8D5B9]/65 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#1E3526]">
+              TRACEABLE SUPPLY CHAIN
+            </span>
+            <p class="mt-1.5 text-xs font-semibold leading-relaxed text-[#1E3526]">
+              Dijemput langsung oleh armada terverifikasi dari rumah tangga &amp; dapur kuliner Kota Padang.
+            </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- LIVE PILOT METRICS -->
-    <section v-if="metrics" class="animate-enter stagger-2 rounded-[36px] border border-white/85 bg-[#FEF3C7]/72 backdrop-blur-md p-6 sm:p-8 shadow-[0_14px_36px_-14px_rgba(19,60,45,0.14)]">
-      <div class="mb-4 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#133C2D]">
-          <AppIcon name="environment" :size="20" />
-          Dampak Live Kota Padang
+    <!-- LIVE PILOT TELEMETRY BENTO -->
+    <section
+      v-if="metrics"
+      class="animate-enter stagger-2 rounded-[36px] border border-[#8FC0A9]/70 bg-gradient-to-br from-[#C8D5B9]/55 via-[#FAF3DD]/80 to-[#8FC0A9]/35 p-6 shadow-[0_18px_40px_-18px_rgba(30,53,38,0.16)] backdrop-blur-md sm:p-8"
+    >
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#1E3526]">
+          <AppIcon name="environment" :size="22" />
+          <span>Telemetri Dampak Live · Kota Padang</span>
         </div>
-        <router-link to="/leaderboard" class="text-xs font-extrabold text-[#133C2D] hover:underline">
+        <router-link
+          to="/leaderboard"
+          class="inline-flex items-center gap-1 rounded-full border border-[#4A7C59]/35 bg-white/75 px-3.5 py-1 text-xs font-bold text-[#1E3526] transition hover:bg-[#4A7C59] hover:text-[#FAF3DD]"
+        >
           Papan Peringkat →
         </router-link>
       </div>
+
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="wise-card wise-card-hover flex items-center gap-3.5 rounded-[24px] p-5">
-          <AppIcon name="donation" :size="38" />
-          <div>
-            <div class="text-xs font-semibold text-slate-500">Jelantah Terkumpul</div>
-            <div class="mt-0.5 text-2xl font-extrabold text-[#133C2D]">
+        <div v-spotlight class="wise-card flex items-center gap-3.5 rounded-[24px] p-5">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#C8D5B9]/50">
+            <AppIcon name="donation" :size="32" />
+          </div>
+          <div class="relative z-10">
+            <div class="text-xs font-semibold text-[#3D5B47]">Jelantah Terkumpul</div>
+            <div class="mt-0.5 font-mono text-2xl font-extrabold text-[#1E3526]">
               <AnimatedNumber :value="Number(metrics.collected?.total_credited_l || 0)" :decimals="1" suffix=" L" />
             </div>
           </div>
         </div>
-        <div class="wise-card wise-card-hover flex items-center gap-3.5 rounded-[24px] p-5">
-          <AppIcon name="water" :size="38" />
-          <div>
-            <div class="text-xs font-semibold text-slate-500">Air Terlindungi</div>
-            <div class="mt-0.5 text-2xl font-extrabold text-[#133C2D]">
+
+        <div v-spotlight class="wise-card flex items-center gap-3.5 rounded-[24px] p-5">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#8FC0A9]/35">
+            <AppIcon name="water" :size="32" />
+          </div>
+          <div class="relative z-10">
+            <div class="text-xs font-semibold text-[#3D5B47]">Air Terlindungi</div>
+            <div class="mt-0.5 font-mono text-2xl font-extrabold text-[#4A7C59]">
               <AnimatedNumber :value="Number(metrics.impact?.water?.value_l || 0)" suffix=" L" />
             </div>
           </div>
         </div>
-        <div class="wise-card wise-card-hover flex items-center gap-3.5 rounded-[24px] p-5">
-          <AppIcon name="economy" :size="38" />
-          <div>
-            <div class="text-xs font-semibold text-slate-500">Insentif Rupiah</div>
-            <div class="mt-0.5 text-2xl font-extrabold text-[#E59A24]">
+
+        <div v-spotlight class="wise-card flex items-center gap-3.5 rounded-[24px] p-5">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#68B0AB]/25">
+            <AppIcon name="economy" :size="32" />
+          </div>
+          <div class="relative z-10">
+            <div class="text-xs font-semibold text-[#3D5B47]">Insentif Rupiah</div>
+            <div class="mt-0.5 font-mono text-2xl font-extrabold text-[#1E3526]">
               <AnimatedNumber :value="Number(metrics.unit_economics?.donor_cash_obligation_idr || 0)" prefix="Rp " />
             </div>
           </div>
         </div>
-        <div class="wise-card wise-card-hover flex items-center gap-3.5 rounded-[24px] p-5">
-          <AppIcon name="gift" :size="38" />
-          <div>
-            <div class="text-xs font-semibold text-slate-500">Green Points</div>
-            <div class="mt-0.5 text-2xl font-extrabold text-[#133C2D]">
+
+        <div v-spotlight class="wise-card flex items-center gap-3.5 rounded-[24px] p-5">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#C8D5B9]/55">
+            <AppIcon name="gift" :size="32" />
+          </div>
+          <div class="relative z-10">
+            <div class="text-xs font-semibold text-[#3D5B47]">Green Points</div>
+            <div class="mt-0.5 font-mono text-2xl font-extrabold text-[#4A7C59]">
               <AnimatedNumber :value="Number(metrics.points_and_vouchers?.points_issued || 0)" suffix=" pts" />
             </div>
           </div>
@@ -195,45 +309,113 @@ onMounted(async () => {
       </div>
     </section>
 
-    <!-- 4 LANGKAH RINGKAS -->
-    <section class="space-y-6">
-      <h2 class="text-2xl font-extrabold text-[#133C2D] sm:text-3xl">
-        Cara kerja dalam 4 langkah sederhana
-      </h2>
+    <!-- 4-STEP EDITORIAL ARCHITECTURE -->
+    <section class="space-y-7">
+      <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div>
+          <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#4A7C59]">
+            Arsitektur Sirkular
+          </span>
+          <h2 class="mt-1 text-3xl font-extrabold text-[#1E3526] sm:text-4xl">
+            Empat tahapan <em class="font-editorial-italic text-[#4A7C59]">transparan</em> dari hulu ke hilir
+          </h2>
+        </div>
+      </div>
 
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div
+        <article
           v-for="(step, idx) in steps"
           :key="step.n"
-          class="wise-card wise-card-hover animate-enter group rounded-[28px] p-4"
+          v-spotlight
+          class="wise-card bento-organic animate-enter group flex flex-col justify-between p-5"
           :class="`stagger-${idx + 1}`"
         >
-          <div class="overflow-hidden rounded-2xl bg-[#FAF9F6]">
-            <img :src="step.img" :alt="step.title" class="h-36 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+          <div class="relative z-10">
+            <div class="mb-3 flex items-center justify-between">
+              <span class="rounded-full bg-[#C8D5B9]/65 px-3 py-0.5 text-[10px] font-bold text-[#1E3526]">
+                {{ step.tag }}
+              </span>
+              <span class="font-display text-2xl font-extrabold italic text-[#68B0AB]">
+                {{ step.n }}
+              </span>
+            </div>
+
+            <div class="overflow-hidden rounded-2xl border border-[#C8D5B9]/70 bg-[#FAF3DD]">
+              <img
+                :src="step.img"
+                :alt="step.title"
+                class="h-36 w-full object-cover transition-transform duration-700 group-hover:scale-108"
+              />
+            </div>
+
+            <h3 class="mt-4 text-base font-bold text-[#1E3526]">{{ step.title }}</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#3D5B47]">{{ step.body }}</p>
           </div>
-          <div class="px-1 pt-3.5">
-            <span class="inline-block rounded-full bg-[#E59A24] px-2.5 py-0.5 text-[10px] font-extrabold text-[#133C2D]">
-              {{ step.n }}
-            </span>
-            <h3 class="mt-2 text-sm font-extrabold text-[#133C2D]">{{ step.title }}</h3>
-            <p class="mt-1 text-xs leading-relaxed text-[#374151]">{{ step.body }}</p>
-          </div>
-        </div>
+        </article>
       </div>
     </section>
 
-    <!-- CLEAN FINAL CTA -->
-    <section class="wise-card-forest flex flex-col items-start justify-between gap-6 rounded-[36px] p-7 sm:flex-row sm:items-center sm:p-10">
-      <div>
-        <h2 class="text-2xl font-extrabold text-white">Siap mulai berkontribusi?</h2>
-        <p class="mt-1 text-sm text-[#FEF3C7]/85">
-          Daftar gratis dan jadwalkan penjemputan minyak jelantah pertama Anda hari ini.
+    <!-- BOTANICAL FINAL CTA -->
+    <section
+      v-spotlight="{ tilt: false }"
+      class="wise-card-forest bento-organic flex flex-col items-start justify-between gap-6 p-8 sm:flex-row sm:items-center sm:p-11"
+    >
+      <div class="relative z-10 max-w-xl">
+        <span class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#8FC0A9]">
+          Bergabung Dalam Gerakan Sirkular
+        </span>
+        <h2 class="mt-1.5 text-2xl font-extrabold text-[#FAF3DD] sm:text-3xl">
+          Siap menyalurkan jelantah menjadi <em class="font-editorial-italic text-[#8FC0A9]">dampak nyata?</em>
+        </h2>
+        <p class="mt-1.5 text-sm text-[#C8D5B9]">
+          Buka akun gratis dan jadwalkan penjemputan pertama Anda dalam hitungan detik.
         </p>
       </div>
-      <router-link to="/masuk" class="btn-lime shrink-0 inline-flex items-center gap-2 px-7 py-3.5 text-sm">
-        Masuk / Daftar
+      <router-link
+        v-magnetic
+        to="/masuk"
+        class="btn-lime relative z-10 shrink-0 inline-flex items-center gap-2 px-8 py-4 text-sm"
+      >
+        Masuk / Daftar Akun
         <ArrowRight class="h-4 w-4" />
       </router-link>
     </section>
   </div>
 </template>
+
+<style scoped>
+.bio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 7px;
+  border-radius: 9999px;
+  background: rgba(200, 213, 185, 0.28);
+  outline: none;
+}
+
+.bio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #68B0AB;
+  border: 3px solid #FAF3DD;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.bio-range::-webkit-slider-thumb:hover {
+  transform: scale(1.16);
+  background: #8FC0A9;
+}
+
+.bio-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #68B0AB;
+  border: 3px solid #FAF3DD;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+</style>

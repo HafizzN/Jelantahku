@@ -49,7 +49,7 @@ const centerInfo = computed(() => {
   <div class="flex flex-col items-center gap-5 sm:flex-row">
     <div class="relative h-40 w-40 shrink-0">
       <svg viewBox="0 0 150 150" class="h-full w-full -rotate-90">
-        <circle cx="75" cy="75" :r="radius" fill="none" stroke="#FEF3C7" stroke-width="16" />
+        <circle cx="75" cy="75" :r="radius" fill="none" stroke="#C8D5B9" stroke-width="16" />
         <circle
           v-for="(seg, idx) in segments"
           :key="seg.label"
@@ -68,7 +68,7 @@ const centerInfo = computed(() => {
         />
       </svg>
       <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span class="text-2xl font-extrabold text-[#133C2D] tabular-nums">{{ centerInfo.main }}</span>
+        <span class="text-2xl font-extrabold text-[#1E3526] tabular-nums">{{ centerInfo.main }}</span>
         <span class="max-w-[90px] truncate text-[11px] font-semibold text-slate-500">{{ centerInfo.sub }}</span>
       </div>
     </div>
@@ -80,18 +80,18 @@ const centerInfo = computed(() => {
         class="flex items-center justify-between rounded-2xl border px-3.5 py-2.5 text-xs transition-all cursor-pointer"
         :class="
           activeIdx === idx
-            ? 'border-[#E59A24] bg-[#FAF9F6] shadow-sm'
-            : 'border-slate-100 bg-[#FAF9F6] hover:bg-[#FEF3C7]/45'
+            ? 'border-[#68B0AB] bg-[#FAF3DD] shadow-sm'
+            : 'border-slate-100 bg-[#FAF3DD] hover:bg-[#C8D5B9]/45'
         "
         @mouseenter="activeIdx = idx"
         @mouseleave="activeIdx = null"
       >
         <div class="flex items-center gap-2.5">
           <span class="h-2.5 w-2.5 rounded-full shrink-0" :style="{ backgroundColor: seg.color }"></span>
-          <span class="font-semibold text-[#133C2D]">{{ seg.label }}</span>
+          <span class="font-semibold text-[#1E3526]">{{ seg.label }}</span>
         </div>
         <div class="flex items-center gap-2 font-mono">
-          <span class="font-bold text-[#133C2D]">{{ seg.value }} {{ seg.unit || "" }}</span>
+          <span class="font-bold text-[#1E3526]">{{ seg.value }} {{ seg.unit || "" }}</span>
           <span class="text-slate-500">({{ seg.pct }}%)</span>
         </div>
       </div>

@@ -56,64 +56,71 @@ async function handleLogout() {
 </script>
 
 <template>
-  <header class="sticky top-0 z-50 border-b border-white/75 bg-white/72 backdrop-blur-xl shadow-[0_6px_24px_-12px_rgba(19,60,45,0.14)]">
-    <div class="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-4 gap-y-3 px-5 py-3.5 md:px-8">
-      <router-link to="/" aria-label="JelantahKu Beranda">
-        <BrandLogo :size="40" />
+  <!-- Floating Botanical Capsule Island Dock -->
+  <header class="sticky top-3 z-50 px-4 sm:px-6">
+    <div
+      class="mx-auto flex max-w-[1240px] items-center justify-between gap-3 rounded-full border border-[#C8D5B9] bg-[#FAF3DD]/82 px-4 py-2.5 shadow-[0_16px_38px_-16px_rgba(30,53,38,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl sm:px-6"
+    >
+      <router-link to="/" aria-label="JelantahKu Beranda" class="shrink-0">
+        <BrandLogo :size="38" />
       </router-link>
 
-      <nav class="hidden flex-1 items-center gap-1 lg:flex">
+      <!-- Recessed Tea-Green Navigation Pill Track -->
+      <nav
+        class="hidden items-center gap-1 rounded-full border border-[#C8D5B9]/80 bg-[#C8D5B9]/35 p-1 lg:flex"
+      >
         <router-link
           v-for="item in navItems"
           :key="item.to"
           :to="item.to"
-          class="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] transition-all duration-200 active:scale-95"
+          class="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12.5px] transition-all duration-250 active:scale-95"
           :class="
             route.path === item.to
-              ? 'bg-[#133C2D] font-bold text-white shadow-sm'
-              : 'font-medium text-slate-700 hover:bg-[#FEF3C7] hover:text-[#133C2D]'
+              ? 'bg-[#4A7C59] font-bold text-[#FAF3DD] shadow-[0_4px_12px_-2px_rgba(74,124,89,0.5)]'
+              : 'font-semibold text-[#1E3526]/80 hover:bg-[#FAF3DD]/80 hover:text-[#1E3526]'
           "
         >
           {{ item.label }}
         </router-link>
       </nav>
 
-      <div class="ml-auto flex items-center gap-2">
+      <div class="flex items-center gap-2">
         <button
           @click="openCommandPalette"
           title="Cari cepat (Ctrl+K)"
-          class="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-[#FAF9F6] px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-[#E59A24] hover:bg-[#FEF3C7] hover:text-[#133C2D] md:flex cursor-pointer"
+          class="hidden items-center gap-1.5 rounded-full border border-[#C8D5B9] bg-white/70 px-3 py-1.5 text-xs font-semibold text-[#3D5B47] transition hover:border-[#68B0AB] hover:bg-white hover:text-[#1E3526] md:flex cursor-pointer"
         >
-          <AppIcon name="search" :size="16" />
-          <kbd class="font-mono text-[10px] font-bold text-slate-500">Ctrl K</kbd>
+          <AppIcon name="search" :size="15" />
+          <kbd class="font-mono text-[10px] font-bold text-[#4A7C59]">Ctrl K</kbd>
         </button>
 
         <template v-if="auth.isAuthenticated">
           <router-link
             to="/akun"
-            class="hidden items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm font-semibold text-[#133C2D] transition hover:bg-[#FEF3C7] sm:flex"
+            class="hidden items-center gap-2 rounded-full border border-[#8FC0A9] bg-white/80 px-3.5 py-1.5 text-xs font-bold text-[#1E3526] transition hover:border-[#4A7C59] hover:bg-white sm:flex"
           >
-            <AppIcon name="user" :size="20" />
-            <span class="max-w-[11rem] truncate">{{ auth.actor?.display_name }}</span>
+            <AppIcon name="user" :size="18" />
+            <span class="max-w-[10rem] truncate">{{ auth.actor?.display_name }}</span>
           </router-link>
           <button
             @click="handleLogout"
-            class="flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-rose-50 hover:text-rose-800 cursor-pointer"
+            class="flex items-center gap-1.5 rounded-full border border-[#C8D5B9] bg-white/75 px-3.5 py-1.5 text-xs font-bold text-[#3D5B47] transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800 cursor-pointer"
           >
-            <LogOut class="h-4 w-4" />
+            <LogOut class="h-3.5 w-3.5" />
             <span class="hidden sm:inline">Keluar</span>
           </button>
         </template>
         <template v-else>
           <router-link
             to="/masuk"
-            class="rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-bold text-[#133C2D] transition hover:bg-[#FEF3C7]"
+            class="rounded-full border border-[#8FC0A9] bg-white/75 px-4 py-1.5 text-xs font-bold text-[#1E3526] transition hover:border-[#4A7C59] hover:bg-white"
           >
             Masuk
           </router-link>
           <router-link
+            v-magnetic
             to="/masuk"
-            class="btn-lime px-5 py-2 text-sm"
+            class="btn-lime px-5 py-1.5 text-xs"
           >
             Daftar
           </router-link>
@@ -121,25 +128,33 @@ async function handleLogout() {
 
         <button
           @click="mobileOpen = !mobileOpen"
-          class="rounded-full border border-slate-200 bg-white p-2 text-slate-700 lg:hidden"
+          class="rounded-full border border-[#C8D5B9] bg-white/80 p-2 text-[#1E3526] lg:hidden"
           aria-label="Menu"
         >
-          <X v-if="mobileOpen" class="h-5 w-5" />
-          <Menu v-else class="h-5 w-5" />
+          <X v-if="mobileOpen" class="h-4 w-4" />
+          <Menu v-else class="h-4 w-4" />
         </button>
       </div>
     </div>
 
+    <!-- Mobile Dropdown Island -->
     <transition name="page">
-      <div v-if="mobileOpen" class="border-t border-slate-200 bg-white px-6 py-4 lg:hidden">
+      <div
+        v-if="mobileOpen"
+        class="mx-auto mt-2 max-w-[1240px] rounded-3xl border border-[#C8D5B9] bg-[#FAF3DD]/95 p-4 shadow-xl backdrop-blur-xl lg:hidden"
+      >
         <div class="flex flex-wrap gap-2">
           <router-link
             v-for="item in navItems"
             :key="item.to"
             :to="item.to"
             @click="mobileOpen = false"
-            class="rounded-full px-4 py-2 text-sm font-semibold"
-            :class="route.path === item.to ? 'bg-[#133C2D] text-white' : 'bg-[#FAF9F6] text-[#133C2D]'"
+            class="rounded-full px-4 py-2 text-xs font-bold"
+            :class="
+              route.path === item.to
+                ? 'bg-[#4A7C59] text-[#FAF3DD]'
+                : 'border border-[#C8D5B9] bg-white/70 text-[#1E3526]'
+            "
           >
             {{ item.label }}
           </router-link>

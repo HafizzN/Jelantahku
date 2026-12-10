@@ -77,7 +77,7 @@ function formatRichText(raw: string): string {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
   return escaped
-    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-extrabold text-[#133C2D]">$1</strong>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-extrabold text-[#1E3526]">$1</strong>')
     .replace(/\*(.+?)\*/g, '<em class="italic">$1</em>')
     .replace(/\n/g, "<br />");
 }
@@ -150,26 +150,26 @@ watch(
     <transition name="chat-pop">
       <div
         v-if="isOpen"
-        class="mb-4 flex h-[520px] max-h-[78vh] w-[360px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-[32px] border border-[#133C2D]/12 bg-white shadow-[0_24px_64px_-12px_rgba(18,56,2,0.28)]"
+        class="mb-4 flex h-[520px] max-h-[78vh] w-[360px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-[32px] border border-[#1E3526]/12 bg-white shadow-[0_24px_64px_-12px_rgba(18,56,2,0.28)]"
       >
         <!-- Header -->
-        <div class="relative overflow-hidden bg-[#133C2D] px-5 py-4 text-white">
-          <div class="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-[#E59A24]/20 blur-2xl"></div>
+        <div class="relative overflow-hidden bg-[#1E3526] px-5 py-4 text-white">
+          <div class="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-[#68B0AB]/20 blur-2xl"></div>
           <div class="relative flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <!-- Custom Mini JelaBot Emblem -->
               <div class="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-md">
                 <AppIcon name="chat" :size="28" alt="JelaBot" />
-                <span class="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-[#133C2D] bg-[#E59A24] live-pulse-dot"></span>
+                <span class="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-[#1E3526] bg-[#68B0AB] live-pulse-dot"></span>
               </div>
               <div>
                 <div class="flex items-center gap-1.5">
                   <span class="text-sm font-extrabold tracking-tight text-white">JelaBot AI</span>
-                  <span class="rounded-full bg-[#E59A24]/20 px-2 py-0.5 text-[10px] font-bold text-[#E59A24]">
+                  <span class="rounded-full bg-[#68B0AB]/20 px-2 py-0.5 text-[10px] font-bold text-[#68B0AB]">
                     Live DB
                   </span>
                 </div>
-                <p class="text-[11px] text-[#FEF3C7]/85">Asisten Sirkular JelantahKu</p>
+                <p class="text-[11px] text-[#C8D5B9]/85">Asisten Sirkular JelantahKu</p>
               </div>
             </div>
 
@@ -177,14 +177,14 @@ watch(
               <button
                 @click="resetChat"
                 title="Mulai ulang chat"
-                class="rounded-full p-2 text-[#FEF3C7]/80 transition hover:bg-white/10 hover:text-white cursor-pointer"
+                class="rounded-full p-2 text-[#C8D5B9]/80 transition hover:bg-white/10 hover:text-white cursor-pointer"
               >
                 <RotateCcw class="h-4 w-4" />
               </button>
               <button
                 @click="isOpen = false"
                 title="Tutup chat"
-                class="rounded-full p-2 text-[#FEF3C7]/80 transition hover:bg-white/10 hover:text-white cursor-pointer"
+                class="rounded-full p-2 text-[#C8D5B9]/80 transition hover:bg-white/10 hover:text-white cursor-pointer"
               >
                 <X class="h-4 w-4" />
               </button>
@@ -193,7 +193,7 @@ watch(
         </div>
 
         <!-- Messages Canvas -->
-        <div ref="messagesEl" class="flex-1 space-y-3.5 overflow-y-auto bg-[#FAF9F6] px-4 py-4">
+        <div ref="messagesEl" class="flex-1 space-y-3.5 overflow-y-auto bg-[#FAF3DD] px-4 py-4">
           <div
             v-for="m in messages"
             :key="m.id"
@@ -204,8 +204,8 @@ watch(
               class="max-w-[86%] rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-xs"
               :class="
                 m.sender === 'user'
-                  ? 'rounded-br-md bg-[#133C2D] text-white font-medium'
-                  : 'rounded-bl-md border border-slate-200/80 bg-white text-[#133C2D]'
+                  ? 'rounded-br-md bg-[#1E3526] text-white font-medium'
+                  : 'rounded-bl-md border border-slate-200/80 bg-white text-[#1E3526]'
               "
             >
               <div v-if="m.sender === 'bot'" v-html="formatRichText(m.text)"></div>
@@ -215,7 +215,7 @@ watch(
               <button
                 v-if="m.actionLink"
                 @click="navigateFromChat(m.actionLink.to)"
-                class="mt-3 inline-flex items-center gap-1 rounded-full bg-[#E59A24] px-3.5 py-1.5 text-[11px] font-extrabold text-[#133C2D] transition hover:scale-[1.03] hover:bg-[#cf8514] cursor-pointer"
+                class="mt-3 inline-flex items-center gap-1 rounded-full bg-[#68B0AB] px-3.5 py-1.5 text-[11px] font-extrabold text-[#1E3526] transition hover:scale-[1.03] hover:bg-[#4A7C59] cursor-pointer"
               >
                 {{ m.actionLink.label }}
                 <ArrowUpRight class="h-3.5 w-3.5" />
@@ -233,7 +233,7 @@ watch(
                 v-for="s in m.suggestions"
                 :key="s"
                 @click="sendMessage(s)"
-                class="rounded-full border border-[#133C2D]/15 bg-[#FEF3C7]/70 px-3 py-1 text-[11px] font-bold text-[#133C2D] transition hover:border-[#E59A24] hover:bg-[#E59A24] cursor-pointer"
+                class="rounded-full border border-[#1E3526]/15 bg-[#C8D5B9]/70 px-3 py-1 text-[11px] font-bold text-[#1E3526] transition hover:border-[#68B0AB] hover:bg-[#68B0AB] cursor-pointer"
               >
                 {{ s }}
               </button>
@@ -243,9 +243,9 @@ watch(
           <!-- Typing Indicator -->
           <div v-if="sending" class="flex items-start">
             <div class="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-slate-200/80 bg-white px-4 py-3 shadow-xs">
-              <span class="h-2 w-2 rounded-full bg-[#133C2D] animate-bounce [animation-delay:-0.3s]"></span>
-              <span class="h-2 w-2 rounded-full bg-[#E59A24] animate-bounce [animation-delay:-0.15s]"></span>
-              <span class="h-2 w-2 rounded-full bg-[#E59A24] animate-bounce"></span>
+              <span class="h-2 w-2 rounded-full bg-[#1E3526] animate-bounce [animation-delay:-0.3s]"></span>
+              <span class="h-2 w-2 rounded-full bg-[#68B0AB] animate-bounce [animation-delay:-0.15s]"></span>
+              <span class="h-2 w-2 rounded-full bg-[#68B0AB] animate-bounce"></span>
             </div>
           </div>
         </div>
@@ -259,12 +259,12 @@ watch(
             v-model="inputText"
             type="text"
             placeholder="Tanya tarif, saldo, atau 15 liter..."
-            class="flex-1 rounded-full border border-slate-200 bg-[#FAF9F6] px-4 py-2 text-xs text-[#133C2D] outline-none transition focus:border-[#133C2D] focus:bg-white"
+            class="flex-1 rounded-full border border-slate-200 bg-[#FAF3DD] px-4 py-2 text-xs text-[#1E3526] outline-none transition focus:border-[#1E3526] focus:bg-white"
           />
           <button
             type="submit"
             :disabled="!inputText.trim() || sending"
-            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E59A24] text-[#133C2D] shadow-sm transition hover:scale-105 hover:bg-[#cf8514] active:scale-95 disabled:opacity-45 cursor-pointer"
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#68B0AB] text-[#1E3526] shadow-sm transition hover:scale-105 hover:bg-[#4A7C59] active:scale-95 disabled:opacity-45 cursor-pointer"
             aria-label="Kirim pesan"
           >
             <Send class="h-4 w-4" />
@@ -278,7 +278,7 @@ watch(
       <!-- Hover Tooltip Pill -->
       <div
         v-if="!isOpen"
-        class="pointer-events-none hidden items-center gap-1.5 rounded-full border border-[#133C2D]/12 bg-white px-3.5 py-2 text-xs font-extrabold text-[#133C2D] shadow-lg transition-all duration-300 group-hover:-translate-x-1 sm:flex"
+        class="pointer-events-none hidden items-center gap-1.5 rounded-full border border-[#1E3526]/12 bg-white px-3.5 py-2 text-xs font-extrabold text-[#1E3526] shadow-lg transition-all duration-300 group-hover:-translate-x-1 sm:flex"
       >
         <AppIcon name="chat" :size="16" />
         <span>Tanya JelaBot</span>
@@ -287,18 +287,18 @@ watch(
       <button
         @click="toggleOpen"
         aria-label="Buka Chat JelaBot"
-        class="relative flex h-16 w-16 items-center justify-center rounded-[22px] bg-white shadow-[0_14px_34px_-6px_rgba(18,56,2,0.35)] ring-4 ring-[#E59A24]/55 transition-all duration-300 hover:scale-110 hover:rotate-3 hover:ring-[#E59A24] active:scale-95 cursor-pointer"
+        class="relative flex h-16 w-16 items-center justify-center rounded-[22px] bg-white shadow-[0_14px_34px_-6px_rgba(18,56,2,0.35)] ring-4 ring-[#68B0AB]/55 transition-all duration-300 hover:scale-110 hover:rotate-3 hover:ring-[#68B0AB] active:scale-95 cursor-pointer"
       >
         <!-- Animated Outer Lime Glow Ring -->
         <span
           v-if="!isOpen"
-          class="pointer-events-none absolute inset-0 rounded-[22px] border-2 border-[#E59A24] animate-ping opacity-30"
+          class="pointer-events-none absolute inset-0 rounded-[22px] border-2 border-[#68B0AB] animate-ping opacity-30"
         ></span>
 
         <!-- Unread Badge -->
         <span
           v-if="hasUnread && !isOpen"
-          class="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#133C2D] text-[10px] font-black text-[#E59A24] shadow-md ring-2 ring-white"
+          class="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#1E3526] text-[10px] font-black text-[#68B0AB] shadow-md ring-2 ring-white"
         >
           1
         </span>

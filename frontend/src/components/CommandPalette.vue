@@ -126,10 +126,10 @@ onUnmounted(() => {
   <transition name="page">
     <div
       v-if="isOpen"
-      class="fixed inset-0 z-[130] flex items-start justify-center bg-[#133C2D]/45 px-4 pt-[10vh]"
+      class="fixed inset-0 z-[130] flex items-start justify-center bg-[#1E3526]/45 px-4 pt-[10vh]"
       @click.self="closePalette"
     >
-      <div class="w-full max-w-xl overflow-hidden rounded-[28px] border border-[#133C2D]/15 bg-white shadow-2xl">
+      <div class="w-full max-w-xl overflow-hidden rounded-[28px] border border-[#1E3526]/15 bg-white shadow-2xl">
         <div class="flex items-center gap-3 border-b border-slate-200 px-5 py-4">
           <AppIcon name="search" :size="20" />
           <input
@@ -137,7 +137,7 @@ onUnmounted(() => {
             v-model="query"
             type="text"
             placeholder="Cari halaman atau menu cepat (mis. Dompet, Setor, Katalog)..."
-            class="w-full bg-transparent text-sm font-medium text-[#133C2D] outline-none placeholder:text-slate-400"
+            class="w-full bg-transparent text-sm font-medium text-[#1E3526] outline-none placeholder:text-slate-400"
           />
           <button @click="closePalette" class="rounded-full p-1 hover:bg-slate-100 cursor-pointer">
             <AppIcon name="cancel" :size="18" />
@@ -155,7 +155,7 @@ onUnmounted(() => {
             @mouseenter="activeIndex = idx"
             @click="executeItem(item)"
             class="flex w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left transition cursor-pointer"
-            :class="idx === activeIndex ? 'bg-[#133C2D] text-white' : 'text-[#133C2D] hover:bg-[#FAF9F6]'"
+            :class="idx === activeIndex ? 'bg-[#1E3526] text-white' : 'text-[#1E3526] hover:bg-[#FAF3DD]'"
           >
             <div class="flex items-center gap-3 min-w-0">
               <div
@@ -165,22 +165,22 @@ onUnmounted(() => {
               </div>
               <div class="min-w-0">
                 <div class="truncate text-xs font-extrabold">{{ item.label }}</div>
-                <div class="truncate text-[11px]" :class="idx === activeIndex ? 'text-[#FEF3C7]/85' : 'text-slate-500'">
+                <div class="truncate text-[11px]" :class="idx === activeIndex ? 'text-[#C8D5B9]/85' : 'text-slate-500'">
                   {{ item.subtitle }}
                 </div>
               </div>
             </div>
-            <CornerDownLeft v-if="idx === activeIndex" class="h-3.5 w-3.5 shrink-0 text-[#E59A24]" />
+            <CornerDownLeft v-if="idx === activeIndex" class="h-3.5 w-3.5 shrink-0 text-[#68B0AB]" />
           </button>
         </div>
 
-        <div class="flex items-center justify-between border-t border-slate-100 bg-[#FAF9F6] px-5 py-2.5 text-[11px] text-slate-500">
+        <div class="flex items-center justify-between border-t border-slate-100 bg-[#FAF3DD] px-5 py-2.5 text-[11px] text-slate-500">
           <div class="flex items-center gap-3">
             <span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px]">↑↓</kbd> pilih</span>
             <span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px]">Enter</kbd> buka</span>
             <span><kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px]">Esc</kbd> tutup</span>
           </div>
-          <span class="font-bold text-[#133C2D]">JelantahKu Quick Command</span>
+          <span class="font-bold text-[#1E3526]">JelantahKu Quick Command</span>
         </div>
       </div>
     </div>
