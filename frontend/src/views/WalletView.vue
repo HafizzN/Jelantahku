@@ -728,38 +728,7 @@ onMounted(loadWallet);
   color: var(--jk-ink-3);
 }
 
-/* Modal & inputs */
-.jk-modal-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(11, 31, 28, 0.58);
-  backdrop-filter: blur(5px);
-}
-.jk-modal {
-  width: 100%;
-  max-width: 420px;
-  border-radius: 28px;
-  padding: 24px;
-  background: var(--jk-tile-solid);
-  border: 1px solid var(--jk-line);
-  box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 0.5);
-}
-.close-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--jk-tile-soft);
-  color: var(--jk-ink);
-  border: 0;
-  cursor: pointer;
-}
+/* Modal inputs (base .jk-modal styles live in style.css) */
 .w-input {
   width: 100%;
   min-height: 46px;
