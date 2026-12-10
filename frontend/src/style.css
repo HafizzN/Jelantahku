@@ -440,7 +440,136 @@ html.dark .app-frame textarea {
   border-color: var(--jk-line-strong) !important;
 }
 
+/* ==========================================================================
+   OIL SPILL RADIAL VIEW TRANSITION & DROPLET SPLASH (from jelantahku-next)
+   ========================================================================== */
+.spill-fx {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+.spill-puddle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(160px * var(--s, 1));
+  height: calc(120px * var(--s, 1));
+  translate: -50% -50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(253, 224, 71, 0.95),
+    rgba(245, 158, 11, 0.9) 55%,
+    rgba(180, 83, 9, 0.75) 80%,
+    transparent
+  );
+  border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
+  filter: drop-shadow(0 6px 14px rgba(180, 83, 9, 0.45));
+  animation: spillPuddle 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.spill-puddle::after {
+  content: "";
+  position: absolute;
+  left: 24%;
+  top: 22%;
+  width: 26%;
+  height: 16%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  filter: blur(2px);
+}
+@keyframes spillPuddle {
+  0% {
+    transform: scale(0) rotate(-20deg);
+    opacity: 1;
+    border-radius: 50%;
+  }
+  45% {
+    transform: scale(1.05) rotate(4deg);
+    opacity: 1;
+  }
+  70% {
+    border-radius: 38% 62% 46% 54% / 60% 40% 60% 40%;
+  }
+  100% {
+    transform: scale(1.25) rotate(8deg);
+    opacity: 0;
+  }
+}
+.spill-drop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--r);
+  height: calc(var(--r) * 1.25);
+  translate: -50% -50%;
+  background: radial-gradient(circle at 35% 30%, #fef9c3, #fbbf24 45%, #d97706);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation: spillDrop 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes spillDrop {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--dy) + 40px)) scale(0.9);
+    opacity: 0;
+  }
+}
+
+.spill-veil {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: none;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f59e0b, #b45309 70%);
+  transform: scale(0);
+  animation: spillVeil 0.5s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+}
+.spill-veil.out {
+  animation: spillVeilOut 0.55s ease forwards;
+  transform: scale(1);
+}
+@keyframes spillVeil {
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes spillVeilOut {
+  to {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: spillIn 0.9s cubic-bezier(0.65, 0, 0.25, 1) both;
+}
+@keyframes spillIn {
+  0% {
+    clip-path: circle(0 at var(--spill-x) var(--spill-y));
+  }
+  100% {
+    clip-path: circle(var(--spill-r) at var(--spill-x) var(--spill-y));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) {
+    animation: none;
+  }
   .animate-enter,
   .animate-float,
   .morph-aura,
