@@ -3,8 +3,25 @@ import { computed, ref } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import BrandLogo from "./BrandLogo.vue";
-import AppIcon from "./AppIcon.vue";
-import { LogOut, Menu, X } from "lucide-vue-next";
+import {
+  Home,
+  LayoutDashboard,
+  Droplets,
+  Wallet,
+  ShoppingBag,
+  Trophy,
+  UtensilsCrossed,
+  Truck,
+  Store,
+  Factory,
+  Sliders,
+  Search,
+  UserRound,
+  LogOut,
+  Menu,
+  X,
+  Sparkles,
+} from "lucide-vue-next";
 
 function openCommandPalette() {
   window.dispatchEvent(new CustomEvent("open-command-palette"));
@@ -18,32 +35,32 @@ const mobileOpen = ref(false);
 const navItems = computed(() => {
   if (!auth.isAuthenticated) {
     return [
-      { label: "Beranda", to: "/" },
-      { label: "Katalog", to: "/katalog" },
-      { label: "Peringkat", to: "/leaderboard" },
+      { label: "Beranda", to: "/", icon: Home },
+      { label: "Katalog Promo", to: "/katalog", icon: ShoppingBag },
+      { label: "Peringkat", to: "/leaderboard", icon: Trophy },
     ];
   }
   const items = [
-    { label: "Dashboard", to: "/dashboard" },
-    { label: "Setor", to: "/setor/baru" },
-    { label: "Dompet", to: "/dompet" },
-    { label: "Katalog", to: "/katalog" },
-    { label: "Peringkat", to: "/leaderboard" },
+    { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
+    { label: "Setor", to: "/setor/baru", icon: Droplets },
+    { label: "Dompet", to: "/dompet", icon: Wallet },
+    { label: "Katalog", to: "/katalog", icon: ShoppingBag },
+    { label: "Peringkat", to: "/leaderboard", icon: Trophy },
   ];
-  if (auth.actor?.culinary_donor_id) items.push({ label: "Usaha", to: "/usaha" });
+  if (auth.actor?.culinary_donor_id) items.push({ label: "Usaha", to: "/usaha", icon: UtensilsCrossed });
   if (auth.hasRole("operator", "collector") || auth.hasRole("operator", "ops")) {
-    items.push({ label: "Petugas", to: "/petugas" });
+    items.push({ label: "Petugas", to: "/petugas", icon: Truck });
   }
-  if (auth.hasRole("merchant")) items.push({ label: "Merchant", to: "/merchant" });
+  if (auth.hasRole("merchant")) items.push({ label: "Merchant", to: "/merchant", icon: Store });
   if (auth.hasRole("processor") || auth.hasRole("operator", "ops")) {
-    items.push({ label: "Fasilitas", to: "/fasilitas" });
+    items.push({ label: "Fasilitas", to: "/fasilitas", icon: Factory });
   }
   if (
     auth.hasRole("operator", "ops") ||
     auth.hasRole("operator", "finance") ||
     auth.hasRole("operator", "reviewer")
   ) {
-    items.push({ label: "Operasional", to: "/operasional" });
+    items.push({ label: "Operasional", to: "/operasional", icon: Sliders });
   }
   return items;
 });
@@ -56,55 +73,71 @@ async function handleLogout() {
 </script>
 
 <template>
-  <!-- Floating Botanical Capsule Island Dock -->
-  <header class="sticky top-3 z-50 px-4 sm:px-6">
+  <!-- Interactive Floating Botanical Glass Dock -->
+  <header class="sticky top-3.5 z-50 px-4 sm:px-6">
     <div
-      class="mx-auto flex max-w-[1240px] items-center justify-between gap-3 rounded-full border border-[#C8D5B9] bg-[#FAF3DD]/82 px-4 py-2.5 shadow-[0_16px_38px_-16px_rgba(30,53,38,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl sm:px-6"
+      class="mx-auto flex max-w-[1240px] items-center justify-between gap-3 rounded-[28px] border border-[#8FC0A9]/75 bg-gradient-to-r from-[#FAF3DD]/90 via-white/85 to-[#FAF3DD]/90 px-4 py-2.5 shadow-[0_18px_42px_-16px_rgba(30,53,38,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl sm:px-5"
     >
+      <!-- Brand -->
       <router-link to="/" aria-label="JelantahKu Beranda" class="shrink-0">
         <BrandLogo :size="38" />
       </router-link>
 
-      <!-- Recessed Tea-Green Navigation Pill Track -->
+      <!-- Sleek Icon + Pill Navigation Track -->
       <nav
-        class="hidden items-center gap-1 rounded-full border border-[#C8D5B9]/80 bg-[#C8D5B9]/35 p-1 lg:flex"
+        class="hidden items-center gap-1 rounded-full border border-[#C8D5B9]/90 bg-[#FAF3DD]/85 p-1.5 shadow-[inset_0_2px_6px_rgba(30,53,38,0.06)] lg:flex"
       >
         <router-link
           v-for="item in navItems"
           :key="item.to"
           :to="item.to"
-          class="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12.5px] transition-all duration-250 active:scale-95"
+          class="group relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12.5px] transition-all duration-250 active:scale-95"
           :class="
             route.path === item.to
-              ? 'bg-[#4A7C59] font-bold text-[#FAF3DD] shadow-[0_4px_12px_-2px_rgba(74,124,89,0.5)]'
-              : 'font-semibold text-[#1E3526]/80 hover:bg-[#FAF3DD]/80 hover:text-[#1E3526]'
+              ? 'bg-gradient-to-r from-[#213C2B] via-[#345F43] to-[#4A7C59] font-bold text-[#FAF3DD] shadow-[0_6px_16px_-4px_rgba(33,60,43,0.55)]'
+              : 'font-semibold text-[#1E3526]/80 hover:bg-[#C8D5B9]/55 hover:text-[#1E3526]'
           "
         >
-          {{ item.label }}
+          <component
+            :is="item.icon"
+            class="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110"
+            :class="route.path === item.to ? 'text-[#FBBF24]' : 'text-[#4A7C59]'"
+          />
+          <span>{{ item.label }}</span>
+          <span
+            v-if="route.path === item.to"
+            class="ml-0.5 h-1.5 w-1.5 rounded-full bg-[#FBBF24] shadow-[0_0_6px_#FBBF24]"
+          ></span>
         </router-link>
       </nav>
 
+      <!-- Right Action Capsule -->
       <div class="flex items-center gap-2">
         <button
           @click="openCommandPalette"
-          title="Cari cepat (Ctrl+K)"
-          class="hidden items-center gap-1.5 rounded-full border border-[#C8D5B9] bg-white/70 px-3 py-1.5 text-xs font-semibold text-[#3D5B47] transition hover:border-[#68B0AB] hover:bg-white hover:text-[#1E3526] md:flex cursor-pointer"
+          title="Pencarian cepat (Ctrl+K)"
+          class="group hidden items-center gap-2 rounded-full border border-[#C8D5B9] bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#3D5B47] shadow-2xs transition hover:border-[#68B0AB] hover:bg-white hover:text-[#1E3526] md:flex cursor-pointer"
         >
-          <AppIcon name="search" :size="15" />
-          <kbd class="font-mono text-[10px] font-bold text-[#4A7C59]">Ctrl K</kbd>
+          <Search class="h-3.5 w-3.5 text-[#4A7C59] transition-transform group-hover:scale-110" />
+          <span class="hidden xl:inline text-[11.5px]">Cari</span>
+          <kbd class="rounded-md bg-[#FAF3DD] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1E3526] ring-1 ring-[#C8D5B9]">
+            ⌘K
+          </kbd>
         </button>
 
         <template v-if="auth.isAuthenticated">
           <router-link
             to="/akun"
-            class="hidden items-center gap-2 rounded-full border border-[#8FC0A9] bg-white/80 px-3.5 py-1.5 text-xs font-bold text-[#1E3526] transition hover:border-[#4A7C59] hover:bg-white sm:flex"
+            class="hidden items-center gap-2 rounded-full border border-[#8FC0A9] bg-white/90 py-1 pr-3.5 pl-1.5 text-xs font-bold text-[#1E3526] shadow-2xs transition hover:border-[#4A7C59] hover:bg-white sm:flex"
           >
-            <AppIcon name="user" :size="18" />
-            <span class="max-w-[10rem] truncate">{{ auth.actor?.display_name }}</span>
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#4A7C59] to-[#68B0AB] text-[#FAF3DD]">
+              <UserRound class="h-3.5 w-3.5" />
+            </span>
+            <span class="max-w-[9.5rem] truncate">{{ auth.actor?.display_name }}</span>
           </router-link>
           <button
             @click="handleLogout"
-            class="flex items-center gap-1.5 rounded-full border border-[#C8D5B9] bg-white/75 px-3.5 py-1.5 text-xs font-bold text-[#3D5B47] transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800 cursor-pointer"
+            class="flex items-center gap-1.5 rounded-full border border-[#C8D5B9] bg-white/85 px-3.5 py-1.5 text-xs font-bold text-[#3D5B47] transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800 cursor-pointer"
           >
             <LogOut class="h-3.5 w-3.5" />
             <span class="hidden sm:inline">Keluar</span>
@@ -113,22 +146,23 @@ async function handleLogout() {
         <template v-else>
           <router-link
             to="/masuk"
-            class="rounded-full border border-[#8FC0A9] bg-white/75 px-4 py-1.5 text-xs font-bold text-[#1E3526] transition hover:border-[#4A7C59] hover:bg-white"
+            class="rounded-full border border-[#8FC0A9] bg-white/85 px-4 py-1.5 text-xs font-bold text-[#1E3526] transition hover:border-[#4A7C59] hover:bg-white"
           >
             Masuk
           </router-link>
           <router-link
             v-magnetic
             to="/masuk"
-            class="btn-lime px-5 py-1.5 text-xs"
+            class="btn-lime inline-flex items-center gap-1.5 px-4.5 py-1.5 text-xs"
           >
-            Daftar
+            <Sparkles class="h-3.5 w-3.5 text-[#FDE047]" />
+            <span>Daftar</span>
           </router-link>
         </template>
 
         <button
           @click="mobileOpen = !mobileOpen"
-          class="rounded-full border border-[#C8D5B9] bg-white/80 p-2 text-[#1E3526] lg:hidden"
+          class="rounded-full border border-[#C8D5B9] bg-white/90 p-2 text-[#1E3526] lg:hidden cursor-pointer"
           aria-label="Menu"
         >
           <X v-if="mobileOpen" class="h-4 w-4" />
@@ -137,26 +171,31 @@ async function handleLogout() {
       </div>
     </div>
 
-    <!-- Mobile Dropdown Island -->
+    <!-- Mobile Drawer Island -->
     <transition name="page">
       <div
         v-if="mobileOpen"
-        class="mx-auto mt-2 max-w-[1240px] rounded-3xl border border-[#C8D5B9] bg-[#FAF3DD]/95 p-4 shadow-xl backdrop-blur-xl lg:hidden"
+        class="mx-auto mt-2 max-w-[1240px] rounded-3xl border border-[#8FC0A9]/75 bg-[#FAF3DD]/96 p-4 shadow-xl backdrop-blur-xl lg:hidden"
       >
-        <div class="flex flex-wrap gap-2">
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <router-link
             v-for="item in navItems"
             :key="item.to"
             :to="item.to"
             @click="mobileOpen = false"
-            class="rounded-full px-4 py-2 text-xs font-bold"
+            class="flex items-center gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition"
             :class="
               route.path === item.to
-                ? 'bg-[#4A7C59] text-[#FAF3DD]'
-                : 'border border-[#C8D5B9] bg-white/70 text-[#1E3526]'
+                ? 'bg-[#213C2B] text-[#FAF3DD]'
+                : 'border border-[#C8D5B9] bg-white/80 text-[#1E3526]'
             "
           >
-            {{ item.label }}
+            <component
+              :is="item.icon"
+              class="h-4 w-4"
+              :class="route.path === item.to ? 'text-[#FBBF24]' : 'text-[#4A7C59]'"
+            />
+            <span>{{ item.label }}</span>
           </router-link>
         </div>
       </div>

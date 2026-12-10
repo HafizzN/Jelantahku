@@ -72,26 +72,26 @@ function downloadPng() {
   roundRect(ctx, 76, 74, 340, 44, 22);
   ctx.fill();
   ctx.fillStyle = "#16291D";
-  ctx.font = "700 17px 'Space Grotesk', sans-serif";
+  ctx.font = "700 17px 'Plus Jakarta Sans', sans-serif";
   ctx.fillText("SERTIFIKAT DAMPAK SIRKULAR", 104, 102);
 
   // Brand top right
   ctx.fillStyle = "#FAF3DD";
-  ctx.font = "800 30px 'Fraunces', Georgia, serif";
+  ctx.font = "800 30px 'Plus Jakarta Sans', sans-serif";
   ctx.textAlign = "right";
   ctx.fillText("JelantahKu", 1124, 105);
-  ctx.font = "600 15px 'Space Grotesk', sans-serif";
+  ctx.font = "600 15px 'Plus Jakarta Sans', sans-serif";
   ctx.fillStyle = "rgba(200, 213, 185, 0.85)";
   ctx.fillText("Ekonomi Sirkular Kota Padang", 1124, 128);
   ctx.textAlign = "left";
 
   // Name & Role
   ctx.fillStyle = "#FAF3DD";
-  ctx.font = "800 50px 'Fraunces', Georgia, serif";
+  ctx.font = "800 50px 'Plus Jakarta Sans', sans-serif";
   ctx.fillText(props.displayName.slice(0, 32), 76, 225);
 
   ctx.fillStyle = "#8FC0A9";
-  ctx.font = "700 24px 'Space Grotesk', sans-serif";
+  ctx.font = "700 24px 'Plus Jakarta Sans', sans-serif";
   const roleText = props.orgName ? `${props.roleLabel} · ${props.orgName}` : props.roleLabel;
   ctx.fillText(roleText.slice(0, 56), 76, 268);
 
@@ -103,7 +103,7 @@ function downloadPng() {
   ctx.fill();
 
   ctx.fillStyle = "#C8D5B9";
-  ctx.font = "600 18px 'Space Grotesk', sans-serif";
+  ctx.font = "600 18px 'Plus Jakarta Sans', sans-serif";
   ctx.fillText(props.primaryMetricLabel, 110, 368);
   ctx.fillText(props.secondaryMetricLabel, 639, 368);
 
@@ -115,7 +115,7 @@ function downloadPng() {
 
   // Footer verification line
   ctx.fillStyle = "rgba(200, 213, 185, 0.85)";
-  ctx.font = "500 16px 'Space Grotesk', sans-serif";
+  ctx.font = "500 16px 'Plus Jakarta Sans', sans-serif";
   const today = new Date().toLocaleDateString("id-ID", {
     day: "2-digit",
     month: "long",

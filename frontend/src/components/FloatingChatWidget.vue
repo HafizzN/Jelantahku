@@ -3,7 +3,6 @@ import { nextTick, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
-import AppIcon from "./AppIcon.vue";
 import { Send, X, RotateCcw, ArrowUpRight } from "lucide-vue-next";
 
 interface ChatMessage {
@@ -157,10 +156,18 @@ watch(
           <div class="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-[#68B0AB]/20 blur-2xl"></div>
           <div class="relative flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-              <!-- Custom Mini JelaBot Emblem -->
-              <div class="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-md">
-                <AppIcon name="chat" :size="28" alt="JelaBot" />
-                <span class="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-[#1E3526] bg-[#68B0AB] live-pulse-dot"></span>
+              <!-- Custom Golden-Oil JelaBot Emblem -->
+              <div class="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FDE047] via-[#FBBF24] to-[#D97706] shadow-md">
+                <svg width="24" height="24" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <path
+                    d="M24 7C24 7 13 19.5 13 27.8C13 33.9 17.9 38.8 24 38.8C30.1 38.8 35 33.9 35 27.8C35 19.5 24 7 24 7Z"
+                    fill="#1E3526"
+                  />
+                  <circle cx="20" cy="27" r="2.2" fill="#FDE047" />
+                  <circle cx="28" cy="27" r="2.2" fill="#FDE047" />
+                  <path d="M20.5 31.8C21.8 33.2 26.2 33.2 27.5 31.8" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round" />
+                </svg>
+                <span class="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-[#1E3526] bg-[#8FC0A9] live-pulse-dot"></span>
               </div>
               <div>
                 <div class="flex items-center gap-1.5">
@@ -278,34 +285,53 @@ watch(
       <!-- Hover Tooltip Pill -->
       <div
         v-if="!isOpen"
-        class="pointer-events-none hidden items-center gap-1.5 rounded-full border border-[#1E3526]/12 bg-white px-3.5 py-2 text-xs font-extrabold text-[#1E3526] shadow-lg transition-all duration-300 group-hover:-translate-x-1 sm:flex"
+        class="pointer-events-none hidden items-center gap-1.5 rounded-full border border-[#8FC0A9] bg-white/95 px-3.5 py-2 text-xs font-extrabold text-[#1E3526] shadow-lg transition-all duration-300 group-hover:-translate-x-1 sm:flex"
       >
-        <AppIcon name="chat" :size="16" />
+        <span class="h-2 w-2 rounded-full bg-[#F59E0B]"></span>
         <span>Tanya JelaBot</span>
       </div>
 
       <button
         @click="toggleOpen"
         aria-label="Buka Chat JelaBot"
-        class="relative flex h-16 w-16 items-center justify-center rounded-[22px] bg-white shadow-[0_14px_34px_-6px_rgba(18,56,2,0.35)] ring-4 ring-[#68B0AB]/55 transition-all duration-300 hover:scale-110 hover:rotate-3 hover:ring-[#68B0AB] active:scale-95 cursor-pointer"
+        class="relative flex h-16 w-16 items-center justify-center rounded-[22px] bg-gradient-to-br from-[#213C2B] via-[#315B40] to-[#4A7C59] text-[#FAF3DD] shadow-[0_16px_36px_-6px_rgba(30,53,38,0.48)] ring-4 ring-[#8FC0A9]/55 transition-all duration-300 hover:scale-110 hover:rotate-3 hover:ring-[#FBBF24]/75 active:scale-95 cursor-pointer"
       >
-        <!-- Animated Outer Lime Glow Ring -->
+        <!-- Animated Outer Glow Ring -->
         <span
           v-if="!isOpen"
-          class="pointer-events-none absolute inset-0 rounded-[22px] border-2 border-[#68B0AB] animate-ping opacity-30"
+          class="pointer-events-none absolute inset-0 rounded-[22px] border-2 border-[#FBBF24] animate-ping opacity-25"
         ></span>
 
         <!-- Unread Badge -->
         <span
           v-if="hasUnread && !isOpen"
-          class="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#1E3526] text-[10px] font-black text-[#68B0AB] shadow-md ring-2 ring-white"
+          class="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#FBBF24] text-[10px] font-black text-[#1E3526] shadow-md ring-2 ring-[#FAF3DD]"
         >
           1
         </span>
 
-        <!-- Uploaded Speech Bubble / Cancel Icon -->
-        <AppIcon v-if="isOpen" name="cancel" :size="30" alt="Tutup Chat" />
-        <AppIcon v-else name="chat" :size="38" alt="Buka Chat JelaBot" />
+        <!-- Bespoke Golden Oil-Droplet Chat Mascot -->
+        <X v-if="isOpen" class="h-7 w-7 text-[#FDE047]" />
+        <svg v-else width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="jelabot-gold-oil" x1="10" y1="8" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FEF08A" />
+              <stop offset="45%" stop-color="#FBBF24" />
+              <stop offset="100%" stop-color="#D97706" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M24 7C14 7 6.8 13.6 6.8 22.4C6.8 27 8.9 31.1 12.2 33.9L10.2 40.8L17.6 38C19.6 38.6 21.8 38.9 24 38.9C34 38.9 41.2 32.3 41.2 22.4C41.2 13.6 34 7 24 7Z"
+            fill="url(#jelabot-gold-oil)"
+          />
+          <path
+            d="M24 12.8C24 12.8 17.2 20.4 17.2 25.3C17.2 29.1 20.2 32.1 24 32.1C27.8 32.1 30.8 29.1 30.8 25.3C30.8 20.4 24 12.8 24 12.8Z"
+            fill="#1E3526"
+          />
+          <circle cx="21.5" cy="24.8" r="1.5" fill="#FDE047" />
+          <circle cx="26.5" cy="24.8" r="1.5" fill="#FDE047" />
+          <path d="M21.8 28.1C22.8 29.1 25.2 29.1 26.2 28.1" stroke="#FDE047" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
       </button>
     </div>
   </div>
