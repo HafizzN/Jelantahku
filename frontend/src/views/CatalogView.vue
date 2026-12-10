@@ -40,36 +40,37 @@ onMounted(loadOffers);
         <AppIcon name="groceries" :size="30" />
       </div>
       <div>
-        <span class="inline-block rounded-full bg-[#FEF3C7] px-3 py-0.5 text-[11px] font-extrabold text-[#133C2D]">
+        <span class="inline-block rounded-full bg-[#C8D5B9] px-3 py-0.5 text-[11px] font-extrabold text-[#1E3526]">
           Merchant UMKM Mitra
         </span>
-        <h1 class="mt-1 text-2xl font-extrabold text-[#133C2D]">Katalog Promo Green Points</h1>
+        <h1 class="mt-1 text-2xl font-extrabold text-[#1E3526]">Katalog Promo Green Points</h1>
       </div>
     </div>
 
-    <div v-if="msg" class="mb-4 rounded-2xl border border-[#E59A24] bg-[#FEF3C7] p-3.5 text-xs font-bold text-[#133C2D]">{{ msg }}</div>
+    <div v-if="msg" class="mb-4 rounded-2xl border border-[#68B0AB] bg-[#C8D5B9] p-3.5 text-xs font-bold text-[#1E3526]">{{ msg }}</div>
     <div v-if="err" class="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-medium text-rose-800">{{ err }}</div>
 
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       <div
         v-for="(offer, i) in offers"
         :key="offer.id"
-        class="wise-card wise-card-hover animate-enter flex flex-col justify-between rounded-[28px] p-5"
+        v-spotlight
+        class="wise-card bento-organic animate-enter flex flex-col justify-between p-5"
         :class="`stagger-${(i % 4) + 1}`"
       >
         <div>
           <div class="flex items-center justify-between gap-2">
-            <span class="rounded-full bg-[#FEF3C7] px-3 py-1 text-[11px] font-extrabold text-[#133C2D]">
+            <span class="rounded-full bg-[#C8D5B9] px-3 py-1 text-[11px] font-extrabold text-[#1E3526]">
               {{ offer.merchant_name }}
             </span>
             <span class="text-xs font-mono font-bold text-slate-500">Stok: {{ offer.remaining }}</span>
           </div>
-          <h3 class="mt-3 text-base font-extrabold text-[#133C2D]">{{ offer.title }}</h3>
+          <h3 class="mt-3 text-base font-extrabold text-[#1E3526]">{{ offer.title }}</h3>
           <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">{{ offer.terms }}</p>
         </div>
 
         <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-          <div class="flex items-center gap-1.5 text-sm font-extrabold text-[#133C2D]">
+          <div class="flex items-center gap-1.5 text-sm font-extrabold text-[#1E3526]">
             <AppIcon name="gift" :size="18" />
             {{ offer.price_points }} pts
           </div>
@@ -81,7 +82,7 @@ onMounted(loadOffers);
           >
             {{ busyId === offer.id ? "Menukar..." : "Tukar Poin" }}
           </button>
-          <router-link v-else to="/masuk" class="rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-[#133C2D]">
+          <router-link v-else to="/masuk" class="rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-[#1E3526]">
             Masuk untuk Tukar
           </router-link>
         </div>

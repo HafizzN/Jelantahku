@@ -98,29 +98,29 @@ onMounted(loadAll);
         <AppIcon name="donation" :size="30" />
       </div>
       <div>
-        <h1 class="text-2xl font-extrabold text-[#133C2D]">Pesan Penjemputan Minyak Jelantah</h1>
+        <h1 class="text-2xl font-extrabold text-[#1E3526]">Pesan Penjemputan Minyak Jelantah</h1>
         <p class="mt-0.5 text-sm text-slate-600">Pilih wilayah layanan, cek tarif berlaku, dan kunci slot penjemputan Anda.</p>
       </div>
     </div>
 
-    <div v-if="message" class="mb-4 rounded-2xl border border-[#E59A24] bg-[#FEF3C7] p-3.5 text-xs font-bold text-[#133C2D]">{{ message }}</div>
+    <div v-if="message" class="mb-4 rounded-2xl border border-[#68B0AB] bg-[#C8D5B9] p-3.5 text-xs font-bold text-[#1E3526]">{{ message }}</div>
     <div v-if="error" class="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-medium text-rose-800">{{ error }}</div>
 
     <div class="grid gap-6 lg:grid-cols-12">
       <form @submit.prevent="submitDeposit" class="wise-card animate-enter rounded-[32px] p-6 space-y-4 lg:col-span-5">
-        <div v-if="auth.actor?.culinary_donor_id" class="flex items-center gap-2 rounded-2xl bg-[#FEF3C7] p-3">
-          <input id="cul" v-model="asCulinary" type="checkbox" class="accent-[#133C2D]" />
-          <label for="cul" class="text-xs font-bold text-[#133C2D] cursor-pointer">Setor atas nama UMKM Kuliner</label>
+        <div v-if="auth.actor?.culinary_donor_id" class="flex items-center gap-2 rounded-2xl bg-[#C8D5B9] p-3">
+          <input id="cul" v-model="asCulinary" type="checkbox" class="accent-[#1E3526]" />
+          <label for="cul" class="text-xs font-bold text-[#1E3526] cursor-pointer">Setor atas nama UMKM Kuliner</label>
         </div>
 
         <div>
-          <label class="mb-1.5 block text-xs font-bold text-[#133C2D]">Wilayah Layanan</label>
-          <select v-model="selectedZoneId" @change="selectedSlotId = ''" class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#133C2D]">
+          <label class="mb-1.5 block text-xs font-bold text-[#1E3526]">Wilayah Layanan</label>
+          <select v-model="selectedZoneId" @change="selectedSlotId = ''" class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#1E3526]">
             <option v-for="z in options.zones" :key="z.id" :value="z.id">{{ z.name }}</option>
           </select>
         </div>
 
-        <div v-if="activeRate" class="rounded-2xl bg-[#FAF9F6] border border-[#FEF3C7] p-3.5 text-xs text-[#133C2D] space-y-1">
+        <div v-if="activeRate" class="rounded-2xl bg-[#FAF3DD] border border-[#C8D5B9] p-3.5 text-xs text-[#1E3526] space-y-1">
           <div class="font-extrabold">Tarif Berlaku Saat Ini:</div>
           <div>• Rp {{ Number(activeRate.cash_per_l).toLocaleString("id-ID") }} / liter</div>
           <div>• {{ activeRate.points_per_l }} Green Points / liter</div>
@@ -128,13 +128,13 @@ onMounted(loadAll);
         </div>
 
         <div>
-          <label class="mb-1.5 block text-xs font-bold text-[#133C2D]">Estimasi Volume (Liter)</label>
-          <input v-model.number="estimatedL" type="number" step="0.5" min="1" required class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#133C2D]" />
+          <label class="mb-1.5 block text-xs font-bold text-[#1E3526]">Estimasi Volume (Liter)</label>
+          <input v-model.number="estimatedL" type="number" step="0.5" min="1" required class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#1E3526]" />
         </div>
 
         <div>
-          <label class="mb-1.5 block text-xs font-bold text-[#133C2D]">Pilih Slot Penjemputan</label>
-          <select v-model="selectedSlotId" required class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#133C2D]">
+          <label class="mb-1.5 block text-xs font-bold text-[#1E3526]">Pilih Slot Penjemputan</label>
+          <select v-model="selectedSlotId" required class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#1E3526]">
             <option value="" disabled>-- Pilih jadwal tersedia --</option>
             <option v-for="s in filteredSlots" :key="s.id" :value="s.id">
               {{ new Date(s.starts_at).toLocaleString("id-ID") }} (Sisa {{ s.available }} kuota)
@@ -143,8 +143,8 @@ onMounted(loadAll);
         </div>
 
         <div>
-          <label class="mb-1.5 block text-xs font-bold text-[#133C2D]">Alamat Lengkap & Patokan (Privat)</label>
-          <textarea v-model="addressPrivate" rows="3" required placeholder="Jl. Khatib Sulaiman No. 12..." class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#133C2D]"></textarea>
+          <label class="mb-1.5 block text-xs font-bold text-[#1E3526]">Alamat Lengkap & Patokan (Privat)</label>
+          <textarea v-model="addressPrivate" rows="3" required placeholder="Jl. Khatib Sulaiman No. 12..." class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#1E3526]"></textarea>
         </div>
 
         <button type="submit" :disabled="busy" class="btn-lime flex w-full items-center justify-center gap-2 py-3 text-sm cursor-pointer disabled:opacity-50">
@@ -154,19 +154,19 @@ onMounted(loadAll);
       </form>
 
       <div class="wise-card animate-enter stagger-2 rounded-[32px] p-6 lg:col-span-7">
-        <h2 class="text-base font-extrabold text-[#133C2D] mb-4">Daftar Setoran Anda</h2>
+        <h2 class="text-base font-extrabold text-[#1E3526] mb-4">Daftar Setoran Anda</h2>
         <div v-if="deposits.length === 0" class="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500">
           Belum ada riwayat setoran.
         </div>
         <div v-else class="space-y-3">
-          <div v-for="d in deposits" :key="d.id" class="rounded-2xl border border-slate-200 bg-[#FAF9F6] p-4">
+          <div v-for="d in deposits" :key="d.id" class="rounded-2xl border border-slate-200 bg-[#FAF3DD] p-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <AppIcon name="water" :size="20" />
-                <span class="text-sm font-extrabold text-[#133C2D]">{{ d.zone_name }}</span>
-                <span class="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#133C2D]">{{ d.status }}</span>
+                <span class="text-sm font-extrabold text-[#1E3526]">{{ d.zone_name }}</span>
+                <span class="rounded-full bg-[#C8D5B9] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#1E3526]">{{ d.status }}</span>
               </div>
-              <span class="font-mono text-xs font-bold text-[#133C2D]">
+              <span class="font-mono text-xs font-bold text-[#1E3526]">
                 Est. {{ Number(d.estimated_l).toFixed(1) }} L
                 <template v-if="d.accepted_l"> · Diterima {{ Number(d.accepted_l).toFixed(1) }} L</template>
               </span>

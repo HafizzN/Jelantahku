@@ -9,35 +9,16 @@ import AreaTrendChart from "../components/AreaTrendChart.vue";
 import DonutChart from "../components/DonutChart.vue";
 import RadialGauge from "../components/RadialGauge.vue";
 import ImpactCertificateModal from "../components/ImpactCertificateModal.vue";
+import LiquidBioVessel from "../components/LiquidBioVessel.vue";
 import AppIcon from "../components/AppIcon.vue";
 import {
-  Droplets,
-  Wallet,
-  Sparkles,
   Leaf,
   Truck,
-  CheckCircle2,
-  Gauge,
-  Gift,
   QrCode,
-  TrendingUp,
-  Package,
-  Flame,
-  ShieldCheck,
-  Clock,
-  Receipt,
-  Landmark,
-  FlaskConical,
   Award,
-  ClipboardList,
-  Users,
   Plus,
-  Store,
-  Factory,
   Sliders,
-  Download,
   RefreshCw,
-  Lightbulb,
 } from "lucide-vue-next";
 
 const auth = useAuthStore();
@@ -58,34 +39,6 @@ function formatKpiText(kpi: any) {
   return `${kpi.prefix || ""}${val}${kpi.suffix || ""}`;
 }
 
-const iconMap: Record<string, any> = {
-  droplets: Droplets,
-  wallet: Wallet,
-  sparkles: Sparkles,
-  leaf: Leaf,
-  truck: Truck,
-  "check-circle": CheckCircle2,
-  gauge: Gauge,
-  gift: Gift,
-  "qr-code": QrCode,
-  "trending-up": TrendingUp,
-  package: Package,
-  flame: Flame,
-  "shield-check": ShieldCheck,
-  clock: Clock,
-  receipt: Receipt,
-  landmark: Landmark,
-  "flask-conical": FlaskConical,
-  award: Award,
-  "clipboard-list": ClipboardList,
-  users: Users,
-  plus: Plus,
-  store: Store,
-  factory: Factory,
-  sliders: Sliders,
-  download: Download,
-};
-
 const roleKey = computed(() => dashboard.value?.activeRole?.key || "household");
 const isDonorRole = computed(() => ["household", "culinary_owner", "culinary_staff"].includes(roleKey.value));
 const isCollectorRole = computed(() => roleKey.value === "collector");
@@ -93,23 +46,27 @@ const isMerchantRole = computed(() => roleKey.value === "merchant");
 const isOperatorRole = computed(() => ["operator", "finance", "reviewer", "processor"].includes(roleKey.value));
 
 const accentHexMap: Record<string, string> = {
-  household: "#E59A24",
-  culinary_owner: "#b45309",
-  culinary_staff: "#0f766e",
-  collector: "#0369a1",
-  merchant: "#6d28d9",
-  processor: "#be123c",
-  operator: "#133C2D",
-  finance: "#b45309",
-  reviewer: "#0f766e",
+  household: "#4A7C59",
+  culinary_owner: "#4A7C59",
+  culinary_staff: "#68B0AB",
+  collector: "#68B0AB",
+  merchant: "#4A7C59",
+  processor: "#4A7C59",
+  operator: "#4A7C59",
+  finance: "#68B0AB",
+  reviewer: "#68B0AB",
 };
 
-const activeAccentHex = computed(() => accentHexMap[roleKey.value] || "#133C2D");
+const activeAccentHex = computed(() => accentHexMap[roleKey.value] || "#4A7C59");
 
-const impactEquiv = computed(() => {
+const donorLiters = computed(() => {
   const kpi0 = dashboard.value?.kpis?.[0];
   const liters = kpi0?.suffix?.includes("L") ? Number(kpi0.value || 0) : 12.3;
-  const safeL = Math.max(liters, 0);
+  return Math.max(liters, 0);
+});
+
+const impactEquiv = computed(() => {
+  const safeL = donorLiters.value;
   return {
     gallons: Math.round((safeL * 1000) / 19),
     trees: Math.max(1, Math.round((safeL * 2.52) / 21)),
@@ -133,9 +90,9 @@ async function loadDashboard(role?: string) {
 
 function statusPillClass(status: string) {
   const s = String(status || "").toLowerCase();
-  if (["credited", "paid", "used", "received", "active"].includes(s)) return "bg-[#FEF3C7] text-[#133C2D]";
-  if (["assigned", "en_route", "awaiting_approval", "sent", "issued", "held", "processing"].includes(s)) return "bg-amber-100 text-amber-900";
-  if (["requested", "draft", "open"].includes(s)) return "bg-slate-100 text-slate-700";
+  if (["credited", "paid", "used", "received", "active"].includes(s)) return "bg-[#C8D5B9]/80 text-[#1E3526]";
+  if (["assigned", "en_route", "awaiting_approval", "sent", "issued", "held", "processing"].includes(s)) return "bg-[#8FC0A9]/45 text-[#1E3526]";
+  if (["requested", "draft", "open"].includes(s)) return "bg-white/80 text-[#3D5B47]";
   return "bg-rose-100 text-rose-800";
 }
 
@@ -156,66 +113,66 @@ watch(
 </script>
 
 <template>
-  <div class="mx-auto max-w-[1280px] space-y-6 px-6 py-8 md:px-10">
-    <!-- ROLE-TAILORED HERO -->
+  <div class="mx-auto max-w-[1240px] space-y-6 px-5 py-8 md:px-8">
+    <!-- ROLE-TAILORED BOTANICAL HERO -->
     <section
-      class="animate-enter rounded-[32px] p-6 sm:p-7 shadow-lg transition-all"
+      v-spotlight="{ tilt: false }"
+      class="animate-enter bento-organic p-6 sm:p-8 shadow-xl transition-all"
       :class="
         isCollectorRole
-          ? 'bg-gradient-to-br from-[#0c4a6e] via-[#075985] to-[#082f49] text-white'
+          ? 'bg-gradient-to-br from-[#1B3B3A] via-[#2C6B68] to-[#68B0AB] text-[#FAF3DD] border border-[#8FC0A9]/40'
           : isMerchantRole
-            ? 'bg-gradient-to-br from-[#3b0764] via-[#4c1d95] to-[#2e1065] text-white'
-            : roleKey === 'culinary_owner'
-              ? 'bg-gradient-to-br from-[#451a03] via-[#78350f] to-[#133C2D] text-white'
-              : 'wise-card-forest'
+            ? 'bg-gradient-to-br from-[#233D32] via-[#3A6852] to-[#4A7C59] text-[#FAF3DD] border border-[#C8D5B9]/40'
+            : 'wise-card-forest'
       "
     >
-      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div class="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#E59A24] px-3 py-1 text-[11px] font-extrabold text-[#133C2D]">
-              <span class="h-1.5 w-1.5 rounded-full bg-[#133C2D] live-pulse-dot"></span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#8FC0A9] px-3.5 py-1 font-mono text-[11px] font-bold text-[#16291D]">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#16291D] live-pulse-dot"></span>
               {{ dashboard?.activeRole?.label || auth.actor?.display_name }}
             </span>
-            <span v-if="dashboard?.activeRole?.orgName" class="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-white/90">
+            <span v-if="dashboard?.activeRole?.orgName" class="rounded-full border border-[#FAF3DD]/25 bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#FAF3DD]/90">
               {{ dashboard.activeRole.orgName }}
             </span>
           </div>
 
-          <h1 class="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            Halo, {{ auth.actor?.display_name }}
+          <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-[#FAF3DD] sm:text-3xl">
+            Selamat datang, <em class="font-editorial-italic text-[#8FC0A9]">{{ auth.actor?.display_name }}</em>
           </h1>
-          <p class="mt-1 max-w-xl text-xs sm:text-sm text-white/80">
+          <p class="mt-1 max-w-xl text-xs sm:text-sm text-[#C8D5B9]">
             {{ dashboard?.subtitle }}
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <router-link v-if="isDonorRole" to="/setor/baru" class="btn-lime flex items-center gap-1.5 px-5 py-2.5 text-xs">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <router-link v-if="isDonorRole" v-magnetic to="/setor/baru" class="btn-lime flex items-center gap-1.5 px-5 py-2.5 text-xs">
             <Plus class="h-4 w-4" /> Setor Baru
           </router-link>
           <button
             v-if="isDonorRole"
+            v-magnetic="0.14"
             @click="showCertModal = true"
-            class="flex items-center gap-1.5 rounded-full border border-[#E59A24]/60 bg-[#E59A24]/15 px-4 py-2.5 text-xs font-extrabold text-[#E59A24] hover:bg-[#E59A24] hover:text-[#133C2D] transition cursor-pointer"
+            class="flex items-center gap-1.5 rounded-full border border-[#8FC0A9]/65 bg-white/10 px-4 py-2.5 text-xs font-bold text-[#FAF3DD] hover:bg-[#8FC0A9] hover:text-[#16291D] transition cursor-pointer"
           >
             <Award class="h-4 w-4" /> Sertifikat PNG
           </button>
 
-          <router-link v-if="isCollectorRole" to="/petugas" class="btn-lime flex items-center gap-1.5 px-5 py-2.5 text-xs">
+          <router-link v-if="isCollectorRole" v-magnetic to="/petugas" class="btn-lime flex items-center gap-1.5 px-5 py-2.5 text-xs">
             <Truck class="h-4 w-4" /> Buka Tugas Jemput
           </router-link>
-          <router-link v-if="isMerchantRole" to="/merchant" class="btn-lime flex items-center gap-1.5 px-5 py-2.5 text-xs">
+          <router-link v-if="isMerchantRole" v-magnetic to="/merchant" class="btn-lime flex items-center gap-1.5 px-5 py-2.5 text-xs">
             <QrCode class="h-4 w-4" /> Validasi QR Kasir
           </router-link>
-          <router-link v-if="isOperatorRole" to="/operasional" class="btn-lime flex items-center gap-1.5 px-5 py-2.5 text-xs">
+          <router-link v-if="isOperatorRole" v-magnetic to="/operasional" class="btn-lime flex items-center gap-1.5 px-5 py-2.5 text-xs">
             <Sliders class="h-4 w-4" /> Kelola Operasional
           </router-link>
 
           <button
             @click="loadDashboard(selectedRole)"
             :disabled="loading"
-            class="rounded-full border border-white/20 bg-white/10 p-2.5 text-white hover:bg-white/20 transition cursor-pointer"
+            class="rounded-full border border-[#FAF3DD]/25 bg-white/10 p-2.5 text-[#FAF3DD] hover:bg-white/20 transition cursor-pointer"
             title="Segarkan"
           >
             <RefreshCw class="h-4 w-4" :class="{ 'animate-spin': loading }" />
@@ -231,23 +188,24 @@ watch(
     </div>
 
     <template v-else-if="dashboard">
-      <!-- 4 CLEAN KPI CARDS -->
+      <!-- 4 INTERACTIVE 3D-SPOTLIGHT KPI CARDS -->
       <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div
           v-for="(kpi, idx) in dashboard.kpis"
           :key="kpi.id"
-          class="wise-card wise-card-hover animate-enter rounded-[24px] p-5"
+          v-spotlight
+          class="wise-card animate-enter rounded-[26px] p-5"
           :class="`stagger-${idx + 1}`"
         >
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FAF9F6] ring-1 ring-[#FEF3C7]">
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#C8D5B9]/55 ring-1 ring-[#8FC0A9]/50">
               <AppIcon :name="kpi.icon" :size="26" />
             </div>
             <SparklineChart :data="kpi.sparkline" :color="activeAccentHex" :height="32" />
           </div>
 
-          <div class="mt-3.5 text-xs font-semibold text-slate-500">{{ kpi.label }}</div>
-          <div class="mt-0.5 text-2xl font-extrabold tracking-tight text-[#133C2D]">
+          <div class="relative z-10 mt-3.5 text-xs font-semibold text-[#3D5B47]">{{ kpi.label }}</div>
+          <div class="relative z-10 mt-0.5 font-mono text-2xl font-extrabold tracking-tight text-[#1E3526]">
             <AnimatedNumber
               :value="kpi.value"
               :decimals="kpi.decimals || 0"
@@ -255,7 +213,7 @@ watch(
               :suffix="kpi.suffix || ''"
             />
           </div>
-          <div class="mt-2 text-[11px] font-bold" :class="kpi.deltaPositive ? 'text-[#E59A24]' : 'text-amber-700'">
+          <div class="relative z-10 mt-2 text-[11px] font-bold" :class="kpi.deltaPositive ? 'text-[#4A7C59]' : 'text-amber-700'">
             {{ kpi.delta }}
           </div>
         </div>
@@ -263,70 +221,78 @@ watch(
 
       <!-- PRIMARY ANALYTICS: AREA TREND + DONUT -->
       <section class="grid gap-5 lg:grid-cols-12">
-        <div class="wise-card animate-enter stagger-2 rounded-[28px] p-6 lg:col-span-7">
-          <div class="mb-4 flex items-center justify-between">
-            <h2 class="text-base font-extrabold text-[#133C2D]">{{ dashboard.usageSeries.title }}</h2>
-            <span class="rounded-full bg-[#FEF3C7] px-3 py-1 text-[11px] font-bold text-[#133C2D]">6 Bulan</span>
+        <div v-spotlight="{ tilt: false }" class="wise-card animate-enter stagger-2 rounded-[30px] p-6 lg:col-span-7">
+          <div class="relative z-10 mb-4 flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-[#1E3526]">{{ dashboard.usageSeries.title }}</h2>
+            <span class="rounded-full bg-[#C8D5B9]/75 px-3 py-1 font-mono text-[11px] font-bold text-[#1E3526]">6 Bulan</span>
           </div>
-          <AreaTrendChart
-            :labels="dashboard.usageSeries.labels"
-            :primary="dashboard.usageSeries.primary"
-            :primary-label="dashboard.usageSeries.primaryLabel"
-            :secondary="dashboard.usageSeries.secondary"
-            :secondary-label="dashboard.usageSeries.secondaryLabel"
-            :unit="dashboard.usageSeries.unit"
-            :accent-color="activeAccentHex"
-          />
+          <div class="relative z-10">
+            <AreaTrendChart
+              :labels="dashboard.usageSeries.labels"
+              :primary="dashboard.usageSeries.primary"
+              :primary-label="dashboard.usageSeries.primaryLabel"
+              :secondary="dashboard.usageSeries.secondary"
+              :secondary-label="dashboard.usageSeries.secondaryLabel"
+              :unit="dashboard.usageSeries.unit"
+              :accent-color="activeAccentHex"
+            />
+          </div>
         </div>
 
-        <div class="wise-card animate-enter stagger-3 rounded-[28px] p-6 lg:col-span-5 flex flex-col justify-between gap-5">
-          <div>
-            <h2 class="mb-4 text-base font-extrabold text-[#133C2D]">{{ dashboard.breakdown.title }}</h2>
+        <div v-spotlight="{ tilt: false }" class="wise-card animate-enter stagger-3 rounded-[30px] p-6 lg:col-span-5 flex flex-col justify-between gap-5">
+          <div class="relative z-10">
+            <h2 class="mb-4 text-lg font-extrabold text-[#1E3526]">{{ dashboard.breakdown.title }}</h2>
             <DonutChart :items="dashboard.breakdown.items" />
           </div>
 
-          <div v-if="dashboard.insights?.[0]" class="flex items-start gap-2.5 rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#FEF3C7] text-xs text-[#133C2D]">
+          <div v-if="dashboard.insights?.[0]" class="relative z-10 flex items-start gap-2.5 rounded-2xl bg-[#C8D5B9]/40 p-3.5 border border-[#8FC0A9]/60 text-xs text-[#1E3526]">
             <AppIcon name="info" :size="18" class="mt-0.5" />
             <span class="font-medium leading-relaxed">{{ dashboard.insights[0] }}</span>
           </div>
         </div>
       </section>
 
-      <!-- ROLE-TAILORED BOTTOM WIDGET (Zero Redundancy!) -->
-      <!-- Penyetor & UMKM Kuliner: Konversi Dampak Nyata -->
+      <!-- ROLE-TAILORED BOTTOM BENTO -->
+      <!-- Penyetor & UMKM Kuliner: Live Liquid Bio-Vessel + Konversi Dampak Nyata -->
       <section
         v-if="isDonorRole"
-        class="animate-enter stagger-3 rounded-[28px] border border-white/85 bg-[#FEF3C7]/75 backdrop-blur-md p-5 sm:p-6 shadow-[0_12px_30px_-12px_rgba(19,60,45,0.12)]"
+        v-spotlight="{ tilt: false }"
+        class="animate-enter stagger-3 bento-organic border border-[#8FC0A9]/75 bg-gradient-to-br from-[#C8D5B9]/65 via-[#FAF3DD]/85 to-[#8FC0A9]/45 p-6 shadow-[0_16px_36px_-14px_rgba(30,53,38,0.14)] backdrop-blur-md"
       >
-        <div class="mb-3 flex items-center justify-between">
-          <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#133C2D]">
-            <Leaf class="h-4 w-4 text-[#E59A24]" />
-            Dampak Nyata Anda Setara Dengan
+        <div class="relative z-10 mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#1E3526]">
+            <Leaf class="h-4 w-4 text-[#4A7C59]" />
+            <span>Konversi Bio-Ekuivalensi Dampak Anda</span>
           </div>
-          <router-link to="/leaderboard" class="text-xs font-extrabold text-[#133C2D] hover:underline">
+          <router-link to="/leaderboard" class="text-xs font-bold text-[#1E3526] hover:text-[#4A7C59] hover:underline">
             Papan Peringkat →
           </router-link>
         </div>
-        <div class="grid gap-3 sm:grid-cols-3">
-          <div class="flex items-center gap-3.5 rounded-2xl bg-white p-4">
-            <AppIcon name="water" :size="36" />
-            <div>
-              <div class="text-xs text-slate-500">Air Minum (19L)</div>
-              <div class="mt-0.5 text-xl font-extrabold text-[#133C2D]"><AnimatedNumber :value="impactEquiv.gallons" suffix=" galon" /></div>
+
+        <div class="relative z-10 flex flex-col items-center gap-5 lg:flex-row">
+          <LiquidBioVessel :liters="Number(donorLiters.toFixed(1))" :max-liters="Math.max(50, Math.ceil(donorLiters * 1.4))" label="Akumulasi Anda" />
+
+          <div class="grid flex-1 w-full gap-3.5 sm:grid-cols-3">
+            <div v-spotlight class="wise-card flex items-center gap-3.5 rounded-2xl p-4">
+              <AppIcon name="water" :size="36" />
+              <div class="relative z-10">
+                <div class="text-xs font-medium text-[#3D5B47]">Air Minum (19L)</div>
+                <div class="mt-0.5 font-mono text-xl font-extrabold text-[#1E3526]"><AnimatedNumber :value="impactEquiv.gallons" suffix=" galon" /></div>
+              </div>
             </div>
-          </div>
-          <div class="flex items-center gap-3.5 rounded-2xl bg-white p-4">
-            <AppIcon name="environment" :size="36" />
-            <div>
-              <div class="text-xs text-slate-500">Serapan Karbon</div>
-              <div class="mt-0.5 text-xl font-extrabold text-[#E59A24]"><AnimatedNumber :value="impactEquiv.trees" suffix=" pohon/thn" /></div>
+            <div v-spotlight class="wise-card flex items-center gap-3.5 rounded-2xl p-4">
+              <AppIcon name="environment" :size="36" />
+              <div class="relative z-10">
+                <div class="text-xs font-medium text-[#3D5B47]">Serapan Karbon</div>
+                <div class="mt-0.5 font-mono text-xl font-extrabold text-[#4A7C59]"><AnimatedNumber :value="impactEquiv.trees" suffix=" pohon/thn" /></div>
+              </div>
             </div>
-          </div>
-          <div class="flex items-center gap-3.5 rounded-2xl bg-white p-4">
-            <AppIcon name="economy" :size="36" />
-            <div>
-              <div class="text-xs text-slate-500">Energi Biodiesel</div>
-              <div class="mt-0.5 text-xl font-extrabold text-[#133C2D]"><AnimatedNumber :value="impactEquiv.biofuelKm" suffix=" km" /></div>
+            <div v-spotlight class="wise-card flex items-center gap-3.5 rounded-2xl p-4">
+              <AppIcon name="economy" :size="36" />
+              <div class="relative z-10">
+                <div class="text-xs font-medium text-[#3D5B47]">Energi Biodiesel</div>
+                <div class="mt-0.5 font-mono text-xl font-extrabold text-[#1E3526]"><AnimatedNumber :value="impactEquiv.biofuelKm" suffix=" km" /></div>
+              </div>
             </div>
           </div>
         </div>
@@ -348,40 +314,40 @@ watch(
         />
       </section>
 
-      <!-- RECENT ACTIVITY (Full-width clean list) -->
-      <section class="wise-card animate-enter stagger-4 rounded-[28px] p-6">
-        <div class="mb-4 flex items-center justify-between">
-          <h2 class="text-base font-extrabold text-[#133C2D]">Aktivitas Terbaru</h2>
-          <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3C7] px-3 py-1 text-[11px] font-bold text-[#133C2D]">
-            <span class="h-1.5 w-1.5 rounded-full bg-[#E59A24] live-pulse-dot"></span>
+      <!-- RECENT ACTIVITY -->
+      <section v-spotlight="{ tilt: false }" class="wise-card animate-enter stagger-4 rounded-[30px] p-6">
+        <div class="relative z-10 mb-4 flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-[#1E3526]">Aktivitas Terbaru</h2>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-[#C8D5B9]/75 px-3 py-1 font-mono text-[11px] font-bold text-[#1E3526]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#68B0AB] live-pulse-dot"></span>
             Live
           </span>
         </div>
 
-        <div v-if="dashboard.recentActivity.length === 0" class="rounded-2xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">
+        <div v-if="dashboard.recentActivity.length === 0" class="relative z-10 rounded-2xl border border-dashed border-[#C8D5B9] p-6 text-center text-xs text-[#3D5B47]">
           Belum ada aktivitas tercatat.
         </div>
 
-        <div v-else class="grid gap-2.5 md:grid-cols-2">
+        <div v-else class="relative z-10 grid gap-2.5 md:grid-cols-2">
           <div
             v-for="item in dashboard.recentActivity"
             :key="item.id"
-            class="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-[#FAF9F6] px-4 py-3 transition hover:bg-[#FEF3C7]/45"
+            class="flex items-center justify-between gap-3 rounded-2xl border border-[#C8D5B9]/75 bg-[#FAF3DD]/75 px-4 py-3 transition hover:border-[#68B0AB] hover:bg-white/85"
           >
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <span class="truncate text-sm font-bold text-[#133C2D]">{{ item.title }}</span>
-                <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase" :class="statusPillClass(item.status)">
+                <span class="truncate text-sm font-bold text-[#1E3526]">{{ item.title }}</span>
+                <span class="rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase" :class="statusPillClass(item.status)">
                   {{ item.status }}
                 </span>
               </div>
-              <p class="mt-0.5 truncate text-xs text-slate-500">{{ item.detail }}</p>
+              <p class="mt-0.5 truncate text-xs text-[#3D5B47]">{{ item.detail }}</p>
             </div>
             <div class="shrink-0 text-right">
-              <div v-if="item.amountLabel" class="font-mono text-xs font-extrabold text-[#133C2D]">
+              <div v-if="item.amountLabel" class="font-mono text-xs font-extrabold text-[#4A7C59]">
                 {{ item.amountLabel }}
               </div>
-              <div class="text-[10px] text-slate-400">
+              <div class="font-mono text-[10px] text-[#3D5B47]/75">
                 {{ new Date(item.timestamp).toLocaleDateString("id-ID", { day: "2-digit", month: "short" }) }}
               </div>
             </div>

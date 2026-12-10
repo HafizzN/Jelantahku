@@ -54,13 +54,13 @@ async function handleSubmit() {
           </div>
 
           <h2 class="mt-8 text-2xl font-extrabold leading-snug text-white sm:text-3xl">
-            Ubah minyak jelantah jadi <span class="text-[#E59A24]">nilai nyata</span> setiap hari.
+            Ubah minyak jelantah jadi <span class="text-[#68B0AB]">nilai nyata</span> setiap hari.
           </h2>
-          <p class="mt-3 text-sm leading-relaxed text-[#FEF3C7]/85">
+          <p class="mt-3 text-sm leading-relaxed text-[#C8D5B9]/85">
             Satu akun terintegrasi untuk penyetor rumah tangga, UMKM kuliner, merchant mitra, petugas lapangan, hingga pengelola operasional.
           </p>
 
-          <div class="mt-7 space-y-3.5 text-xs font-semibold text-[#FEF3C7]">
+          <div class="mt-7 space-y-3.5 text-xs font-semibold text-[#C8D5B9]">
             <div class="flex items-center gap-3">
               <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/95">
                 <AppIcon name="water" :size="22" />
@@ -82,20 +82,20 @@ async function handleSubmit() {
           </div>
         </div>
 
-        <div class="mt-10 flex items-center gap-2 border-t border-white/15 pt-5 text-[11px] text-[#FEF3C7]/75">
-          <ShieldCheck class="h-4 w-4 text-[#E59A24]" />
+        <div class="mt-10 flex items-center gap-2 border-t border-white/15 pt-5 text-[11px] text-[#C8D5B9]/75">
+          <ShieldCheck class="h-4 w-4 text-[#68B0AB]" />
           <span>Dilindungi enkripsi kata sandi &amp; autentikasi JWT aman</span>
         </div>
       </div>
 
       <!-- Right Auth Form -->
       <div class="p-8 sm:p-10 lg:col-span-7">
-        <div class="mb-6 flex items-center gap-1.5 rounded-full border border-[#FEF3C7] bg-[#FAF9F6] p-1.5">
+        <div class="mb-6 flex items-center gap-1.5 rounded-full border border-[#C8D5B9] bg-[#FAF3DD] p-1.5">
           <button
             type="button"
             @click="mode = 'login'; error = ''"
             class="flex-1 rounded-full py-2.5 text-xs font-extrabold transition cursor-pointer"
-            :class="mode === 'login' ? 'bg-[#133C2D] text-white shadow-xs' : 'text-slate-600 hover:text-[#133C2D]'"
+            :class="mode === 'login' ? 'bg-[#1E3526] text-white shadow-xs' : 'text-slate-600 hover:text-[#1E3526]'"
           >
             Masuk Akun
           </button>
@@ -103,13 +103,13 @@ async function handleSubmit() {
             type="button"
             @click="mode = 'register'; error = ''"
             class="flex-1 rounded-full py-2.5 text-xs font-extrabold transition cursor-pointer"
-            :class="mode === 'register' ? 'bg-[#133C2D] text-white shadow-xs' : 'text-slate-600 hover:text-[#133C2D]'"
+            :class="mode === 'register' ? 'bg-[#1E3526] text-white shadow-xs' : 'text-slate-600 hover:text-[#1E3526]'"
           >
             Daftar Baru
           </button>
         </div>
 
-        <h1 class="text-2xl font-extrabold text-[#133C2D]">
+        <h1 class="text-2xl font-extrabold text-[#1E3526]">
           {{ mode === "login" ? "Selamat Datang Kembali" : "Buat Akun JelantahKu" }}
         </h1>
         <p class="mt-1 text-xs text-slate-500">
@@ -126,20 +126,20 @@ async function handleSubmit() {
 
         <form @submit.prevent="handleSubmit" class="mt-6 space-y-4">
           <div v-if="mode === 'register'">
-            <label class="mb-1.5 block text-xs font-bold text-[#133C2D]">Nama Lengkap</label>
+            <label class="mb-1.5 block text-xs font-bold text-[#1E3526]">Nama Lengkap</label>
             <div class="relative">
               <User class="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
               <input
                 v-model="displayName"
                 required
                 placeholder="Contoh: Budi Santoso"
-                class="w-full rounded-2xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-[#133C2D] outline-none focus:border-[#133C2D]"
+                class="w-full rounded-2xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-[#1E3526] outline-none focus:border-[#1E3526]"
               />
             </div>
           </div>
 
           <div>
-            <label class="mb-1.5 block text-xs font-bold text-[#133C2D]">Alamat Email</label>
+            <label class="mb-1.5 block text-xs font-bold text-[#1E3526]">Alamat Email</label>
             <div class="relative">
               <Mail class="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
               <input
@@ -148,13 +148,13 @@ async function handleSubmit() {
                 required
                 autocomplete="email"
                 placeholder="nama@email.com"
-                class="w-full rounded-2xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-[#133C2D] outline-none focus:border-[#133C2D]"
+                class="w-full rounded-2xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-[#1E3526] outline-none focus:border-[#1E3526]"
               />
             </div>
           </div>
 
           <div>
-            <label class="mb-1.5 block text-xs font-bold text-[#133C2D]">Kata Sandi</label>
+            <label class="mb-1.5 block text-xs font-bold text-[#1E3526]">Kata Sandi</label>
             <div class="relative">
               <Lock class="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
               <input
@@ -164,17 +164,17 @@ async function handleSubmit() {
                 minlength="8"
                 autocomplete="current-password"
                 placeholder="Minimal 8 karakter"
-                class="w-full rounded-2xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-[#133C2D] outline-none focus:border-[#133C2D]"
+                class="w-full rounded-2xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-[#1E3526] outline-none focus:border-[#1E3526]"
               />
             </div>
           </div>
 
           <template v-if="mode === 'register'">
             <div>
-              <label class="mb-1.5 block text-xs font-bold text-[#133C2D]">Peran / Jenis Akun</label>
+              <label class="mb-1.5 block text-xs font-bold text-[#1E3526]">Peran / Jenis Akun</label>
               <select
                 v-model="accountType"
-                class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#133C2D]"
+                class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#1E3526]"
               >
                 <option value="household">Penyetor Rumah Tangga</option>
                 <option value="culinary">UMKM Kuliner</option>
@@ -183,14 +183,14 @@ async function handleSubmit() {
               </select>
             </div>
             <div v-if="accountType !== 'household'">
-              <label class="mb-1.5 block text-xs font-bold text-[#133C2D]">Nama Usaha / Organisasi</label>
+              <label class="mb-1.5 block text-xs font-bold text-[#1E3526]">Nama Usaha / Organisasi</label>
               <div class="relative">
                 <Building2 class="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
                 <input
                   v-model="orgName"
                   required
                   placeholder="Contoh: RM Minang Sejahtera"
-                  class="w-full rounded-2xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-[#133C2D]"
+                  class="w-full rounded-2xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-[#1E3526]"
                 />
               </div>
             </div>

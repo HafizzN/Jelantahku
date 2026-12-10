@@ -45,20 +45,20 @@ onMounted(loadWallet);
   <div class="mx-auto max-w-[1280px] px-6 py-8 md:px-10">
     <div class="animate-enter flex flex-wrap items-center justify-between gap-4 mb-6">
       <div>
-        <h1 class="text-2xl font-extrabold text-[#133C2D]">Dompet Sirkular & Voucher QR</h1>
+        <h1 class="text-2xl font-extrabold text-[#1E3526]">Dompet Sirkular & Voucher QR</h1>
         <p class="text-sm text-slate-600">Kelola saldo rupiah, pengajuan payout, dan kode QR voucher Anda.</p>
       </div>
       <div v-if="auth.actor?.culinary_donor_id" class="flex gap-2">
-        <button @click="scope = 'personal'; loadWallet()" class="rounded-full px-4 py-2 text-xs font-bold cursor-pointer" :class="scope === 'personal' ? 'bg-[#133C2D] text-white' : 'bg-white border border-slate-300 text-slate-700'">
+        <button @click="scope = 'personal'; loadWallet()" class="rounded-full px-4 py-2 text-xs font-bold cursor-pointer" :class="scope === 'personal' ? 'bg-[#1E3526] text-white' : 'bg-white border border-slate-300 text-slate-700'">
           Dompet Pribadi
         </button>
-        <button @click="scope = 'culinary'; loadWallet()" class="rounded-full px-4 py-2 text-xs font-bold cursor-pointer" :class="scope === 'culinary' ? 'bg-[#E59A24] text-[#133C2D]' : 'bg-white border border-slate-300 text-slate-700'">
+        <button @click="scope = 'culinary'; loadWallet()" class="rounded-full px-4 py-2 text-xs font-bold cursor-pointer" :class="scope === 'culinary' ? 'bg-[#68B0AB] text-[#1E3526]' : 'bg-white border border-slate-300 text-slate-700'">
           Dompet UMKM Kuliner
         </button>
       </div>
     </div>
 
-    <div v-if="msg" class="mb-4 rounded-2xl border border-[#E59A24] bg-[#FEF3C7] p-3 text-xs font-bold text-[#133C2D]">{{ msg }}</div>
+    <div v-if="msg" class="mb-4 rounded-2xl border border-[#68B0AB] bg-[#C8D5B9] p-3 text-xs font-bold text-[#1E3526]">{{ msg }}</div>
     <div v-if="err" class="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800">{{ err }}</div>
 
     <template v-if="data">
@@ -68,14 +68,14 @@ onMounted(loadWallet);
             <AppIcon name="economy" :size="30" />
           </div>
           <div>
-            <div class="text-xs font-semibold text-[#FEF3C7]">Saldo Tersedia</div>
-            <div class="mt-1 text-2xl font-extrabold text-[#E59A24]">
+            <div class="text-xs font-semibold text-[#C8D5B9]">Saldo Tersedia</div>
+            <div class="mt-1 text-2xl font-extrabold text-[#68B0AB]">
               <AnimatedNumber :value="Number(data.balance.available_idr || 0)" prefix="Rp " />
             </div>
           </div>
         </div>
         <div class="wise-card wise-card-hover flex items-center gap-4 rounded-[28px] p-5">
-          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FAF9F6]">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FAF3DD]">
             <AppIcon name="event" :size="30" />
           </div>
           <div>
@@ -86,12 +86,12 @@ onMounted(loadWallet);
           </div>
         </div>
         <div class="wise-card wise-card-hover flex items-center gap-4 rounded-[28px] p-5">
-          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FAF9F6]">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FAF3DD]">
             <AppIcon name="gift" :size="30" />
           </div>
           <div>
             <div class="text-xs font-semibold text-slate-500">Green Points</div>
-            <div class="mt-1 text-2xl font-extrabold text-[#133C2D]">
+            <div class="mt-1 text-2xl font-extrabold text-[#1E3526]">
               <AnimatedNumber :value="Number(data.balance.available_points || 0)" suffix=" pts" />
             </div>
           </div>
@@ -100,14 +100,14 @@ onMounted(loadWallet);
 
       <div class="grid gap-6 lg:grid-cols-12">
         <form @submit.prevent="submitPayout" class="wise-card rounded-[32px] p-6 space-y-4 lg:col-span-5">
-          <h2 class="text-base font-extrabold text-[#133C2D]">Ajukan Pencairan Saldo (Payout)</h2>
+          <h2 class="text-base font-extrabold text-[#1E3526]">Ajukan Pencairan Saldo (Payout)</h2>
           <div>
-            <label class="mb-1 block text-xs font-bold text-[#133C2D]">Nominal (Rp)</label>
-            <input v-model.number="amount" type="number" min="1000" required class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#133C2D]" />
+            <label class="mb-1 block text-xs font-bold text-[#1E3526]">Nominal (Rp)</label>
+            <input v-model.number="amount" type="number" min="1000" required class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#1E3526]" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-bold text-[#133C2D]">Tujuan Rekening / E-Wallet</label>
-            <input v-model="destination" required class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#133C2D]" />
+            <label class="mb-1 block text-xs font-bold text-[#1E3526]">Tujuan Rekening / E-Wallet</label>
+            <input v-model="destination" required class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#1E3526]" />
           </div>
           <button :disabled="busy" class="btn-lime flex w-full items-center justify-center gap-2 py-3 text-xs cursor-pointer">
             <ArrowUpRight class="h-4 w-4" /> {{ busy ? "Memproses..." : "Ajukan Pencairan" }}
@@ -117,16 +117,16 @@ onMounted(loadWallet);
         <div class="wise-card rounded-[32px] p-6 lg:col-span-7">
           <div class="flex items-center gap-2.5 mb-4">
             <AppIcon name="groceries" :size="24" />
-            <h2 class="text-base font-extrabold text-[#133C2D]">Voucher QR Saya</h2>
+            <h2 class="text-base font-extrabold text-[#1E3526]">Voucher QR Saya</h2>
           </div>
           <div v-if="data.vouchers.length === 0" class="rounded-2xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">
             Belum ada voucher. Tukarkan Green Points di Katalog Promo!
           </div>
           <div v-else class="grid gap-4 sm:grid-cols-2">
-            <div v-for="v in data.vouchers" :key="v.id" class="rounded-2xl border border-slate-200 bg-[#FAF9F6] p-4">
+            <div v-for="v in data.vouchers" :key="v.id" class="rounded-2xl border border-slate-200 bg-[#FAF3DD] p-4">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-extrabold text-[#133C2D]">{{ v.offer_title }}</span>
-                <span class="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#133C2D]">{{ v.status }}</span>
+                <span class="text-sm font-extrabold text-[#1E3526]">{{ v.offer_title }}</span>
+                <span class="rounded-full bg-[#C8D5B9] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#1E3526]">{{ v.status }}</span>
               </div>
               <div class="text-xs text-slate-500 mt-0.5">{{ v.merchant_name }} · {{ v.points_cost }} pts</div>
               <div v-if="v.qrDataUrl" class="mt-3 flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-3">

@@ -5,7 +5,7 @@ withDefaults(
     showText?: boolean;
   }>(),
   {
-    size: 42,
+    size: 40,
     showText: true,
   }
 );
@@ -14,7 +14,7 @@ withDefaults(
 <template>
   <div class="group inline-flex items-center gap-3">
     <div
-      class="flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-0.5 ring-1 ring-slate-200/80 shadow-xs transition-transform duration-200 group-hover:scale-105 group-active:scale-95"
+      class="flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-0.5 ring-2 ring-[#8FC0A9]/65 shadow-sm transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 group-active:scale-95"
       :style="{ width: `${size}px`, height: `${size}px` }"
     >
       <img
@@ -25,11 +25,11 @@ withDefaults(
     </div>
 
     <div v-if="showText" class="flex flex-col">
-      <span class="text-xl font-extrabold tracking-tight text-[#133C2D] leading-none">
-        Jelantah<span class="text-[#E59A24]">Ku</span>
+      <span class="font-display text-xl font-extrabold tracking-tight text-[#1E3526] leading-none">
+        Jelantah<span class="font-editorial-italic text-[#4A7C59]">Ku</span>
       </span>
-      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-1">
-        Ekonomi Sirkular Minyak
+      <span class="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#4A7C59] mt-1">
+        Circular Bio-Tech
       </span>
     </div>
   </div>
