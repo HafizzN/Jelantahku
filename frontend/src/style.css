@@ -441,7 +441,7 @@ html.dark .app-frame textarea {
 }
 
 /* ==========================================================================
-   OIL SPILL RADIAL VIEW TRANSITION & DROPLET SPLASH (from jelantahku-next)
+   OIL SPILL: DROPLET SPLASH + FULL-SCREEN SPILL (see lib/oilSpill.ts)
    ========================================================================== */
 .spill-fx {
   position: fixed;
@@ -522,54 +522,143 @@ html.dark .app-frame textarea {
   }
 }
 
-.spill-veil {
+/* Full-screen oil spill (lib/oilSpill.ts): spread -> cover -> drain */
+.oil-spill-stage {
   position: fixed;
-  z-index: 9998;
+  inset: 0;
+  z-index: 9990;
   pointer-events: none;
-  width: calc(var(--r) * 2);
-  height: calc(var(--r) * 2);
+  overflow: hidden;
+}
+.oil-spill-rim,
+.oil-spill-pool {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: oilSpread var(--spread) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+/* darker meniscus running slightly ahead of the golden pool */
+.oil-spill-rim {
+  background: #92400e;
+  animation-name: oilSpreadRim;
+}
+.oil-spill-pool {
+  background:
+    radial-gradient(120% 70% at 30% 15%, rgba(255, 255, 255, 0.28), transparent 55%),
+    linear-gradient(180deg, #fde68a 0%, #fbbf24 35%, #f59e0b 72%, #b45309 100%);
+}
+.oil-spill-shine {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 46vmax;
+  height: 30vmax;
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(circle, #f59e0b, #b45309 70%);
+  background: radial-gradient(closest-side, rgba(255, 251, 235, 0.75), rgba(255, 251, 235, 0.25) 55%, transparent);
+  filter: blur(6px);
   transform: scale(0);
-  animation: spillVeil 0.5s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+  animation: oilShine var(--spread) cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
-.spill-veil.out {
-  animation: spillVeilOut 0.55s ease forwards;
-  transform: scale(1);
-}
-@keyframes spillVeil {
-  to {
-    transform: scale(1);
+@keyframes oilSpread {
+  0% {
+    -webkit-mask-size: 0 0;
+    mask-size: 0 0;
+    -webkit-mask-position: var(--x) var(--y);
+    mask-position: var(--x) var(--y);
+  }
+  100% {
+    -webkit-mask-size: var(--d) var(--d);
+    mask-size: var(--d) var(--d);
+    -webkit-mask-position: calc(var(--x) - var(--d) / 2) calc(var(--y) - var(--d) / 2);
+    mask-position: calc(var(--x) - var(--d) / 2) calc(var(--y) - var(--d) / 2);
   }
 }
-@keyframes spillVeilOut {
-  to {
-    opacity: 0;
+@keyframes oilSpreadRim {
+  0% {
+    -webkit-mask-size: 0 0;
+    mask-size: 0 0;
+    -webkit-mask-position: var(--x) var(--y);
+    mask-position: var(--x) var(--y);
+  }
+  100% {
+    -webkit-mask-size: calc(var(--d) + 28px) calc(var(--d) + 28px);
+    mask-size: calc(var(--d) + 28px) calc(var(--d) + 28px);
+    -webkit-mask-position: calc(var(--x) - var(--d) / 2 - 14px) calc(var(--y) - var(--d) / 2 - 14px);
+    mask-position: calc(var(--x) - var(--d) / 2 - 14px) calc(var(--y) - var(--d) / 2 - 14px);
+  }
+}
+@keyframes oilShine {
+  60% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0.35;
   }
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+/* sheet that takes over once the screen is covered, then slides down leaving oil strands */
+.oil-spill-curtain {
+  position: absolute;
+  left: 0;
+  top: -16%;
+  width: 100%;
+  height: 116%;
+  visibility: hidden;
 }
-::view-transition-new(root) {
-  animation: spillIn 0.9s cubic-bezier(0.65, 0, 0.25, 1) both;
+.oil-spill-curtain svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 -10px 24px rgba(120, 53, 15, 0.3));
 }
-@keyframes spillIn {
+.oil-spill-stage.is-covered .oil-spill-curtain {
+  visibility: visible;
+}
+.oil-spill-stage.is-covered .oil-spill-rim,
+.oil-spill-stage.is-covered .oil-spill-pool,
+.oil-spill-stage.is-covered .oil-spill-shine {
+  visibility: hidden;
+}
+.oil-spill-stage.is-draining .oil-spill-curtain {
+  animation: oilDrain var(--drain) cubic-bezier(0.55, 0, 0.75, 0.3) forwards;
+}
+@keyframes oilDrain {
   0% {
-    clip-path: circle(0 at var(--spill-x) var(--spill-y));
+    transform: translateY(0) scaleY(1);
+  }
+  18% {
+    transform: translateY(2%) scaleY(1.03);
   }
   100% {
-    clip-path: circle(var(--spill-r) at var(--spill-x) var(--spill-y));
+    transform: translateY(100%) scaleY(1.04);
+  }
+}
+.oil-curtain-drop {
+  opacity: 0;
+}
+.oil-spill-stage.is-draining .oil-curtain-drop {
+  animation: oilCurtainDrop 0.7s ease-in forwards;
+}
+@keyframes oilCurtainDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(70px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-new(root) {
-    animation: none;
-  }
   .animate-enter,
   .animate-float,
   .morph-aura,
