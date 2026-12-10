@@ -347,7 +347,7 @@ onMounted(loadData);
   --jk-art-4: #fde7c2;
   color: var(--jk-ink);
 }
-:global(html.dark) .pg-katalog {
+:where(html.dark) .pg-katalog {
   --jk-art-1: #1a3b34;
   --jk-art-2: #16443a;
   --jk-art-3: #1e4b40;
@@ -364,7 +364,7 @@ onMounted(loadData);
   background: linear-gradient(120deg, #d5ede6, #7fd1be);
   color: #0b1f1c;
 }
-:global(html.dark) .pts-hero {
+:where(html.dark) .pts-hero {
   background: linear-gradient(120deg, #163d35, #0f5f57);
   color: #f3f5ef;
 }

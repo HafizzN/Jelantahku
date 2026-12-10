@@ -419,7 +419,7 @@ onMounted(loadLeaderboard);
   transform-origin: bottom;
   animation: podRise 0.95s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
-:global(html.dark) .pod-base {
+:where(html.dark) .pod-base {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent);
   border-top-color: rgba(255, 255, 255, 0.25);
 }
