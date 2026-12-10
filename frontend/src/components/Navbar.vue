@@ -119,7 +119,7 @@ async function handleLogout() {
           class="group hidden items-center gap-2 rounded-full border border-[#C8D5B9] bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#3D5B47] shadow-2xs transition hover:border-[#68B0AB] hover:bg-white hover:text-[#1E3526] md:flex cursor-pointer"
         >
           <Search class="h-3.5 w-3.5 text-[#4A7C59] transition-transform group-hover:scale-110" />
-          <span class="hidden xl:inline text-[11.5px]">Cari</span>
+          <span class="hidden 2xl:inline text-[11.5px]">Cari</span>
           <kbd class="rounded-md bg-[#FAF3DD] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1E3526] ring-1 ring-[#C8D5B9]">
             ⌘K
           </kbd>
@@ -128,19 +128,19 @@ async function handleLogout() {
         <template v-if="auth.isAuthenticated">
           <router-link
             to="/akun"
-            class="hidden items-center gap-2 rounded-full border border-[#8FC0A9] bg-white/90 py-1 pr-3.5 pl-1.5 text-xs font-bold text-[#1E3526] shadow-2xs transition hover:border-[#4A7C59] hover:bg-white sm:flex"
+            class="hidden items-center gap-2 rounded-full border border-[#8FC0A9] bg-white/90 py-1 pr-1.5 pl-1.5 2xl:pr-3.5 text-xs font-bold text-[#1E3526] shadow-2xs transition hover:border-[#4A7C59] hover:bg-white sm:flex"
           >
             <span class="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#4A7C59] to-[#68B0AB] text-[#FAF3DD]">
               <UserRound class="h-3.5 w-3.5" />
             </span>
-            <span class="max-w-[9.5rem] truncate">{{ auth.actor?.display_name }}</span>
+            <span class="hidden max-w-[7.5rem] truncate 2xl:inline">{{ auth.actor?.display_name?.split(' ')[0] }}</span>
           </router-link>
           <button
             @click="handleLogout"
             class="flex items-center gap-1.5 rounded-full border border-[#C8D5B9] bg-white/85 px-3.5 py-1.5 text-xs font-bold text-[#3D5B47] transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800 cursor-pointer"
           >
             <LogOut class="h-3.5 w-3.5" />
-            <span class="hidden sm:inline">Keluar</span>
+            <span class="hidden 2xl:inline">Keluar</span>
           </button>
         </template>
         <template v-else>
