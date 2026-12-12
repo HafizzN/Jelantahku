@@ -503,13 +503,13 @@ export async function deleteOrganization(params: {
   });
 }
 
+/** Admin membuat akun staf: Kurir (collector) atau Admin (ops) di organisasi operator. */
 export async function createManagedAccount(params: {
   actorId: string;
   displayName: string;
   email: string;
   password: string;
-  orgId?: string;
-  role?: "owner" | "staff" | "collector" | "ops" | "finance" | "reviewer";
+  role: "courier" | "admin";
 }) {
   const displayName = params.displayName.trim();
   const email = params.email.trim().toLowerCase();
@@ -522,19 +522,27 @@ export async function createManagedAccount(params: {
   if (!params.password || params.password.length < 8) {
     throw new DomainError("WEAK_PASSWORD", "Kata sandi minimal 8 karakter");
   }
+  if (params.role !== "courier" && params.role !== "admin") {
+    throw new DomainError("INVALID_ROLE", "Peran staf hanya Kurir atau Admin");
+  }
+  const membershipRole = params.role === "admin" ? "ops" : "collector";
 
   return withTransaction(async (client) => {
     await requireOps(client, params.actorId);
-    const dup = await client.query(`SELECT 1 FROM credential WHERE email = $1`, [
-      email,
-    ]);
+    const opOrg = await client.query<{ id: string }>(
+      `SELECT id FROM organization WHERE kind = 'operator' AND active ORDER BY verified_at NULLS LAST LIMIT 1`
+    );
+    if (opOrg.rowCount === 0) {
+      throw new DomainError("NOT_FOUND", "Organisasi operator aktif tidak ditemukan");
+    }
+    const dup = await client.query(`SELECT 1 FROM credential WHERE email = $1`, [email]);
     if (dup.rowCount > 0) {
       throw new DomainError("EMAIL_EXISTS", "Email sudah terdaftar");
     }
     const accRes = await client.query(
       `INSERT INTO account (auth_subject, display_name)
        VALUES ($1, $2)
-       RETURNING *`,
+       RETURNING id, display_name, disabled`,
       [`local:${email}`, displayName]
     );
     const acc = accRes.rows[0];
@@ -544,103 +552,17 @@ export async function createManagedAccount(params: {
       [acc.id, email, hashPassword(params.password)]
     );
     await client.query(
-      `INSERT INTO donor (person_id, culinary_org_id) VALUES ($1, NULL)`,
-      [acc.id]
+      `INSERT INTO membership (org_id, user_id, role) VALUES ($1, $2, $3)`,
+      [opOrg.rows[0].id, acc.id, membershipRole]
     );
-    if (params.orgId && params.role) {
-      await client.query(
-        `INSERT INTO membership (org_id, user_id, role)
-         VALUES ($1, $2, $3)
-         ON CONFLICT DO NOTHING`,
-        [params.orgId, acc.id, params.role]
-      );
-    }
-    return acc;
-  });
-}
-
-export async function updateManagedAccount(params: {
-  actorId: string;
-  targetAccountId: string;
-  displayName: string;
-  disabled: boolean;
-}) {
-  const displayName = params.displayName.trim();
-  if (displayName.length < 2) {
-    throw new DomainError("INVALID_NAME", "Nama tampilan minimal 2 karakter");
-  }
-  return withTransaction(async (client) => {
-    await requireOps(client, params.actorId);
-    if (params.targetAccountId === params.actorId && params.disabled) {
-      throw new DomainError(
-        "CANNOT_DISABLE_SELF",
-        "Anda tidak dapat menonaktifkan akun Anda sendiri"
-      );
-    }
-    const res = await client.query(
-      `UPDATE account SET display_name = $2, disabled = $3 WHERE id = $1 RETURNING *`,
-      [params.targetAccountId, displayName, params.disabled]
-    );
-    if (res.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Akun tidak ditemukan");
-    }
-    return res.rows[0];
-  });
-}
-
-export async function addMembership(params: {
-  actorId: string;
-  orgId: string;
-  userId: string;
-  role: "owner" | "staff" | "collector" | "ops" | "finance" | "reviewer";
-}) {
-  return withTransaction(async (client) => {
-    await requireOps(client, params.actorId);
     await client.query(
-      `INSERT INTO membership (org_id, user_id, role)
-       VALUES ($1, $2, $3)
-       ON CONFLICT DO NOTHING`,
-      [params.orgId, params.userId, params.role]
+      `INSERT INTO audit_event (actor_id, entity_type, entity_id, action, reason)
+       VALUES ($1, 'account', $2, 'created', $3)`,
+      [params.actorId, acc.id, `Akun ${params.role === "admin" ? "Admin" : "Kurir"} ${email}`]
     );
-    return { orgId: params.orgId, userId: params.userId, role: params.role };
+    return { ...acc, email, role: params.role };
   });
 }
-
-export async function removeMembership(params: {
-  actorId: string;
-  orgId: string;
-  userId: string;
-  role: "owner" | "staff" | "collector" | "ops" | "finance" | "reviewer";
-}) {
-  return withTransaction(async (client) => {
-    await requireOps(client, params.actorId);
-    if (params.userId === params.actorId && params.role === "ops") {
-      const otherOps = await client.query<{ cnt: number }>(
-        `SELECT COUNT(*)::int AS cnt
-         FROM membership m
-         JOIN organization o ON o.id = m.org_id
-         WHERE m.role = 'ops' AND o.kind = 'operator' AND o.active
-           AND NOT (m.org_id = $1 AND m.user_id = $2)`,
-        [params.orgId, params.userId]
-      );
-      if (Number(otherOps.rows[0].cnt) === 0) {
-        throw new DomainError(
-          "LAST_OPS_ROLE",
-          "Tidak dapat mencabut satu-satunya hak operasional (ops) aktif"
-        );
-      }
-    }
-    await client.query(
-      `DELETE FROM membership WHERE org_id = $1 AND user_id = $2 AND role = $3`,
-      [params.orgId, params.userId, params.role]
-    );
-    return { removed: true };
-  });
-}
-
-// ============================================================================
-// 5. CULINARY STAFF MANAGEMENT (culinary owner)
-// ============================================================================
 
 export async function updateRequestedDeposit(params: {
   actorId: string;

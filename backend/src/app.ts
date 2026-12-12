@@ -6,6 +6,7 @@ import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import { DomainError } from "./lib/domain";
 import { attachActor } from "./middleware/auth";
+import { adminRouter } from "./routes/admin";
 import { apiRouter } from "./routes/api";
 
 export function createApp() {
@@ -34,6 +35,7 @@ export function createApp() {
   app.use(cookieParser());
   app.use(attachActor);
 
+  app.use("/api/admin", adminRouter);
   app.use("/api", apiRouter);
 
   // Serve built Vue 3 + Vite SPA in production (ideal for unified Render hosting)

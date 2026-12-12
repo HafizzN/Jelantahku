@@ -1,4 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import request from "supertest";
+import { createApp } from "./app";
 import { authenticateWithPassword } from "./lib/auth";
 import { createRatePlan, createZone } from "./lib/crud";
 import { query, resetDatabase } from "./lib/db";
@@ -97,5 +99,100 @@ describe("Pengaturan bisnis berversi", () => {
       address: "Jl. Sudirman 1",
     });
     expect(zone.address).toBe("Jl. Sudirman 1");
+  });
+});
+
+describe("Endpoint Admin /api/admin/*", () => {
+  const app = createApp();
+  let adminToken: string;
+  let sitiToken: string;
+
+  async function login(email: string, password = "Password123!") {
+    return request(app).post("/api/auth/login").send({ email, password });
+  }
+  const asAdmin = (r: request.Test) => r.set("Authorization", `Bearer ${adminToken}`);
+
+  beforeAll(async () => {
+    await resetDatabase();
+    await seedDummyData();
+    adminToken = (await login("admin@jelantahku.id")).body.token;
+    sitiToken = (await login("siti@jelantahku.id")).body.token;
+  });
+
+  it("menolak semua endpoint admin untuk rumah tangga", async () => {
+    const calls: [string, string][] = [
+      ["get", "/api/admin/settings"],
+      ["put", "/api/admin/settings"],
+      ["get", "/api/admin/deposits"],
+      ["get", "/api/admin/vouchers"],
+      ["post", "/api/admin/partners"],
+      ["post", "/api/admin/staff"],
+      ["get", "/api/admin/users"],
+      ["patch", "/api/admin/users/00000000-0000-0000-0000-000000000000"],
+      ["get", "/api/admin/audit"],
+      ["get", "/api/admin/margin"],
+    ];
+    for (const [method, path] of calls) {
+      const res = await (request(app) as any)[method](path)
+        .set("Authorization", `Bearer ${sitiToken}`)
+        .send({});
+      expect(res.status, `${method.toUpperCase()} ${path}`).toBe(403);
+    }
+  });
+
+  it("mengubah penarikan minimal lewat pengaturan", async () => {
+    const put = await asAdmin(request(app).put("/api/admin/settings")).send({ minPayoutIdr: 25000 });
+    expect(put.status).toBe(200);
+    const get = await asAdmin(request(app).get("/api/admin/settings"));
+    expect(get.body.minPayoutIdr).toBe(25000);
+    expect(get.body.rates.length).toBeGreaterThan(0);
+  });
+
+  it("membuat akun kurir yang bisa login sebagai kurir", async () => {
+    const res = await asAdmin(request(app).post("/api/admin/staff")).send({
+      displayName: "Kurir Baru",
+      email: "kurir.baru@jelantahku.id",
+      password: "KurirBaru123!",
+      role: "courier",
+    });
+    expect(res.status).toBe(201);
+    const l = await login("kurir.baru@jelantahku.id", "KurirBaru123!");
+    expect(l.status).toBe(200);
+    const dash = await request(app)
+      .get("/api/usage-dashboard")
+      .set("Authorization", `Bearer ${l.body.token}`);
+    expect(dash.body.activeRole.key).toBe("courier");
+  });
+
+  it("menonaktifkan akun memblokir login; admin tidak bisa menonaktifkan diri sendiri", async () => {
+    const users = await asAdmin(request(app).get("/api/admin/users?q=kurir.baru"));
+    const target = users.body.users.find((u: any) => u.email === "kurir.baru@jelantahku.id");
+    expect(target.roles).toContain("courier");
+    const off = await asAdmin(request(app).patch(`/api/admin/users/${target.id}`)).send({ disabled: true });
+    expect(off.status).toBe(200);
+    const l = await login("kurir.baru@jelantahku.id", "KurirBaru123!");
+    expect(l.body.code).toBe("ACCOUNT_DISABLED");
+
+    const me = await asAdmin(request(app).get("/api/auth/me"));
+    const self = await asAdmin(request(app).patch(`/api/admin/users/${me.body.actor.id}`)).send({ disabled: true });
+    expect(self.body.code).toBe("CANNOT_DISABLE_SELF");
+  });
+
+  it("menambah mitra reward dan menampilkan data voucher", async () => {
+    const p = await asAdmin(request(app).post("/api/admin/partners")).send({ name: "Warung Mitra Uji" });
+    expect(p.status).toBe(201);
+    const v = await asAdmin(request(app).get("/api/admin/vouchers"));
+    expect(v.body.partners.some((x: any) => x.name === "Warung Mitra Uji")).toBe(true);
+    expect(Array.isArray(v.body.offers)).toBe(true);
+  });
+
+  it("simulasi margin, daftar setoran, dan log audit", async () => {
+    const m = await asAdmin(request(app).get("/api/admin/margin"));
+    expect(Number.isFinite(m.body.grossMarginIdr)).toBe(true);
+    expect(m.body.factoryPricePerL).toBe(10000);
+    const d = await asAdmin(request(app).get("/api/admin/deposits"));
+    expect(d.body.deposits.length).toBeGreaterThan(0);
+    const a = await asAdmin(request(app).get("/api/admin/audit"));
+    expect(a.body.events.length).toBeGreaterThan(0);
   });
 });
