@@ -10,7 +10,7 @@ import { seedDummyData } from "./lib/seed";
 process.env.NODE_ENV = "test";
 process.env.JWT_SECRET = "test_jwt_secret_jelantahku_v2_super_secure_2026";
 
-describe("JelantahKu v2 — JWT Auth & 9-Role Usage Dashboard Engine", () => {
+describe("JelantahKu v2 — JWT Auth & 5-Role Usage Dashboard Engine", () => {
   beforeAll(async () => {
     await resetDatabase();
     await seedDummyData();
@@ -18,18 +18,18 @@ describe("JelantahKu v2 — JWT Auth & 9-Role Usage Dashboard Engine", () => {
 
   it("authenticates users with HS256 JWT signed via JWT_SECRET", async () => {
     const res = await authenticateWithPassword({
-      email: "operator@jelantahku.id",
+      email: "admin@jelantahku.id",
       password: "Password123!",
     });
     expect(res.rawToken.split(".").length).toBe(3);
 
     const payload = verifyJwt(res.rawToken);
     expect(payload).not.toBeNull();
-    expect(payload?.email).toBe("operator@jelantahku.id");
+    expect(payload?.email).toBe("admin@jelantahku.id");
     expect(payload?.sub).toBe(res.accountId);
   });
 
-  it("generates complete Usage Dashboard analytics for ALL 9 roles", async () => {
+  it("generates complete Usage Dashboard analytics for ALL 5 roles", async () => {
     for (const acc of DUMMY_ACCOUNTS) {
       const login = await authenticateWithPassword({
         email: acc.email,

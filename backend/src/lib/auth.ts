@@ -4,11 +4,27 @@ import { DomainError } from "./domain";
 import { checkRateLimit } from "./security";
 import { signJwt, verifyJwt } from "./jwt";
 
-export type RegistrationAccountType =
-  | "household"
-  | "culinary"
-  | "merchant"
-  | "processor";
+export type RegistrationAccountType = "household" | "umkm" | "facility";
+
+const ACCOUNT_TYPE_ALIASES: Record<string, RegistrationAccountType> = {
+  household: "household",
+  umkm: "umkm",
+  culinary: "umkm",
+  facility: "facility",
+  processor: "facility",
+};
+
+/** Normalizes the public registration type; merchant and staff types are no longer public. */
+export function normalizeAccountType(raw: unknown): RegistrationAccountType {
+  const t = ACCOUNT_TYPE_ALIASES[String(raw ?? "household").trim().toLowerCase()];
+  if (!t) {
+    throw new DomainError(
+      "INVALID_ACCOUNT_TYPE",
+      "Jenis akun hanya Rumah Tangga, UMKM, atau Fasilitas Biofuel"
+    );
+  }
+  return t;
+}
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -58,9 +74,10 @@ export async function registerAccount(params: {
   displayName: string;
   email: string;
   password: string;
-  accountType: RegistrationAccountType;
+  accountType: RegistrationAccountType | string;
   orgName?: string;
 }) {
+  const accountType = normalizeAccountType(params.accountType);
   const displayName = normalizeDisplayName(params.displayName);
   const email = normalizeEmail(params.email);
   if (!params.password || params.password.length < 8) {
@@ -87,7 +104,7 @@ export async function registerAccount(params: {
     const isFirstAdmin = Number(countRes.rows[0].cnt) === 0;
 
     const cleanOrgName = params.orgName?.trim() || "";
-    if (!isFirstAdmin && params.accountType !== "household" && cleanOrgName.length < 2) {
+    if (!isFirstAdmin && accountType !== "household" && cleanOrgName.length < 2) {
       throw new DomainError(
         "INVALID_ORG_NAME",
         "Nama usaha atau organisasi wajib diisi (minimal 2 karakter)"
@@ -122,13 +139,13 @@ export async function registerAccount(params: {
         [cleanOrgName || "Operator JelantahKu"]
       );
       const opOrgId = opOrgRes.rows[0].id;
-      for (const role of ["ops", "finance", "reviewer", "collector"] as const) {
+      for (const role of ["ops"] as const) {
         await client.query(
           `INSERT INTO membership (org_id, user_id, role) VALUES ($1, $2, $3)`,
           [opOrgId, accountId, role]
         );
       }
-    } else if (params.accountType === "culinary") {
+    } else if (accountType === "umkm") {
       const orgRes = await client.query<{ id: string }>(
         `INSERT INTO organization (name, kind, verified_at, active)
          VALUES ($1, 'culinary', NULL, true)
@@ -144,18 +161,7 @@ export async function registerAccount(params: {
         `INSERT INTO donor (person_id, culinary_org_id) VALUES (NULL, $1)`,
         [orgId]
       );
-    } else if (params.accountType === "merchant") {
-      const orgRes = await client.query<{ id: string }>(
-        `INSERT INTO organization (name, kind, verified_at, active)
-         VALUES ($1, 'merchant', now(), true)
-         RETURNING id`,
-        [cleanOrgName]
-      );
-      await client.query(
-        `INSERT INTO membership (org_id, user_id, role) VALUES ($1, $2, 'owner')`,
-        [orgRes.rows[0].id, accountId]
-      );
-    } else if (params.accountType === "processor") {
+    } else if (accountType === "facility") {
       const orgRes = await client.query<{ id: string }>(
         `INSERT INTO organization (name, kind, verified_at, active)
          VALUES ($1, 'processor', now(), true)

@@ -6,16 +6,16 @@ import {
   allocateDepositToShipmentInTx,
   DomainError,
   getActorProfile,
-  hasOperatorRole,
   lockShipment,
 } from "./domain";
+import { isAdmin } from "./roles";
 
 async function requireOps(client: DbClient, actorId: string) {
   const profile = await getActorProfile(actorId, client);
-  if (!hasOperatorRole(profile, "ops")) {
+  if (!isAdmin(profile)) {
     throw new DomainError(
       "FORBIDDEN",
-      "Hanya peran operasional (ops) yang dapat mengelola data ini"
+      "Khusus Admin"
     );
   }
   return profile;
@@ -23,10 +23,10 @@ async function requireOps(client: DbClient, actorId: string) {
 
 async function requireReviewer(client: DbClient, actorId: string) {
   const profile = await getActorProfile(actorId, client);
-  if (!hasOperatorRole(profile, "reviewer")) {
+  if (!isAdmin(profile)) {
     throw new DomainError(
       "FORBIDDEN",
-      "Hanya penelaah (reviewer) yang dapat mengelola aturan ini"
+      "Khusus Admin"
     );
   }
   return profile;
@@ -34,17 +34,10 @@ async function requireReviewer(client: DbClient, actorId: string) {
 
 function assertMerchantAccess(
   profile: Awaited<ReturnType<typeof getActorProfile>>,
-  merchantId: string
+  _merchantId?: string
 ) {
-  const ok = profile.memberships.some(
-    (m) =>
-      m.org_id === merchantId &&
-      m.org_kind === "merchant" &&
-      m.org_active &&
-      (m.role === "owner" || m.role === "staff")
-  );
-  if (!ok) {
-    throw new DomainError("FORBIDDEN", "Bukan pengelola merchant UMKM ini");
+  if (!isAdmin(profile)) {
+    throw new DomainError("FORBIDDEN", "Pengelolaan reward khusus Admin");
   }
 }
 
@@ -645,69 +638,6 @@ export async function removeMembership(params: {
 
 // ============================================================================
 // 5. CULINARY STAFF MANAGEMENT (culinary owner)
-// ============================================================================
-
-export async function addCulinaryStaffByEmail(params: {
-  actorId: string;
-  culinaryDonorId: string;
-  email: string;
-}) {
-  const email = params.email.trim().toLowerCase();
-  return withTransaction(async (client) => {
-    const culinaryOrgId = await requireCulinaryOrgId(client, params.actorId, params.culinaryDonorId);
-    const targetRes = await client.query<{
-      account_id: string;
-      display_name: string;
-      disabled: boolean;
-    }>(
-      `SELECT c.account_id, a.display_name, a.disabled
-       FROM credential c
-       JOIN account a ON a.id = c.account_id
-       WHERE c.email = $1`,
-      [email]
-    );
-    if (targetRes.rowCount === 0) {
-      throw new DomainError(
-        "ACCOUNT_NOT_FOUND",
-        "Email akun staf tidak ditemukan. Staf harus mendaftar akun terlebih dahulu."
-      );
-    }
-    const target = targetRes.rows[0];
-    if (target.disabled) {
-      throw new DomainError("ACCOUNT_DISABLED", "Akun staf sedang nonaktif");
-    }
-    await client.query(
-      `INSERT INTO membership (org_id, user_id, role)
-       VALUES ($1, $2, 'staff')
-       ON CONFLICT DO NOTHING`,
-      [culinaryOrgId, target.account_id]
-    );
-    return {
-      userId: target.account_id,
-      displayName: target.display_name,
-      email,
-    };
-  });
-}
-
-export async function removeCulinaryStaff(params: {
-  actorId: string;
-  culinaryDonorId: string;
-  userId: string;
-}) {
-  return withTransaction(async (client) => {
-    const culinaryOrgId = await requireCulinaryOrgId(client, params.actorId, params.culinaryDonorId);
-    await client.query(
-      `DELETE FROM membership
-       WHERE org_id = $1 AND user_id = $2 AND role = 'staff'`,
-      [culinaryOrgId, params.userId]
-    );
-    return { removed: true };
-  });
-}
-
-// ============================================================================
-// 6. DEPOSIT SELF-EDIT WHILE REQUESTED (donor)
 // ============================================================================
 
 export async function updateRequestedDeposit(params: {

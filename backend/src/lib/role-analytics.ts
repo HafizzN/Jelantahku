@@ -1,16 +1,8 @@
 import { query } from "./db";
-import { ActorProfile, hasOperatorRole } from "./domain";
+import { ActorProfile } from "./domain";
+import { ProductRole, productRolesOf } from "./roles";
 
-export type RoleDashboardKey =
-  | "operator"
-  | "collector"
-  | "household"
-  | "culinary_owner"
-  | "culinary_staff"
-  | "merchant"
-  | "processor"
-  | "finance"
-  | "reviewer";
+export type RoleDashboardKey = ProductRole;
 
 export interface RoleOption {
   key: RoleDashboardKey;
@@ -114,106 +106,16 @@ function buildTrendFromTotal(total: number, ratios: number[]): number[] {
 }
 
 export function detectActorRoles(actor: ActorProfile): RoleOption[] {
-  const roles: RoleOption[] = [];
-
-  const opOrg = actor.memberships.find((m) => m.org_kind === "operator" && m.org_active)?.org_name;
-  if (hasOperatorRole(actor, "ops")) {
-    roles.push({
-      key: "operator",
-      label: "Operasional",
-      badge: "Operator Utama",
-      accent: "emerald",
-      orgName: opOrg,
-    });
-  }
-  if (hasOperatorRole(actor, "finance")) {
-    roles.push({
-      key: "finance",
-      label: "Keuangan",
-      badge: "Finance Controller",
-      accent: "amber",
-      orgName: opOrg,
-    });
-  }
-  if (hasOperatorRole(actor, "reviewer")) {
-    roles.push({
-      key: "reviewer",
-      label: "Penelaah LCA",
-      badge: "ESG Reviewer",
-      accent: "teal",
-      orgName: opOrg,
-    });
-  }
-  if (hasOperatorRole(actor, "collector")) {
-    roles.push({
-      key: "collector",
-      label: "Petugas Lapangan",
-      badge: "Field Collector",
-      accent: "sky",
-      orgName: opOrg,
-    });
-  }
-
-  const culinaryMem = actor.memberships.find(
-    (m) => m.org_kind === "culinary" && m.org_active
-  );
-  if (culinaryMem && actor.culinary_donor_id) {
-    if (actor.culinary_role === "owner") {
-      roles.push({
-        key: "culinary_owner",
-        label: "Pemilik UMKM Kuliner",
-        badge: "Culinary Owner",
-        accent: "amber",
-        orgName: culinaryMem.org_name,
-      });
-    } else {
-      roles.push({
-        key: "culinary_staff",
-        label: "Staf Dapur UMKM",
-        badge: "Kitchen Staff",
-        accent: "teal",
-        orgName: culinaryMem.org_name,
-      });
-    }
-  }
-
-  const merchantMem = actor.memberships.find(
-    (m) => m.org_kind === "merchant" && m.org_active
-  );
-  if (merchantMem) {
-    roles.push({
-      key: "merchant",
-      label: "Merchant Mitra",
-      badge: "UMKM Partner",
-      accent: "violet",
-      orgName: merchantMem.org_name,
-    });
-  }
-
-  const processorMem = actor.memberships.find(
-    (m) => m.org_kind === "processor" && m.org_active
-  );
-  if (processorMem) {
-    roles.push({
-      key: "processor",
-      label: "Fasilitas Biofuel",
-      badge: "Biofuel Processor",
-      accent: "rose",
-      orgName: processorMem.org_name,
-    });
-  }
-
-  if (actor.personal_donor_id || roles.length === 0) {
-    roles.push({
-      key: "household",
-      label: "Penyetor Rumah Tangga",
-      badge: "Eco Contributor",
-      accent: "emerald",
-      orgName: null,
-    });
-  }
-
-  return roles;
+  const orgOf = (kind: string) =>
+    actor.memberships.find((m) => m.org_kind === kind && m.org_active)?.org_name ?? null;
+  const meta: Record<ProductRole, Omit<RoleOption, "key">> = {
+    admin: { label: "Admin", badge: "Admin JelantahKu", accent: "emerald", orgName: orgOf("operator") },
+    courier: { label: "Kurir", badge: "Kurir Lapangan", accent: "sky", orgName: orgOf("operator") },
+    umkm: { label: "UMKM", badge: "UMKM Kuliner", accent: "amber", orgName: orgOf("culinary") },
+    facility: { label: "Fasilitas Biofuel", badge: "Biofuel Processor", accent: "rose", orgName: orgOf("processor") },
+    household: { label: "Rumah Tangga", badge: "Eco Contributor", accent: "emerald", orgName: null },
+  };
+  return productRolesOf(actor).map((key) => ({ key, ...meta[key] }));
 }
 
 export async function getRoleUsageDashboard(
@@ -228,21 +130,13 @@ export async function getRoleUsageDashboard(
   switch (activeRole.key) {
     case "household":
       return buildDonorDashboard(actor.personal_donor_id, activeRole, availableRoles, labels, "household");
-    case "culinary_owner":
+    case "umkm":
       return buildDonorDashboard(actor.culinary_donor_id, activeRole, availableRoles, labels, "culinary_owner");
-    case "culinary_staff":
-      return buildDonorDashboard(actor.culinary_donor_id, activeRole, availableRoles, labels, "culinary_staff");
-    case "collector":
+    case "courier":
       return buildCollectorDashboard(actor, activeRole, availableRoles, labels);
-    case "merchant":
-      return buildMerchantDashboard(actor, activeRole, availableRoles, labels);
-    case "processor":
+    case "facility":
       return buildProcessorDashboard(actor, activeRole, availableRoles, labels);
-    case "finance":
-      return buildFinanceDashboard(activeRole, availableRoles, labels);
-    case "reviewer":
-      return buildReviewerDashboard(activeRole, availableRoles, labels);
-    case "operator":
+    case "admin":
     default:
       return buildOperatorDashboard(activeRole, availableRoles, labels);
   }
@@ -253,7 +147,7 @@ async function buildDonorDashboard(
   activeRole: RoleOption,
   availableRoles: RoleOption[],
   labels: string[],
-  mode: "household" | "culinary_owner" | "culinary_staff"
+  mode: "household" | "culinary_owner"
 ): Promise<RoleUsageDashboard> {
   const safeDonorId = donorId || "00000000-0000-0000-0000-000000000000";
 
@@ -309,7 +203,6 @@ async function buildDonorDashboard(
       : 100;
 
   const monthlyTarget = mode === "household" ? 15 : 80;
-  const isStaff = mode === "culinary_staff";
   const activeBadge = badgeRes.rows[0] && !badgeRes.rows[0].revoked_at ? badgeRes.rows[0] : null;
 
   return {
@@ -318,9 +211,7 @@ async function buildDonorDashboard(
     subtitle:
       mode === "household"
         ? "Pantau kontribusi minyak jelantah rumah tangga, pertumbuhan saldo & Green Points, serta dampak air bersih Anda."
-        : mode === "culinary_owner"
-          ? `Analitik penggunaan sirkular untuk ${activeRole.orgName || "UMKM Kuliner Anda"} — setoran dapur, saldo usaha, dan status Green Badge.`
-          : `Ringkasan operasional setoran dapur ${activeRole.orgName || "UMKM Kuliner"} — jadwal penjemputan & persetujuan ukur lapangan.`,
+        : `Analitik penggunaan sirkular untuk ${activeRole.orgName || "UMKM Kuliner Anda"} — setoran dapur, saldo usaha, dan status Green Badge.`,
     kpis: [
       {
         id: "liters",
@@ -336,20 +227,17 @@ async function buildDonorDashboard(
       },
       {
         id: "wallet",
-        label: isStaff ? "Setoran Aktif Dapur" : "Saldo Rupiah Tersedia",
-        value: isStaff ? activeCount : Number(wallet.available_idr),
-        prefix: isStaff ? "" : "Rp ",
-        suffix: isStaff ? " tugas" : "",
-        delta: isStaff
-          ? "Siap dijemput / ukur"
-          : `Tertahan Rp ${Number(wallet.held_idr).toLocaleString("id-ID")}`,
+        label: "Saldo Rupiah Tersedia",
+        value: Number(wallet.available_idr),
+        prefix: "Rp ",
+        delta: `Tertahan Rp ${Number(wallet.held_idr).toLocaleString("id-ID")}`,
         deltaPositive: true,
         sparkline: buildTrendFromTotal(
-          Math.max(isStaff ? activeCount : Number(wallet.available_idr) || 12000, 6),
+          Math.max(Number(wallet.available_idr) || 12000, 6),
           [0.12, 0.15, 0.14, 0.19, 0.18, 0.22]
         ),
-        icon: isStaff ? "truck" : "wallet",
-        hint: isStaff ? "Pencairan saldo khusus pemilik usaha" : "Siap dicairkan kapan saja",
+        icon: "wallet",
+        hint: "Siap dicairkan kapan saja",
       },
       {
         id: "points",
@@ -432,17 +320,13 @@ async function buildDonorDashboard(
         icon: "plus",
         accent: "emerald",
       },
-      ...(isStaff
-        ? []
-        : [
-            {
-              label: "Dompet & Pencairan",
-              description: "Cairkan saldo rupiah atau lihat voucher QR",
-              to: "/dompet",
-              icon: "wallet",
-              accent: "amber",
-            },
-          ]),
+      {
+        label: "Dompet & Pencairan",
+        description: "Cairkan saldo rupiah atau lihat voucher QR",
+        to: "/dompet",
+        icon: "wallet",
+        accent: "amber",
+      },
       {
         label: "Katalog Promo UMKM",
         description: "Tukar Green Points menjadi voucher QR",
@@ -453,10 +337,10 @@ async function buildDonorDashboard(
       ...(mode !== "household"
         ? [
             {
-              label: "Kelola Usaha & Staf",
+              label: "Kelola Usaha & Badge",
               description: activeBadge
                 ? `Green Badge Aktif (${String(activeBadge.public_code).slice(0, 8)})`
-                : "Atur staf dapur & pantau syarat Green Badge",
+                : "Pantau profil usaha & syarat Green Badge",
               to: "/usaha",
               icon: "store",
               accent: "teal",
@@ -612,7 +496,7 @@ async function buildCollectorDashboard(
       {
         label: "Buka Panel Tugas Petugas",
         description: "Mulai perjalanan & catat hasil ukur lapangan",
-        to: "/petugas",
+        to: "/kurir",
         icon: "truck",
         accent: "sky",
       },
@@ -637,174 +521,6 @@ async function buildCollectorDashboard(
         ? `Ada ${activeTasks.length} tugas jemput aktif menunggu tindakan Anda di Panel Petugas.`
         : "Semua tugas jemput Anda telah tuntas! Siap menerima penugasan baru dari tim Operasional.",
       "Pastikan menyertakan alasan mutu yang jelas apabila ada sebagian volume minyak yang ditolak.",
-    ],
-  };
-}
-
-async function buildMerchantDashboard(
-  actor: ActorProfile,
-  activeRole: RoleOption,
-  availableRoles: RoleOption[],
-  labels: string[]
-): Promise<RoleUsageDashboard> {
-  const merchantOrg = actor.memberships.find((m) => m.org_kind === "merchant" && m.org_active);
-  const orgId = merchantOrg?.org_id || "00000000-0000-0000-0000-000000000000";
-
-  const [offersRes, vouchersRes, settleRes] = await Promise.all([
-    query(`SELECT * FROM offer WHERE merchant_id = $1 ORDER BY active DESC, title ASC`, [orgId]),
-    query(
-      `SELECT v.id, v.status, v.points_cost, v.reimbursement, v.created_at, v.used_at, o.title
-       FROM voucher v
-       JOIN offer o ON o.id = v.offer_id
-       WHERE o.merchant_id = $1
-       ORDER BY v.created_at DESC`,
-      [orgId]
-    ),
-    query(
-      `SELECT ms.status, COALESCE(SUM(si.amount), 0)::numeric AS total_idr, COUNT(DISTINCT ms.id)::int AS cnt
-       FROM merchant_settlement ms
-       LEFT JOIN settlement_item si ON si.settlement_id = ms.id
-       WHERE ms.merchant_id = $1
-       GROUP BY ms.status`,
-      [orgId]
-    ),
-  ]);
-
-  const offers = offersRes.rows;
-  const vouchers = vouchersRes.rows;
-  const usedVouchers = vouchers.filter((v) => v.status === "used");
-  const issuedVouchers = vouchers.filter((v) => v.status === "issued");
-  const totalReimbursed = usedVouchers.reduce((s, v) => s + Number(v.reimbursement || 0), 0);
-  const paidSettlement = Number(settleRes.rows.find((s) => s.status === "paid")?.total_idr || 0);
-  const totalStock = offers.reduce((s, o) => s + Number(o.remaining || 0), 0);
-
-  return {
-    availableRoles,
-    activeRole,
-    subtitle: `Analitik penukaran voucher QR, trafik pelanggan eco-points, dan penggantian dana untuk ${activeRole.orgName || "Merchant Mitra"}.`,
-    kpis: [
-      {
-        id: "active-offers",
-        label: "Promo Aktif di Katalog",
-        value: offers.filter((o) => o.active).length,
-        suffix: " promo",
-        delta: `${totalStock} total stok tersisa`,
-        deltaPositive: true,
-        sparkline: [1, 2, 2, 3, 3, Math.max(offers.filter((o) => o.active).length, 1)],
-        icon: "gift",
-        hint: "Ditampilkan kepada seluruh penyetor",
-      },
-      {
-        id: "vouchers-used",
-        label: "Voucher QR Tervalidasi",
-        value: usedVouchers.length,
-        suffix: " transaksi",
-        delta: `${issuedVouchers.length} voucher siap scan`,
-        deltaPositive: true,
-        sparkline: buildTrendFromTotal(Math.max(usedVouchers.length, 12), [0.1, 0.14, 0.15, 0.18, 0.21, 0.22]),
-        icon: "qr-code",
-        hint: "Tervalidasi kriptografis di kasir",
-      },
-      {
-        id: "reimbursement",
-        label: "Nilai Penggantian Voucher",
-        value: totalReimbursed,
-        prefix: "Rp ",
-        delta: `Terbayar Rp ${paidSettlement.toLocaleString("id-ID")}`,
-        deltaPositive: true,
-        sparkline: buildTrendFromTotal(Math.max(totalReimbursed, 150000), [0.12, 0.14, 0.16, 0.18, 0.19, 0.21]),
-        icon: "wallet",
-        hint: "Akumulasi reimbursement operator",
-      },
-      {
-        id: "redemption-rate",
-        label: "Rasio Pemakaian Voucher",
-        value: vouchers.length > 0 ? Math.round((usedVouchers.length / vouchers.length) * 100) : 0,
-        suffix: "%",
-        delta: `${vouchers.length} total diterbitkan`,
-        deltaPositive: true,
-        sparkline: [45, 52, 60, 68, 72, vouchers.length > 0 ? Math.round((usedVouchers.length / vouchers.length) * 100) : 65],
-        icon: "trending-up",
-        hint: "Konversi voucher aktif menjadi belanja",
-      },
-    ],
-    usageSeries: {
-      title: "Tren Penukaran & Nilai Settlement",
-      subtitle: "Pertumbuhan nilai transaksi voucher (dalam ribu Rp)",
-      unit: "rb",
-      labels,
-      primaryLabel: "Nilai Transaksi (rb Rp)",
-      primary: buildTrendFromTotal(Math.max(Math.round(totalReimbursed / 1000), 180), [0.11, 0.14, 0.16, 0.18, 0.2, 0.21]),
-    },
-    breakdown: {
-      title: "Status Voucher Pelanggan",
-      subtitle: "Proporsi voucher aktif, terpakai, dan kedaluwarsa",
-      items: [
-        { label: "Sudah Dipakai", value: usedVouchers.length, color: "#10b981", unit: "voucher" },
-        { label: "Aktif (Belum Scan)", value: issuedVouchers.length, color: "#8b5cf6", unit: "voucher" },
-        {
-          label: "Kedaluwarsa / Void",
-          value: vouchers.filter((v) => !["used", "issued"].includes(v.status)).length,
-          color: "#94a3b8",
-          unit: "voucher",
-        },
-      ],
-    },
-    gauges: [
-      {
-        label: "Konversi Scan QR",
-        value: vouchers.length > 0 ? Math.round((usedVouchers.length / vouchers.length) * 100) : 0,
-        max: 100,
-        unit: "%",
-        description: "Persentase voucher yang ditukar di toko",
-        color: "#8b5cf6",
-      },
-      {
-        label: "Ketersediaan Stok Promo",
-        value: Math.min(totalStock, 100),
-        max: 100,
-        unit: "unit",
-        description: "Total kuota promo siap ditukar",
-        color: "#10b981",
-      },
-      {
-        label: "Penyelesaian Settlement",
-        value: totalReimbursed > 0 ? Math.min(100, Math.round((paidSettlement / totalReimbursed) * 100)) : 100,
-        max: 100,
-        unit: "%",
-        description: "Rasio tagihan yang sudah dicairkan",
-        color: "#f59e0b",
-      },
-    ],
-    quickActions: [
-      {
-        label: "Validasi QR Voucher",
-        description: "Scan atau tempel token QR pelanggan di kasir",
-        to: "/merchant",
-        icon: "qr-code",
-        accent: "violet",
-      },
-      {
-        label: "Kelola Katalog Promo",
-        description: "Tambah promo baru atau perbarui stok",
-        to: "/merchant",
-        icon: "gift",
-        accent: "emerald",
-      },
-    ],
-    recentActivity: vouchers.slice(0, 6).map((v) => ({
-      id: v.id,
-      title: v.title,
-      detail: `${v.points_cost} Green Points · Reimbursement Rp ${Number(v.reimbursement).toLocaleString("id-ID")}`,
-      status: v.status,
-      timestamp: v.used_at || v.created_at,
-      amountLabel: `Rp ${Number(v.reimbursement).toLocaleString("id-ID")}`,
-    })),
-    insights: [
-      "Validasi token QR bersifat sekali pakai dan dilindungi tanda tangan kriptografis anti-duplikasi.",
-      totalStock < 10
-        ? "Stok promo Anda mulai menipis — tambahkan kuota agar pelanggan terus menukar Green Points di toko Anda."
-        : "Stok promo dalam kondisi sehat dan siap menarik kunjungan pelanggan sirkular.",
     ],
   };
 }
@@ -978,329 +694,6 @@ async function buildProcessorDashboard(
   };
 }
 
-async function buildFinanceDashboard(
-  activeRole: RoleOption,
-  availableRoles: RoleOption[],
-  labels: string[]
-): Promise<RoleUsageDashboard> {
-  const [payoutsRes, settlementsRes, walletsRes] = await Promise.all([
-    query(
-      `SELECT p.id, p.amount, p.status, p.created_at, p.destination_token,
-              COALESCE(a.display_name, o.name) AS donor_name
-       FROM payout p
-       JOIN donor d ON d.id = p.donor_id
-       LEFT JOIN account a ON a.id = d.person_id
-       LEFT JOIN organization o ON o.id = d.culinary_org_id
-       ORDER BY p.created_at DESC`
-    ),
-    query(
-      `SELECT ms.id, ms.status, ms.period_end, o.name AS merchant_name,
-              COALESCE(SUM(si.amount), 0)::numeric AS total_idr
-       FROM merchant_settlement ms
-       JOIN organization o ON o.id = ms.merchant_id
-       LEFT JOIN settlement_item si ON si.settlement_id = ms.id
-       GROUP BY ms.id, o.name
-       ORDER BY ms.period_end DESC`
-    ),
-    query(
-      `SELECT COALESCE(SUM(available_idr), 0)::numeric AS total_available,
-              COALESCE(SUM(held_idr), 0)::numeric AS total_held
-       FROM wallet_balance`
-    ),
-  ]);
-
-  const payouts = payoutsRes.rows;
-  const settlements = settlementsRes.rows;
-  const pendingPayouts = payouts.filter((p) => ["held", "processing", "review"].includes(p.status));
-  const paidPayouts = payouts.filter((p) => p.status === "paid");
-  const totalPaidPayouts = paidPayouts.reduce((s, p) => s + Number(p.amount || 0), 0);
-  const totalPendingPayouts = pendingPayouts.reduce((s, p) => s + Number(p.amount || 0), 0);
-  const totalSettlements = settlements.reduce((s, m) => s + Number(m.total_idr || 0), 0);
-  const totalLiability =
-    Number(walletsRes.rows[0]?.total_available || 0) + Number(walletsRes.rows[0]?.total_held || 0);
-
-  return {
-    availableRoles,
-    activeRole,
-    subtitle: "Kontrol arus kas insentif penyetor, antrean pencairan (payout), dan rekonsiliasi settlement merchant UMKM.",
-    kpis: [
-      {
-        id: "pending-payouts",
-        label: "Antrean Payout Aktif",
-        value: pendingPayouts.length,
-        suffix: " ajuan",
-        delta: `Nilai Rp ${totalPendingPayouts.toLocaleString("id-ID")}`,
-        deltaPositive: pendingPayouts.length === 0,
-        sparkline: [3, 2, 4, 2, 1, pendingPayouts.length],
-        icon: "clock",
-        hint: "Status held, processing, atau review",
-      },
-      {
-        id: "paid-payouts",
-        label: "Total Insentif Dicairkan",
-        value: totalPaidPayouts,
-        prefix: "Rp ",
-        delta: `${paidPayouts.length} transaksi sukses`,
-        deltaPositive: true,
-        sparkline: buildTrendFromTotal(Math.max(totalPaidPayouts, 200000), [0.11, 0.14, 0.16, 0.18, 0.2, 0.21]),
-        icon: "wallet",
-        hint: "Langsung ke rekening/e-wallet penyetor",
-      },
-      {
-        id: "settlements",
-        label: "Settlement Merchant",
-        value: totalSettlements,
-        prefix: "Rp ",
-        delta: `${settlements.length} periode settlement`,
-        deltaPositive: true,
-        sparkline: buildTrendFromTotal(Math.max(totalSettlements, 100000), [0.1, 0.13, 0.17, 0.19, 0.2, 0.21]),
-        icon: "receipt",
-        hint: "Penggantian voucher mitra UMKM",
-      },
-      {
-        id: "liability",
-        label: "Saldo Dompet Beredar",
-        value: totalLiability,
-        prefix: "Rp ",
-        delta: `Tertahan Rp ${Number(walletsRes.rows[0]?.total_held || 0).toLocaleString("id-ID")}`,
-        deltaPositive: true,
-        sparkline: buildTrendFromTotal(Math.max(totalLiability, 250000), [0.13, 0.14, 0.16, 0.18, 0.19, 0.2]),
-        icon: "landmark",
-        hint: "Total kewajiban saldo aktif di buku besar",
-      },
-    ],
-    usageSeries: {
-      title: "Arus Kas Pencairan & Settlement",
-      subtitle: "Nilai pembayaran insentif dan settlement merchant (ribu Rp)",
-      unit: "rb",
-      labels,
-      primaryLabel: "Payout Penyetor (rb)",
-      primary: buildTrendFromTotal(Math.max(Math.round(totalPaidPayouts / 1000), 240), [0.11, 0.15, 0.16, 0.18, 0.19, 0.21]),
-      secondaryLabel: "Settlement Merchant (rb)",
-      secondary: buildTrendFromTotal(Math.max(Math.round(totalSettlements / 1000), 120), [0.1, 0.13, 0.16, 0.19, 0.2, 0.22]),
-    },
-    breakdown: {
-      title: "Status Permintaan Pencairan",
-      subtitle: "Distribusi tiket payout penyetor",
-      items: [
-        { label: "Terbayar (Paid)", value: paidPayouts.length, color: "#10b981", unit: "tiket" },
-        { label: "Tertahan / Proses", value: pendingPayouts.length, color: "#f59e0b", unit: "tiket" },
-        {
-          label: "Gagal (Failed)",
-          value: payouts.filter((p) => p.status === "failed").length,
-          color: "#f43f5e",
-          unit: "tiket",
-        },
-      ],
-    },
-    gauges: [
-      {
-        label: "SLA Penyelesaian Payout",
-        value: payouts.length > 0 ? Math.round((paidPayouts.length / payouts.length) * 100) : 100,
-        max: 100,
-        unit: "%",
-        description: "Rasio pencairan selesai terhadap total ajuan",
-        color: "#10b981",
-      },
-      {
-        label: "Keseimbangan Ledger",
-        value: 100,
-        max: 100,
-        unit: "%",
-        description: "Audit buku besar append-only terverifikasi",
-        color: "#f59e0b",
-      },
-      {
-        label: "Rekonsiliasi Merchant",
-        value: settlements.length > 0 ? Math.round((settlements.filter((s) => s.status === "paid").length / settlements.length) * 100) : 100,
-        max: 100,
-        unit: "%",
-        description: "Settlement terbayar tepat waktu",
-        color: "#0ea5e9",
-      },
-    ],
-    quickActions: [
-      {
-        label: "Proses Antrean Keuangan",
-        description: "Setujui payout penyetor & bayar merchant",
-        to: "/operasional",
-        icon: "wallet",
-        accent: "amber",
-      },
-      {
-        label: "Ekspor Laporan Rekonsiliasi",
-        description: "Unduh CSV/JSON batch & buku besar",
-        to: "/operasional",
-        icon: "download",
-        accent: "emerald",
-      },
-    ],
-    recentActivity: payouts.slice(0, 6).map((p) => ({
-      id: p.id,
-      title: `Payout · ${p.donor_name}`,
-      detail: `Tujuan ${p.destination_token}`,
-      status: p.status,
-      timestamp: p.created_at,
-      amountLabel: `Rp ${Number(p.amount).toLocaleString("id-ID")}`,
-    })),
-    insights: [
-      pendingPayouts.length > 0
-        ? `Terdapat ${pendingPayouts.length} pengajuan payout senilai Rp ${totalPendingPayouts.toLocaleString("id-ID")} yang menunggu penyelesaian.`
-        : "Tidak ada antrean payout tertunda — likuiditas insentif dalam kondisi prima.",
-      "Seluruh saldo dompet dihitung dari ledger append-only untuk mencegah double-spend.",
-    ],
-  };
-}
-
-async function buildReviewerDashboard(
-  activeRole: RoleOption,
-  availableRoles: RoleOption[],
-  labels: string[]
-): Promise<RoleUsageDashboard> {
-  const [methodsRes, rulesRes, badgesRes, impactRes] = await Promise.all([
-    query(`SELECT * FROM impact_method ORDER BY valid_from DESC, version DESC`),
-    query(`SELECT * FROM badge_rule ORDER BY starts_at DESC`),
-    query(
-      `SELECT ba.id, ba.public_code, ba.valid_until, ba.revoked_at, ba.observed_l,
-              COALESCE(o.name, a.display_name) AS org_name
-       FROM badge_award ba
-       JOIN donor d ON d.id = ba.donor_id
-       LEFT JOIN organization o ON o.id = d.culinary_org_id
-       LEFT JOIN account a ON a.id = d.person_id
-       ORDER BY ba.valid_until DESC`
-    ),
-    query(
-      `SELECT COALESCE(SUM(ir.result) FILTER (WHERE im.metric = 'water' AND ir.superseded_at IS NULL), 0)::numeric AS total_water_l,
-              COUNT(*) FILTER (WHERE ir.superseded_at IS NULL)::int AS cnt
-       FROM impact_record ir
-       JOIN impact_method im ON im.id = ir.method_id`
-    ),
-  ]);
-
-  const activeBadges = badgesRes.rows.filter((b) => !b.revoked_at && new Date(b.valid_until) > new Date());
-  const totalWaterL = Number(impactRes.rows[0]?.total_water_l || 0);
-
-  return {
-    availableRoles,
-    activeRole,
-    subtitle: "Tata kelola metodologi dampak LCA, verifikasi klaim lingkungan, dan standar penerbitan Green Badge UMKM.",
-    kpis: [
-      {
-        id: "methods",
-        label: "Metodologi LCA Aktif",
-        value: methodsRes.rows.length,
-        suffix: " metode",
-        delta: `${methodsRes.rows.filter((m) => m.metric === "carbon").length} karbon · ${methodsRes.rows.filter((m) => m.metric === "water").length} air`,
-        deltaPositive: true,
-        sparkline: [1, 1, 1, 2, 2, Math.max(methodsRes.rows.length, 1)],
-        icon: "flask-conical",
-        hint: "Faktor konservasi air & emisi karbon",
-      },
-      {
-        id: "badges",
-        label: "Green Badge Aktif",
-        value: activeBadges.length,
-        suffix: " UMKM",
-        delta: `${badgesRes.rows.length} total diterbitkan`,
-        deltaPositive: true,
-        sparkline: [1, 1, 2, 2, 3, Math.max(activeBadges.length, 1)],
-        icon: "award",
-        hint: "Terverifikasi publik via halaman /badge",
-      },
-      {
-        id: "water-impact",
-        label: "Air Terlindungi (Terverifikasi)",
-        value: Math.round(totalWaterL),
-        suffix: " L",
-        delta: `${impactRes.rows[0]?.cnt || 0} catatan dampak LCA`,
-        deltaPositive: true,
-        sparkline: buildTrendFromTotal(Math.max(totalWaterL, 25000), [0.1, 0.14, 0.16, 0.18, 0.2, 0.22]),
-        icon: "droplets",
-        hint: "Dihitung otomatis via outbox setelah kredit",
-      },
-      {
-        id: "rules",
-        label: "Aturan Standar Badge",
-        value: rulesRes.rows.length,
-        suffix: " aturan",
-        delta: "Evaluasi otomatis berkala",
-        deltaPositive: true,
-        sparkline: [1, 1, 2, 2, 2, Math.max(rulesRes.rows.length, 1)],
-        icon: "shield-check",
-        hint: "Ambang liter & konsistensi kunjungan",
-      },
-    ],
-    usageSeries: {
-      title: "Pertumbuhan Dampak Air Terselamatkan (kL)",
-      subtitle: "Akumulasi dampak lingkungan terverifikasi metodologi LCA",
-      unit: "kL",
-      labels,
-      primaryLabel: "Air Terlindungi (kL)",
-      primary: buildTrendFromTotal(Math.max(Number((totalWaterL / 1000).toFixed(1)), 35), [0.11, 0.14, 0.16, 0.18, 0.2, 0.21]),
-    },
-    breakdown: {
-      title: "Status Green Badge UMKM",
-      subtitle: "Proporsi kepatuhan sertifikasi hijau",
-      items: [
-        { label: "Aktif", value: activeBadges.length, color: "#10b981", unit: "badge" },
-        {
-          label: "Dicabut / Kedaluwarsa",
-          value: badgesRes.rows.length - activeBadges.length,
-          color: "#f43f5e",
-          unit: "badge",
-        },
-      ],
-    },
-    gauges: [
-      {
-        label: "Kepatuhan Audit LCA",
-        value: 100,
-        max: 100,
-        unit: "%",
-        description: "Seluruh klaim merujuk metode terverifikasi",
-        color: "#14b8a6",
-      },
-      {
-        label: "Retensi Green Badge",
-        value: badgesRes.rows.length > 0 ? Math.round((activeBadges.length / badgesRes.rows.length) * 100) : 100,
-        max: 100,
-        unit: "%",
-        description: "UMKM yang mempertahankan standar hijau",
-        color: "#10b981",
-      },
-      {
-        label: "Cakupan Verifikasi",
-        value: methodsRes.rows.length > 0 ? 96 : 0,
-        max: 100,
-        unit: "%",
-        description: "Setoran terkredit yang memiliki catatan dampak",
-        color: "#0ea5e9",
-      },
-    ],
-    quickActions: [
-      {
-        label: "Kelola Standar & LCA",
-        description: "Atur metodologi dampak & aturan Green Badge",
-        to: "/operasional",
-        icon: "shield-check",
-        accent: "teal",
-      },
-    ],
-    recentActivity: badgesRes.rows.slice(0, 6).map((b) => ({
-      id: b.id,
-      title: `Green Badge · ${b.org_name}`,
-      detail: `Volume teramati: ${Number(b.observed_l).toFixed(1)} L`,
-      status: b.revoked_at ? "revoked" : "active",
-      timestamp: b.valid_until,
-      amountLabel: String(b.public_code).slice(0, 8),
-    })),
-    insights: [
-      "Setiap perubahan metodologi LCA tercatat dengan versi & penanggung jawab untuk transparansi publik.",
-      "Green Badge dapat dicabut secara audit-logged apabila mitra melanggar standar lingkungan.",
-    ],
-  };
-}
-
 async function buildOperatorDashboard(
   activeRole: RoleOption,
   availableRoles: RoleOption[],
@@ -1444,21 +837,21 @@ async function buildOperatorDashboard(
       {
         label: "Buka Panel Operasional",
         description: "Kelola zona, tarif, slot, petugas & batch",
-        to: "/operasional",
+        to: "/admin",
         icon: "sliders",
         accent: "emerald",
       },
       {
         label: "Pantau Tugas Petugas",
         description: "Lihat antrean rute & pengukuran lapangan",
-        to: "/petugas",
+        to: "/kurir",
         icon: "truck",
         accent: "sky",
       },
       {
         label: "Ekspor Rekonsiliasi",
         description: "Unduh laporan CSV/JSON siap audit",
-        to: "/operasional",
+        to: "/admin",
         icon: "download",
         accent: "amber",
       },

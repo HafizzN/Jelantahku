@@ -9,6 +9,7 @@ import {
   reconstructVoucherQrToken,
   verifySignedVoucherToken,
 } from "./security";
+import { isAdmin, isCourier } from "./roles";
 
 export class DomainError extends Error {
   code: string;
@@ -83,16 +84,10 @@ export async function getActorProfile(
       m.org_kind === "culinary" &&
       m.org_active &&
       Boolean(m.culinary_donor_id) &&
-      (m.role === "owner" || m.role === "staff")
+      m.role === "owner"
   );
   const culinaryDonorId = culinaryMems[0]?.culinary_donor_id ?? null;
-  const culinaryRole = culinaryDonorId
-    ? culinaryMems.some(
-        (m: ActorMembership) => m.role === "owner"
-      )
-      ? "owner"
-      : "staff"
-    : null;
+  const culinaryRole = culinaryDonorId ? ("owner" as const) : null;
 
   return {
     id: acc.id,
@@ -135,9 +130,6 @@ export async function assertCanDepositForDonor(
     if (mems.some((m) => m.role === "owner")) {
       return { donor, isOwner: true };
     }
-    if (mems.some((m) => m.role === "staff")) {
-      return { donor, isOwner: false };
-    }
   }
   throw new DomainError(
     "FORBIDDEN",
@@ -162,15 +154,6 @@ export async function assertCanManageDonorFinances(
     );
   }
   return donor;
-}
-
-export function hasOperatorRole(
-  profile: ActorProfile,
-  role: "ops" | "finance" | "reviewer" | "collector"
-): boolean {
-  return profile.memberships.some(
-    (m) => m.org_kind === "operator" && m.org_active && m.role === role
-  );
 }
 
 // ============================================================================
@@ -498,14 +481,14 @@ export async function assignCollector(params: {
 }) {
   return withTransaction(async (client) => {
     const profile = await getActorProfile(params.actorId, client);
-    if (!hasOperatorRole(profile, "ops")) {
+    if (!isAdmin(profile)) {
       throw new DomainError(
         "FORBIDDEN",
         "Hanya operasional yang dapat menugaskan petugas"
       );
     }
     const collectorProfile = await getActorProfile(params.collectorId, client);
-    if (!hasOperatorRole(collectorProfile, "collector")) {
+    if (!isCourier(collectorProfile)) {
       throw new DomainError(
         "INVALID_COLLECTOR",
         "Akun yang dipilih bukan petugas pengumpulan aktif"
@@ -544,7 +527,7 @@ export async function markCollectorEnRoute(params: {
   return withTransaction(async (client) => {
     const dep = await lockDeposit(client, params.depositId);
     const profile = await getActorProfile(params.actorId, client);
-    const isOps = hasOperatorRole(profile, "ops");
+    const isOps = isAdmin(profile);
     if (dep.collector_id !== params.actorId && !isOps) {
       throw new DomainError(
         "FORBIDDEN",
@@ -580,7 +563,7 @@ export async function cancelDeposit(params: {
     const dep = await lockDeposit(client, params.depositId);
 
     const profile = await getActorProfile(params.actorId, client);
-    const isOps = hasOperatorRole(profile, "ops");
+    const isOps = isAdmin(profile);
     if (!isOps) {
       await assertCanDepositForDonor(client, params.actorId, dep.donor_id);
     }
@@ -621,7 +604,7 @@ export async function markPickupFailed(params: {
     }
     const dep = await lockDeposit(client, params.depositId);
     const profile = await getActorProfile(params.actorId, client);
-    if (dep.collector_id !== params.actorId && !hasOperatorRole(profile, "ops")) {
+    if (dep.collector_id !== params.actorId && !isAdmin(profile)) {
       throw new DomainError(
         "FORBIDDEN",
         "Hanya petugas aktif pada tugas ini yang dapat mencatat kunjungan gagal"
@@ -878,10 +861,7 @@ export async function getDepositDetailForActor(params: {
     }
     const dep = depRes.rows[0];
 
-    const isOps =
-      hasOperatorRole(profile, "ops") ||
-      hasOperatorRole(profile, "finance") ||
-      hasOperatorRole(profile, "reviewer");
+    const isOps = isAdmin(profile);
 
     let isAuthorizedDonor = false;
     try {
@@ -1101,7 +1081,7 @@ export async function resolvePayout(params: {
 }) {
   return withTransaction(async (client) => {
     const profile = await getActorProfile(params.actorId, client);
-    if (!hasOperatorRole(profile, "finance")) {
+    if (!isAdmin(profile)) {
       throw new DomainError(
         "FORBIDDEN",
         "Hanya bagian keuangan yang dapat memproses dan menyelesaikan pencairan"
@@ -1393,7 +1373,7 @@ async function expireSingleVoucherInTx(
 
 export async function validateOrUseVoucher(params: {
   actorId: string;
-  merchantId: string;
+  merchantId?: string;
   tokenOrCode: string;
   confirmUse: boolean;
   referenceTime?: string;
@@ -1408,18 +1388,8 @@ export async function validateOrUseVoucher(params: {
 
   return withTransaction(async (client) => {
     const profile = await getActorProfile(params.actorId, client);
-    const isMerchantMember = profile.memberships.some(
-      (m) =>
-        m.org_id === params.merchantId &&
-        m.org_kind === "merchant" &&
-        m.org_active &&
-        (m.role === "owner" || m.role === "staff")
-    );
-    if (!isMerchantMember) {
-      throw new DomainError(
-        "FORBIDDEN",
-        "Akun Anda tidak terafiliasi dengan merchant UMKM ini"
-      );
+    if (!isAdmin(profile)) {
+      throw new DomainError("FORBIDDEN", "Validasi voucher khusus Admin");
     }
 
     const raw = params.tokenOrCode.trim();
@@ -1460,7 +1430,7 @@ export async function validateOrUseVoucher(params: {
     const offer = offerRes.rows[0];
 
     // Check merchant affiliation
-    if (offer.merchant_id !== params.merchantId) {
+    if (params.merchantId && offer.merchant_id !== params.merchantId) {
       throw new DomainError(
         "WRONG_MERCHANT",
         "Merchant lain tidak dapat menggunakan voucher ini"
@@ -1593,7 +1563,7 @@ export async function payMerchantSettlement(params: {
 }) {
   return withTransaction(async (client) => {
     const profile = await getActorProfile(params.actorId, client);
-    if (!hasOperatorRole(profile, "finance")) {
+    if (!isAdmin(profile)) {
       throw new DomainError(
         "FORBIDDEN",
         "Hanya bagian keuangan yang dapat menyelesaikan pembayaran penggantian merchant"
@@ -1784,7 +1754,7 @@ export async function revokeGreenBadge(params: {
 }) {
   return withTransaction(async (client) => {
     const profile = await getActorProfile(params.actorId, client);
-    if (!hasOperatorRole(profile, "reviewer")) {
+    if (!isAdmin(profile)) {
       throw new DomainError(
         "FORBIDDEN",
         "Hanya penelaah (reviewer) yang berwenang mencabut Green Badge"
@@ -1872,7 +1842,7 @@ export async function createShipmentBatch(params: {
 }) {
   return withTransaction(async (client) => {
     const profile = await getActorProfile(params.actorId, client);
-    if (!hasOperatorRole(profile, "ops")) {
+    if (!isAdmin(profile)) {
       throw new DomainError(
         "FORBIDDEN",
         "Hanya operasional yang dapat membuat batch pengiriman"
@@ -1902,7 +1872,7 @@ export async function allocateShipmentItems(params: {
 }) {
   return withTransaction(async (client) => {
     const profile = await getActorProfile(params.actorId, client);
-    if (!hasOperatorRole(profile, "ops")) {
+    if (!isAdmin(profile)) {
       throw new DomainError(
         "FORBIDDEN",
         "Hanya operasional yang dapat mengalokasikan setoran ke batch"
@@ -2323,7 +2293,7 @@ export async function registerAndApproveImpactMethod(params: {
 }) {
   return withTransaction(async (client) => {
     const profile = await getActorProfile(params.actorId, client);
-    if (!hasOperatorRole(profile, "reviewer")) {
+    if (!isAdmin(profile)) {
       throw new DomainError(
         "FORBIDDEN",
         "Hanya penelaah (reviewer) yang dapat menandatangani dan menyetujui faktor dampak"

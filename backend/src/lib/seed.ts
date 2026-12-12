@@ -79,7 +79,7 @@ export async function seedDummyData() {
     async function upsertMembership(
       orgId: string,
       userId: string,
-      role: "owner" | "staff" | "collector" | "ops" | "finance" | "reviewer"
+      role: "owner" | "collector" | "ops"
     ) {
       await client.query(
         `INSERT INTO membership (org_id, user_id, role)
@@ -114,27 +114,12 @@ export async function seedDummyData() {
       accIds[d.roleKey] = await upsertAccount(d.displayName, d.email, d.password);
     }
 
-    // Setup Memberships
-    // Operator Utama (Nadia): ops, finance, reviewer, collector
-    for (const r of ["ops", "finance", "reviewer", "collector"] as const) {
-      await upsertMembership(opOrgId, accIds.operator, r);
-    }
-    // Collector (Dedi)
-    await upsertMembership(opOrgId, accIds.collector, "collector");
-    // Finance (Arif)
-    await upsertMembership(opOrgId, accIds.finance, "finance");
-    // Reviewer (Maya)
-    await upsertMembership(opOrgId, accIds.reviewer, "reviewer");
-
-    // Culinary Owner (H. Ridwan) & Culinary Staff (Andi)
-    await upsertMembership(culinaryOrgId, accIds.culinary_owner, "owner");
-    await upsertMembership(culinaryOrgId, accIds.culinary_staff, "staff");
-
-    // Merchant Owner (Hj. Yuliana)
-    await upsertMembership(merchantOrgId, accIds.merchant, "owner");
-
-    // Processor Ops (Ir. Hendra)
-    await upsertMembership(processorOrgId, accIds.processor, "ops");
+    // Setup Memberships (5 peran produk)
+    await upsertMembership(opOrgId, accIds.admin, "ops");
+    await upsertMembership(opOrgId, accIds.courier, "collector");
+    await upsertMembership(culinaryOrgId, accIds.umkm, "owner");
+    await upsertMembership(processorOrgId, accIds.facility, "ops");
+    // "Toko Sembako Berkah Minang" tetap ada sebagai mitra reward tanpa anggota.
 
     // 4. Setup Zones, Rate Plans & Slots
     const zonesData = [
@@ -412,7 +397,7 @@ export async function seedDummyData() {
         ('water', 'all', 'WATER-PADANG-2026.1', 1000.0, 'L_water/L_UCO', 'Estimasi liter air permukaan yang terlindungi dari lapisan film minyak dan fatberg drainase perkotaan.', 'Kajian Literatur Risiko Pembuangan UCO & Fatberg Reference 2026', '2026-01-01', $1),
         ('carbon', 'biodiesel', 'CARBON-FAME-2026.1', 2.45, 'kgCO2e/L_UCO', 'Selisih emisi siklus hidup (LCA) pengolahan UCO menjadi FAME Biodiesel dibandingkan solar fosil.', 'ICAO CORSIA / Kajian LCA Biodiesel UCO 2026', '2026-01-01', $1)
        ON CONFLICT (metric, pathway, version) DO NOTHING`,
-      [accIds.reviewer]
+      [accIds.admin]
     );
 
     // 8. Sample Seed Activity:
@@ -450,7 +435,7 @@ export async function seedDummyData() {
           sitiDonorId,
           slot1.id,
           rate1.id,
-          accIds.collector,
+          accIds.courier,
           accIds.household,
           rate1.cash_per_l,
           rate1.points_per_l,
@@ -462,7 +447,7 @@ export async function seedDummyData() {
       await client.query(
         `INSERT INTO inspection (deposit_id, offered_l, accepted_l, rejected_l, method, reason, measured_by, approved_by, approved_at)
          VALUES ($1, 12.5, 12.25, 0.25, 'volumetric_graduated_cylinder', 'Sedimen endapan kasar di dasar wadah', $2, $3, now())`,
-        [depId, accIds.collector, accIds.household]
+        [depId, accIds.courier, accIds.household]
       );
 
       // Wallet Entry: round(12.25 * 5000) = 61250 IDR, floor(12.25 * 10) = 122 Pts
@@ -507,8 +492,8 @@ export async function seedDummyData() {
           culinaryDonorId,
           slot2.id,
           rate1.id,
-          accIds.collector,
-          accIds.culinary_owner,
+          accIds.courier,
+          accIds.umkm,
           rate1.cash_per_l,
           rate1.points_per_l,
         ]
