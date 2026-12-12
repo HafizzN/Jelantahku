@@ -32,6 +32,29 @@ describe("JelantahKu v2 — Express 5 API & 5-Role Usage Dashboard", () => {
     expect(sum.co2_saved_kg).toBeGreaterThan(0);
   });
 
+  it("leaderboard 30 hari, perubahan peringkat, dan bintang minggu ini", async () => {
+    const all = (await request(app).get("/api/leaderboard")).body;
+    const month = (await request(app).get("/api/leaderboard?period=30d")).body;
+    expect(all.summary.period).toBe("all");
+    expect(month.summary.period).toBe("30d");
+    const allById = new Map(all.leaderboard.map((r: any) => [r.donor_id, r.total_l]));
+    for (const r of month.leaderboard) {
+      expect(r.total_l).toBeLessThanOrEqual(allById.get(r.donor_id) as number);
+      expect(r.tier.key).toBe(all.leaderboard.find((x: any) => x.donor_id === r.donor_id).tier.key);
+    }
+    expect(month.summary.total_l).toBeLessThan(all.summary.total_l);
+    for (const r of all.leaderboard) {
+      expect(typeof r.gain_7d).toBe("number");
+      expect(r.rank_change === null || Number.isInteger(r.rank_change)).toBe(true);
+    }
+    const maxGain = Math.max(...all.leaderboard.map((r: any) => r.gain_7d));
+    expect(maxGain).toBeGreaterThan(0);
+    expect(all.summary.star.gain_7d).toBe(maxGain);
+    // akun komunitas demo bisa login
+    const login = await request(app).post("/api/auth/login").send({ email: "rosna@jelantahku.id", password: "Password123!" });
+    expect(login.status).toBe(200);
+  });
+
   it("returns health metadata for Express 5 + Vue 3 stack", async () => {
     const res = await request(app).get("/api/health");
     expect(res.status).toBe(200);
