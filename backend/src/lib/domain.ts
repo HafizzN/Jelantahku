@@ -10,6 +10,7 @@ import {
   verifySignedVoucherToken,
 } from "./security";
 import { isAdmin, isCourier } from "./roles";
+import { getSetting } from "./settings";
 
 export class DomainError extends Error {
   code: string;
@@ -1008,6 +1009,13 @@ export async function requestPayout(params: {
     const amount = Math.round(Number(params.amount));
     if (amount <= 0) {
       throw new DomainError("INVALID_AMOUNT", "Nominal pencairan harus positif");
+    }
+    const minPayout = await getSetting("min_payout_idr", client);
+    if (amount < minPayout) {
+      throw new DomainError(
+        "BELOW_MIN_PAYOUT",
+        `Penarikan minimal Rp${minPayout.toLocaleString("id-ID")}`
+      );
     }
 
     // Check idempotency

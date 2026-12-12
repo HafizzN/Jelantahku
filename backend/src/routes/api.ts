@@ -830,6 +830,7 @@ apiRouter.post("/ops/zones", requireAuth, async (req, res) => {
   const zone = await createZone({
     actorId: req.actor!.id,
     name: String(req.body?.name || ""),
+    address: req.body?.address != null ? String(req.body.address) : null,
     active: req.body?.active !== false,
   });
   res.status(201).json({ ok: true, zone });
@@ -840,6 +841,7 @@ apiRouter.patch("/ops/zones/:id", requireAuth, async (req, res) => {
     actorId: req.actor!.id,
     zoneId: String(req.params.id),
     name: String(req.body?.name || ""),
+    address: req.body?.address !== undefined ? String(req.body.address ?? "") : undefined,
     active: Boolean(req.body?.active),
   });
   res.json({ ok: true, zone });
