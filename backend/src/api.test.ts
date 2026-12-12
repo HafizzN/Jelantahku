@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import request from "supertest";
 import { createApp } from "./app";
-import { resetDatabase } from "./lib/db";
+import { query, resetDatabase } from "./lib/db";
 import { verifyJwt } from "./lib/jwt";
 import { DUMMY_ACCOUNTS } from "./lib/dummy-accounts";
 
@@ -10,7 +10,7 @@ process.env.JWT_SECRET = "test_jwt_secret_jelantahku_v2_super_secure_2026";
 
 const app = createApp();
 
-describe("JelantahKu v2 — Express 5 API & 9-Role Usage Dashboard", () => {
+describe("JelantahKu v2 — Express 5 API & 5-Role Usage Dashboard", () => {
   beforeAll(async () => {
     await resetDatabase();
     const seedRes = await request(app).post("/api/seed");
@@ -48,7 +48,7 @@ describe("JelantahKu v2 — Express 5 API & 9-Role Usage Dashboard", () => {
     expect(meRes.body.actor?.email).toBe("siti@jelantahku.id");
   });
 
-  it("serves complete Usage Dashboard analytics for ALL 9 roles", async () => {
+  it("serves complete Usage Dashboard analytics for ALL 5 roles", async () => {
     for (const acc of DUMMY_ACCOUNTS) {
       const loginRes = await request(app).post("/api/auth/login").send({
         email: acc.email,
@@ -97,5 +97,83 @@ describe("JelantahKu v2 — Express 5 API & 9-Role Usage Dashboard", () => {
       .send({ message: "Hitung 15 liter jelantah" });
     expect(calcChat.status).toBe(200);
     expect(calcChat.body.reply).toContain("15 liter");
+  });
+});
+
+describe("Penyederhanaan 5 peran — hak akses", () => {
+  async function tokenFor(email: string) {
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email, password: "Password123!" });
+    expect(res.status).toBe(200);
+    return res.body.token as string;
+  }
+
+  beforeAll(async () => {
+    await resetDatabase();
+    await request(app).post("/api/seed");
+  });
+
+  it("menolak pendaftaran publik sebagai merchant", async () => {
+    const res = await request(app).post("/api/auth/register").send({
+      displayName: "Toko Baru",
+      email: "toko.baru@contoh.id",
+      password: "Password123!",
+      accountType: "merchant",
+      orgName: "Toko Baru",
+    });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe("INVALID_ACCOUNT_TYPE");
+  });
+
+  it("route staf dapur UMKM sudah tidak ada", async () => {
+    const token = await tokenFor("umkm@jelantahku.id");
+    const res = await request(app)
+      .post("/api/culinary/staff")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ email: "siti@jelantahku.id" });
+    expect(res.status).toBe(404);
+  });
+
+  it("admin dapat memvalidasi voucher, rumah tangga tidak", async () => {
+    const v = await query<{ id: string }>(`SELECT id FROM voucher LIMIT 1`);
+    const voucherId = v.rows[0].id;
+
+    const admin = await tokenFor("admin@jelantahku.id");
+    const ok = await request(app)
+      .post("/api/vouchers/validate")
+      .set("Authorization", `Bearer ${admin}`)
+      .send({ tokenOrCode: voucherId, confirmUse: false });
+    expect(ok.status).toBe(200);
+
+    const siti = await tokenFor("siti@jelantahku.id");
+    const denied = await request(app)
+      .post("/api/vouchers/validate")
+      .set("Authorization", `Bearer ${siti}`)
+      .send({ tokenOrCode: voucherId, confirmUse: false });
+    expect(denied.status).toBe(403);
+  });
+
+  it("admin memegang akses keuangan dan penelaah", async () => {
+    const admin = await tokenFor("admin@jelantahku.id");
+    const payout = await request(app)
+      .post("/api/payouts/00000000-0000-0000-0000-000000000000/resolve")
+      .set("Authorization", `Bearer ${admin}`)
+      .send({ outcome: "paid" });
+    expect(payout.status).not.toBe(403);
+
+    const impact = await request(app)
+      .post("/api/ops/impact-methods")
+      .set("Authorization", `Bearer ${admin}`)
+      .send({
+        metric: "water",
+        pathway: "all",
+        version: "uji-admin-1",
+        factor: 1000,
+        scopeNote: "uji",
+        source: "uji",
+        validFrom: "2026-12-01",
+      });
+    expect(impact.status).not.toBe(403);
   });
 });

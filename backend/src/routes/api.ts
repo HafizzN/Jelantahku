@@ -8,7 +8,6 @@ import {
   updateOwnProfile,
 } from "../lib/auth";
 import {
-  addCulinaryStaffByEmail,
   createBadgeRule,
   createCollectionSlot,
   createMerchantOffer,
@@ -19,7 +18,6 @@ import {
   deleteMerchantOffer,
   deleteRatePlan,
   deleteZone,
-  removeCulinaryStaff,
   updateCollectionSlot,
   updateDraftShipment,
   updateMerchantOffer,
@@ -38,7 +36,6 @@ import {
   createShipmentBatch,
   DomainError,
   getPilotMetricsAndDashboard,
-  hasOperatorRole,
   markCollectorEnRoute,
   markPickupFailed,
   payMerchantSettlement,
@@ -53,6 +50,7 @@ import {
   revokeGreenBadge,
   validateOrUseVoucher,
 } from "../lib/domain";
+import { isAdmin, isCourier } from "../lib/roles";
 import { DUMMY_ACCOUNTS } from "../lib/dummy-accounts";
 import { handleChatMessage } from "../lib/chat-assistant";
 import { getRoleUsageDashboard } from "../lib/role-analytics";
@@ -571,11 +569,9 @@ apiRouter.post("/offers/:id/redeem", requireAuth, async (req, res) => {
 });
 
 apiRouter.post("/vouchers/validate", requireAuth, async (req, res) => {
-  const merchantMem = req.actor!.memberships.find((m) => m.org_kind === "merchant" && m.org_active);
-  const merchantId = String(req.body?.merchantId || merchantMem?.org_id || "");
   const result = await validateOrUseVoucher({
     actorId: req.actor!.id,
-    merchantId,
+    merchantId: req.body?.merchantId ? String(req.body.merchantId) : undefined,
     tokenOrCode: String(req.body?.tokenOrCode ?? req.body?.qrToken ?? ""),
     confirmUse: req.body?.confirmUse === true || req.body?.mode === "use",
   });
@@ -629,33 +625,9 @@ apiRouter.get("/culinary", requireAuth, async (req, res) => {
   });
 });
 
-apiRouter.post("/culinary/staff", requireAuth, async (req, res) => {
-  if (!req.actor!.culinary_donor_id || req.actor!.culinary_role !== "owner") {
-    throw new DomainError("FORBIDDEN", "Hanya pemilik usaha kuliner yang dapat menambah staf");
-  }
-  const resAdd = await addCulinaryStaffByEmail({
-    actorId: req.actor!.id,
-    culinaryDonorId: req.actor!.culinary_donor_id,
-    email: String(req.body?.email || ""),
-  });
-  res.status(201).json({ ok: true, ...resAdd });
-});
-
-apiRouter.delete("/culinary/staff/:userId", requireAuth, async (req, res) => {
-  if (!req.actor!.culinary_donor_id || req.actor!.culinary_role !== "owner") {
-    throw new DomainError("FORBIDDEN", "Hanya pemilik usaha kuliner yang dapat menghapus staf");
-  }
-  const resRem = await removeCulinaryStaff({
-    actorId: req.actor!.id,
-    culinaryDonorId: req.actor!.culinary_donor_id,
-    userId: String(req.params.userId),
-  });
-  res.json({ ok: true, ...resRem });
-});
-
 apiRouter.get("/collector/tasks", requireAuth, async (req, res) => {
   const actor = req.actor!;
-  if (!hasOperatorRole(actor, "collector") && !hasOperatorRole(actor, "ops")) {
+  if (!isCourier(actor) && !isAdmin(actor)) {
     throw new DomainError("FORBIDDEN", "Akses khusus petugas pengumpulan atau operasional");
   }
   const tasksRes = await query(
@@ -672,40 +644,9 @@ apiRouter.get("/collector/tasks", requireAuth, async (req, res) => {
      WHERE d.collector_id = $1 OR ($2 = true AND d.collector_id IS NOT NULL)
      ORDER BY CASE WHEN d.status IN ('assigned','en_route','awaiting_approval') THEN 0 ELSE 1 END,
               s.starts_at ASC`,
-    [actor.id, hasOperatorRole(actor, "ops")]
+    [actor.id, isAdmin(actor)]
   );
   res.json({ tasks: tasksRes.rows });
-});
-
-apiRouter.get("/merchant/overview", requireAuth, async (req, res) => {
-  const merchantMem = req.actor!.memberships.find((m) => m.org_kind === "merchant" && m.org_active);
-  if (!merchantMem) {
-    throw new DomainError("FORBIDDEN", "Akses khusus merchant mitra aktif");
-  }
-  const [offersRes, vouchersRes, settleRes] = await Promise.all([
-    query(`SELECT * FROM offer WHERE merchant_id = $1 ORDER BY active DESC, title ASC`, [merchantMem.org_id]),
-    query(
-      `SELECT v.id, v.status, v.points_cost, v.reimbursement, v.created_at, v.used_at, o.title
-       FROM voucher v JOIN offer o ON o.id = v.offer_id
-       WHERE o.merchant_id = $1 ORDER BY v.created_at DESC LIMIT 30`,
-      [merchantMem.org_id]
-    ),
-    query(
-      `SELECT ms.*, COALESCE(SUM(si.amount), 0)::numeric AS total_idr
-       FROM merchant_settlement ms
-       LEFT JOIN settlement_item si ON si.settlement_id = ms.id
-       WHERE ms.merchant_id = $1
-       GROUP BY ms.id
-       ORDER BY ms.period_end DESC`,
-      [merchantMem.org_id]
-    ),
-  ]);
-  res.json({
-    merchant: merchantMem,
-    offers: offersRes.rows,
-    vouchers: vouchersRes.rows,
-    settlements: settleRes.rows,
-  });
 });
 
 apiRouter.post("/merchant/settlements/:id/pay", requireAuth, async (req, res) => {
@@ -720,7 +661,7 @@ apiRouter.post("/merchant/settlements/:id/pay", requireAuth, async (req, res) =>
 apiRouter.get("/facility/batches", requireAuth, async (req, res) => {
   const actor = req.actor!;
   const procMem = actor.memberships.find((m) => m.org_kind === "processor" && m.org_active);
-  const isOps = hasOperatorRole(actor, "ops");
+  const isOps = isAdmin(actor);
   if (!procMem && !isOps) {
     throw new DomainError("FORBIDDEN", "Akses khusus fasilitas pengolah atau operasional");
   }
@@ -802,9 +743,9 @@ apiRouter.post("/shipments/:id/receive", requireAuth, async (req, res) => {
 
 apiRouter.get("/ops/overview", requireAuth, async (req, res) => {
   const actor = req.actor!;
-  const canOps = hasOperatorRole(actor, "ops");
-  const canFinance = hasOperatorRole(actor, "finance");
-  const canReviewer = hasOperatorRole(actor, "reviewer");
+  const canOps = isAdmin(actor);
+  const canFinance = isAdmin(actor);
+  const canReviewer = isAdmin(actor);
   if (!canOps && !canFinance && !canReviewer) {
     throw new DomainError("FORBIDDEN", "Akses khusus Operasional, Keuangan, atau Penelaah");
   }
@@ -1003,12 +944,8 @@ apiRouter.post("/ops/badges/:id/revoke", requireAuth, async (req, res) => {
 
 apiRouter.get("/export", requireAuth, async (req, res) => {
   const actor = req.actor!;
-  if (
-    !hasOperatorRole(actor, "ops") &&
-    !hasOperatorRole(actor, "finance") &&
-    !hasOperatorRole(actor, "reviewer")
-  ) {
-    throw new DomainError("FORBIDDEN", "Hanya operator, keuangan, atau penelaah yang dapat mengekspor laporan");
+  if (!isAdmin(actor)) {
+    throw new DomainError("FORBIDDEN", "Hanya Admin yang dapat mengekspor laporan");
   }
   const format = req.query.format === "csv" ? "csv" : "json";
   const [batchesRes, walletsRes] = await Promise.all([
