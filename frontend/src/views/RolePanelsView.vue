@@ -15,8 +15,6 @@ const msg = ref("");
 const err = ref("");
 const data = ref<any>(null);
 
-const qrInput = ref("");
-const staffEmail = ref("");
 const profileName = ref(auth.actor?.display_name || "");
 const inspectMap = ref<Record<string, { offered: number; accepted: number }>>({});
 const assignMap = ref<Record<string, string>>({});
@@ -33,8 +31,6 @@ async function loadPanel() {
       }
     } else if (panelType.value === "usaha") {
       data.value = await apiFetch("/culinary");
-    } else if (panelType.value === "merchant") {
-      data.value = await apiFetch("/merchant/overview");
     } else if (panelType.value === "fasilitas") {
       data.value = await apiFetch("/facility/batches");
     } else if (panelType.value === "operasional") {
@@ -129,25 +125,30 @@ watch(panelType, loadPanel);
         <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="canned-food" :size="30" /></div>
         <div>
           <h1 class="text-2xl font-extrabold text-[#1E3526]">{{ data.organization?.org_name }}</h1>
-          <p class="text-xs text-slate-600">Kelola staf dapur, saldo usaha, dan status Green Badge.</p>
+          <p class="text-xs text-slate-600">Profil usaha, saldo usaha, dan status Green Merchant Badge.</p>
         </div>
       </div>
       <div class="grid gap-5 lg:grid-cols-2">
         <div class="wise-card rounded-[28px] p-6">
-          <h2 class="text-base font-extrabold text-[#1E3526] mb-3">Anggota Tim Dapur</h2>
-          <div class="space-y-2 mb-4">
-            <div v-for="s in data.staff" :key="s.user_id" class="flex items-center justify-between rounded-2xl bg-[#FAF3DD] border border-slate-100 px-4 py-2.5 text-xs">
-              <div>
-                <div class="font-bold text-[#1E3526]">{{ s.display_name }}</div>
-                <div class="text-slate-500">{{ s.email }}</div>
-              </div>
-              <span class="rounded-full bg-[#C8D5B9] px-2.5 py-0.5 font-extrabold uppercase text-[#1E3526]">{{ s.role }}</span>
+          <h2 class="text-base font-extrabold text-[#1E3526] mb-3">Profil Usaha</h2>
+          <dl class="grid grid-cols-2 gap-3 text-xs">
+            <div class="rounded-2xl bg-[#FAF3DD] border border-slate-100 px-4 py-2.5">
+              <dt class="text-slate-500">Nama usaha</dt>
+              <dd class="font-bold text-[#1E3526]">{{ data.organization?.org_name }}</dd>
             </div>
-          </div>
-          <form v-if="data.role === 'owner'" @submit.prevent="runAction(() => apiFetch('/culinary/staff', { method: 'POST', body: JSON.stringify({ email: staffEmail }) }), 'Staf dapur berhasil ditambahkan!'); staffEmail = ''" class="flex gap-2">
-            <input v-model="staffEmail" type="email" required placeholder="Email akun staf..." class="flex-1 rounded-2xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-[#1E3526]" />
-            <button class="btn-lime px-4 py-2 text-xs cursor-pointer">Tambah Staf</button>
-          </form>
+            <div class="rounded-2xl bg-[#FAF3DD] border border-slate-100 px-4 py-2.5">
+              <dt class="text-slate-500">Verifikasi</dt>
+              <dd class="font-bold text-[#1E3526]">{{ data.organization?.org_verified_at ? "Terverifikasi" : "Menunggu verifikasi" }}</dd>
+            </div>
+            <div class="rounded-2xl bg-[#FAF3DD] border border-slate-100 px-4 py-2.5">
+              <dt class="text-slate-500">Saldo usaha</dt>
+              <dd class="font-bold text-[#1E3526]">Rp {{ Number(data.wallet?.available_idr || 0).toLocaleString("id-ID") }}</dd>
+            </div>
+            <div class="rounded-2xl bg-[#FAF3DD] border border-slate-100 px-4 py-2.5">
+              <dt class="text-slate-500">Total setoran</dt>
+              <dd class="font-bold text-[#1E3526]">{{ data.deposits?.length || 0 }} kali</dd>
+            </div>
+          </dl>
         </div>
         <div class="wise-card rounded-[28px] p-6">
           <h2 class="text-base font-extrabold text-[#1E3526] mb-2">Status Green Badge Publik</h2>
@@ -155,40 +156,6 @@ watch(panelType, loadPanel);
             Kode Publik: <code class="font-mono">{{ data.badge.public_code }}</code> · Berlaku hingga {{ new Date(data.badge.valid_until).toLocaleDateString("id-ID") }}
           </p>
           <p v-else class="text-xs text-slate-500">Belum ada Green Badge aktif. Lanjutkan setoran rutin agar otomatis dievaluasi.</p>
-        </div>
-      </div>
-    </template>
-
-    <!-- PANEL MERCHANT -->
-    <template v-else-if="panelType === 'merchant' && data">
-      <div class="mb-6 flex items-center gap-3">
-        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="groceries" :size="30" /></div>
-        <div>
-          <h1 class="text-2xl font-extrabold text-[#1E3526]">Panel Merchant · {{ data.merchant?.org_name }}</h1>
-          <p class="text-xs text-slate-600">Validasi token QR pelanggan di kasir & pantau promo aktif.</p>
-        </div>
-      </div>
-      <div class="grid gap-5 lg:grid-cols-2">
-        <div class="wise-card rounded-[28px] p-6 space-y-3">
-          <h2 class="text-base font-extrabold text-[#1E3526]">Validasi & Gunakan Voucher QR</h2>
-          <input v-model="qrInput" placeholder="Tempel token QR voucher (v1.uuid.sig)..." class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-mono text-[#1E3526]" />
-          <div class="flex gap-2">
-            <button @click="runAction(() => apiFetch('/vouchers/validate', { method: 'POST', body: JSON.stringify({ tokenOrCode: qrInput, confirmUse: false }) }), 'Voucher VALID dan siap dipakai!')" class="btn-forest px-4 py-2 text-xs cursor-pointer">
-              Cek Validitas
-            </button>
-            <button @click="runAction(() => apiFetch('/vouchers/validate', { method: 'POST', body: JSON.stringify({ tokenOrCode: qrInput, confirmUse: true }) }), 'Voucher berhasil ditandai TERPAKAI!')" class="btn-lime px-4 py-2 text-xs cursor-pointer">
-              Konfirmasi Pakai
-            </button>
-          </div>
-        </div>
-        <div class="wise-card rounded-[28px] p-6">
-          <h2 class="text-base font-extrabold text-[#1E3526] mb-3">Daftar Promo Anda</h2>
-          <div class="space-y-2">
-            <div v-for="o in data.offers" :key="o.id" class="flex items-center justify-between rounded-2xl bg-[#FAF3DD] border border-slate-100 px-4 py-2.5 text-xs">
-              <span class="font-bold text-[#1E3526]">{{ o.title }}</span>
-              <span class="font-mono font-bold text-[#1E3526]">{{ o.price_points }} pts · Stok {{ o.remaining }}</span>
-            </div>
-          </div>
         </div>
       </div>
     </template>

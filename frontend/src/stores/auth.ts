@@ -23,9 +23,25 @@ export interface ActorProfile {
   memberships: ActorMembership[];
 }
 
+/** Lima peran produk; logika sama dengan backend/src/lib/roles.ts. */
+export type ProductRole = "admin" | "courier" | "umkm" | "facility" | "household";
+
+export function productRolesOf(p: ActorProfile | null): ProductRole[] {
+  if (!p) return [];
+  const op = (roles: string[]) =>
+    p.memberships.some((m) => m.org_kind === "operator" && m.org_active && roles.includes(m.role));
+  const roles: ProductRole[] = [];
+  if (op(["ops", "finance", "reviewer"])) roles.push("admin");
+  if (op(["collector"])) roles.push("courier");
+  if (p.culinary_donor_id && p.culinary_role === "owner") roles.push("umkm");
+  if (p.memberships.some((m) => m.org_kind === "processor" && m.org_active)) roles.push("facility");
+  if (p.personal_donor_id || roles.length === 0) roles.push("household");
+  return roles;
+}
+
 export interface DemoAccount {
   roleLabel: string;
-  roleKey: string;
+  roleKey: ProductRole;
   displayName: string;
   email: string;
   password: string;
@@ -41,12 +57,8 @@ export const useAuthStore = defineStore("auth", () => {
 
   const isAuthenticated = computed(() => Boolean(actor.value));
 
-  const hasRole = (kind: ActorMembership["org_kind"], role?: ActorMembership["role"]) => {
-    if (!actor.value) return false;
-    return actor.value.memberships.some(
-      (m) => m.org_active && m.org_kind === kind && (!role || m.role === role)
-    );
-  };
+  const roles = computed(() => productRolesOf(actor.value));
+  const is = (role: ProductRole) => roles.value.includes(role);
 
   async function fetchMe() {
     loading.value = true;
@@ -89,7 +101,7 @@ export const useAuthStore = defineStore("auth", () => {
     displayName: string;
     email: string;
     password: string;
-    accountType: "household" | "culinary" | "merchant" | "processor";
+    accountType: "household" | "umkm" | "facility";
     orgName?: string;
   }) {
     const res = await apiFetch<{ ok: boolean; token: string }>("/auth/register", {
@@ -116,7 +128,8 @@ export const useAuthStore = defineStore("auth", () => {
     initialized,
     demoAccounts,
     isAuthenticated,
-    hasRole,
+    roles,
+    is,
     fetchMe,
     fetchDemoAccounts,
     seedDemo,

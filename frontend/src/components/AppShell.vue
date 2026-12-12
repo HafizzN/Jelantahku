@@ -13,7 +13,6 @@ import {
   Trophy,
   UtensilsCrossed,
   Truck,
-  Store,
   Factory,
   Sliders,
   UserRound,
@@ -52,21 +51,10 @@ const railItems = computed<RailItem[]>(() => {
     { label: "Katalog poin", to: "/katalog", icon: ShoppingBag },
     { label: "Peringkat", to: "/leaderboard", icon: Trophy },
   ];
-  if (auth.actor?.culinary_donor_id) items.push({ label: "Usaha & Badge", to: "/usaha", icon: UtensilsCrossed });
-  if (auth.hasRole("operator", "collector") || auth.hasRole("operator", "ops")) {
-    items.push({ label: "Tugas petugas", to: "/petugas", icon: Truck });
-  }
-  if (auth.hasRole("merchant")) items.push({ label: "Merchant", to: "/merchant", icon: Store });
-  if (auth.hasRole("processor") || auth.hasRole("operator", "ops")) {
-    items.push({ label: "Fasilitas", to: "/fasilitas", icon: Factory });
-  }
-  if (
-    auth.hasRole("operator", "ops") ||
-    auth.hasRole("operator", "finance") ||
-    auth.hasRole("operator", "reviewer")
-  ) {
-    items.push({ label: "Operasional", to: "/operasional", icon: Sliders });
-  }
+  if (auth.is("umkm")) items.push({ label: "Usaha & Badge", to: "/usaha", icon: UtensilsCrossed });
+  if (auth.is("courier")) items.push({ label: "Tugas kurir", to: "/kurir", icon: Truck });
+  if (auth.is("facility")) items.push({ label: "Fasilitas", to: "/fasilitas", icon: Factory });
+  if (auth.is("admin")) items.push({ label: "Admin", to: "/admin", icon: Sliders });
   return items;
 });
 
