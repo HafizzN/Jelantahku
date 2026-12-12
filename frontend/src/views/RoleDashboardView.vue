@@ -52,9 +52,8 @@ function switchTank(delta: number) {
 }
 
 const roleKey = computed(() => dashboard.value?.activeRole?.key || "household");
-const isDonorRole = computed(() => ["household", "culinary_owner", "culinary_staff"].includes(roleKey.value));
-const isCollectorRole = computed(() => roleKey.value === "collector");
-const isMerchantRole = computed(() => roleKey.value === "merchant");
+const isDonorRole = computed(() => ["household", "umkm"].includes(roleKey.value));
+const isCollectorRole = computed(() => roleKey.value === "courier");
 
 const firstName = computed(() => String(auth.actor?.display_name || "Pengguna").split(" ")[0]);
 
@@ -81,10 +80,10 @@ function formatKpiText(kpi: any) {
 }
 
 const reportRoute = computed(() => {
-  if (isCollectorRole.value) return "/petugas";
-  if (isMerchantRole.value) return "/merchant";
+  if (isCollectorRole.value) return "/kurir";
+  if (roleKey.value === "facility") return "/fasilitas";
   if (isDonorRole.value) return "/dompet";
-  return "/operasional";
+  return "/admin";
 });
 
 const chartMode = ref<"hourly" | "monthly">("hourly");
@@ -155,7 +154,7 @@ const fallbackLogs = [
     detail: "± 6 L · Menunggu ukur",
     done: false,
     icon: "/icons/old-people.png",
-    to: "/petugas",
+    to: "/kurir",
   },
 ];
 

@@ -7,7 +7,7 @@ import WalletView from "../views/WalletView.vue";
 import CatalogView from "../views/CatalogView.vue";
 import LeaderboardView from "../views/LeaderboardView.vue";
 import RolePanelsView from "../views/RolePanelsView.vue";
-import { useAuthStore } from "../stores/auth";
+import { ProductRole, useAuthStore } from "../stores/auth";
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -20,11 +20,13 @@ export const router = createRouter({
     { path: "/dompet", name: "wallet", component: WalletView, meta: { requiresAuth: true } },
     { path: "/katalog", name: "catalog", component: CatalogView },
     { path: "/leaderboard", name: "leaderboard", component: LeaderboardView },
-    { path: "/usaha", name: "culinary", component: RolePanelsView, meta: { requiresAuth: true, panel: "usaha" } },
-    { path: "/petugas", name: "collector", component: RolePanelsView, meta: { requiresAuth: true, panel: "petugas" } },
-    { path: "/merchant", name: "merchant", component: RolePanelsView, meta: { requiresAuth: true, panel: "merchant" } },
-    { path: "/fasilitas", name: "facility", component: RolePanelsView, meta: { requiresAuth: true, panel: "fasilitas" } },
-    { path: "/operasional", name: "ops", component: RolePanelsView, meta: { requiresAuth: true, panel: "operasional" } },
+    { path: "/usaha", name: "culinary", component: RolePanelsView, meta: { requiresAuth: true, panel: "usaha", role: "umkm" } },
+    { path: "/kurir", name: "courier", component: RolePanelsView, meta: { requiresAuth: true, panel: "petugas", role: "courier" } },
+    { path: "/fasilitas", name: "facility", component: RolePanelsView, meta: { requiresAuth: true, panel: "fasilitas", role: "facility" } },
+    { path: "/admin", name: "admin", component: RolePanelsView, meta: { requiresAuth: true, panel: "operasional", role: "admin" } },
+    { path: "/petugas", redirect: "/kurir" },
+    { path: "/operasional", redirect: "/admin" },
+    { path: "/merchant", redirect: { path: "/admin", query: { tab: "voucher" } } },
     { path: "/akun", name: "account", component: RolePanelsView, meta: { requiresAuth: true, panel: "akun" } },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],
@@ -40,5 +42,9 @@ router.beforeEach(async (to) => {
   }
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return { name: "login" };
+  }
+  const role = to.meta.role as ProductRole | undefined;
+  if (role && !auth.is(role)) {
+    return { name: "dashboard" };
   }
 });

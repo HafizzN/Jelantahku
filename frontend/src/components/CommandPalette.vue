@@ -50,20 +50,17 @@ const allItems = computed<PaletteItem[]>(() => {
     { id: "dompet", label: "Dompet & Voucher QR", subtitle: "Saldo rupiah, payout & kode QR", iconName: "economy", run: () => router.push("/dompet") },
   ];
 
-  if (auth.actor?.culinary_donor_id) {
-    authed.push({ id: "usaha", label: "Panel Usaha UMKM Kuliner", subtitle: "Staf dapur & status Green Badge", iconName: "canned-food", run: () => router.push("/usaha") });
+  if (auth.is("umkm")) {
+    authed.push({ id: "usaha", label: "Panel Usaha UMKM", subtitle: "Profil usaha & status Green Badge", iconName: "canned-food", run: () => router.push("/usaha") });
   }
-  if (auth.hasRole("operator", "collector") || auth.hasRole("operator", "ops")) {
-    authed.push({ id: "petugas", label: "Panel Petugas Lapangan", subtitle: "Tugas jemput & pengukuran volumetrik", iconName: "refugees", run: () => router.push("/petugas") });
+  if (auth.is("courier")) {
+    authed.push({ id: "kurir", label: "Tugas Kurir", subtitle: "Antrean jemput & validasi lapangan", iconName: "refugees", run: () => router.push("/kurir") });
   }
-  if (auth.hasRole("merchant")) {
-    authed.push({ id: "merchant", label: "Panel Merchant Mitra", subtitle: "Validasi QR voucher di kasir", iconName: "groceries", run: () => router.push("/merchant") });
-  }
-  if (auth.hasRole("processor") || auth.hasRole("operator", "ops")) {
+  if (auth.is("facility")) {
     authed.push({ id: "fasilitas", label: "Panel Fasilitas Biofuel", subtitle: "Konfirmasi batch UCO & tanda terima", iconName: "environment", run: () => router.push("/fasilitas") });
   }
-  if (auth.hasRole("operator", "ops") || auth.hasRole("operator", "finance") || auth.hasRole("operator", "reviewer")) {
-    authed.push({ id: "ops", label: "Panel Operasional & Keuangan", subtitle: "Penugasan petugas, payout & laporan CSV", iconName: "event", run: () => router.push("/operasional") });
+  if (auth.is("admin")) {
+    authed.push({ id: "admin", label: "Panel Admin", subtitle: "Setoran, penarikan, voucher, pengaturan & data master", iconName: "event", run: () => router.push("/admin") });
   }
   authed.push({ id: "akun", label: "Profil Akun Saya", subtitle: "Ubah nama tampilan & info akun", iconName: "user", run: () => router.push("/akun") });
 
