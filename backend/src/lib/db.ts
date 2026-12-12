@@ -21,6 +21,7 @@ const SCHEMA_VERSION = "v2-express-neon";
 const MIGRATIONS = [
   { file: "JelantahKu_PostgreSQL.sql", probe: "jelantahku.account" },
   { file: "JelantahKu_Auth.sql", probe: "jelantahku.credential" },
+  { file: "JelantahKu_Settings.sql", probe: "jelantahku.app_setting" },
 ];
 
 let pgliteInstance: PGlite | undefined;
