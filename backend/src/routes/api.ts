@@ -94,33 +94,50 @@ const LEADERBOARD_TIERS = [
   { key: "champion", label: "Juara Biofuel", icon: "🏆", min_l: 50 },
 ] as const;
 
-apiRouter.get("/leaderboard", async (_req, res) => {
-  // Hanya penyetor yang sudah punya liter terkredit; akun staf tanpa setoran tidak ikut.
+apiRouter.get("/leaderboard", async (req, res) => {
+  const period = req.query.period === "30d" ? "30d" : "all";
+  const days = period === "30d" ? 30 : null;
+  // Waktu kredit = saat inspeksi disetujui. prev_l = posisi 7 hari lalu (jendela yang sama digeser 7 hari).
   const lbRes = await query(
     `SELECT d.id AS donor_id,
             COALESCE(o.name, a.display_name) AS name,
             CASE WHEN d.culinary_org_id IS NOT NULL THEN 'culinary' ELSE 'household' END AS kind,
-            COUNT(dep.id) FILTER (WHERE dep.status = 'credited')::int AS credited_visits,
-            COALESCE(SUM(i.accepted_l) FILTER (WHERE dep.status = 'credited'), 0)::numeric AS total_l,
-            COALESCE(wb.available_points, 0)::int AS points
+            COUNT(dep.id) FILTER (WHERE cr.ok AND ($1::int IS NULL OR cr.at >= now() - make_interval(days => $1::int)))::int AS credited_visits,
+            COALESCE(SUM(i.accepted_l) FILTER (WHERE cr.ok AND ($1::int IS NULL OR cr.at >= now() - make_interval(days => $1::int))), 0)::numeric AS total_l,
+            COALESCE(SUM(i.accepted_l) FILTER (WHERE cr.ok AND cr.at < now() - interval '7 days'
+                     AND ($1::int IS NULL OR cr.at >= now() - make_interval(days => $1::int + 7))), 0)::numeric AS prev_l,
+            COALESCE(SUM(i.accepted_l) FILTER (WHERE cr.ok AND cr.at >= now() - interval '7 days'), 0)::numeric AS gain_7d,
+            COALESCE(SUM(i.accepted_l) FILTER (WHERE cr.ok), 0)::numeric AS lifetime_l,
+            COALESCE(MAX(wb.available_points), 0)::int AS points
      FROM donor d
      LEFT JOIN organization o ON o.id = d.culinary_org_id
      LEFT JOIN account a ON a.id = d.person_id
      LEFT JOIN deposit dep ON dep.donor_id = d.id
      LEFT JOIN inspection i ON i.deposit_id = dep.id
+     LEFT JOIN LATERAL (
+       SELECT dep.status = 'credited' AS ok, COALESCE(i.approved_at, i.measured_at, dep.created_at) AS at
+     ) cr ON true
      LEFT JOIN wallet_balance wb ON wb.donor_id = d.id
      WHERE COALESCE(a.disabled, false) = false
-     GROUP BY d.id, o.name, a.display_name, wb.available_points
-     HAVING COALESCE(SUM(i.accepted_l) FILTER (WHERE dep.status = 'credited'), 0) > 0
-     ORDER BY total_l DESC, credited_visits DESC, name ASC
-     LIMIT 50`
+     GROUP BY d.id, o.name, a.display_name`,
+    [days]
   );
 
-  const items = lbRes.rows.map((r, idx) => {
-    const totalL = Number(Number(r.total_l || 0).toFixed(2));
-    const tierIdx = LEADERBOARD_TIERS.reduce((acc, t, i) => (totalL >= t.min_l ? i : acc), 0);
+  const num = (v: unknown) => Number(Number(v || 0).toFixed(2));
+  const byL = (key: "total_l" | "prev_l") =>
+    lbRes.rows
+      .filter((r) => num(r[key]) > 0)
+      .sort((x, y) => num(y[key]) - num(x[key]) || Number(y.credited_visits) - Number(x.credited_visits) || String(x.name).localeCompare(String(y.name)));
+  const prevRank = new Map(byL("prev_l").map((r, i) => [r.donor_id, i + 1]));
+
+  const items = byL("total_l").slice(0, 50).map((r, idx) => {
+    const totalL = num(r.total_l);
+    // Tingkat adalah pencapaian seumur akun, tidak ikut periode yang dipilih.
+    const lifetimeL = num(r.lifetime_l);
+    const tierIdx = LEADERBOARD_TIERS.reduce((acc, t, i) => (lifetimeL >= t.min_l ? i : acc), 0);
     const tier = LEADERBOARD_TIERS[tierIdx];
     const next = LEADERBOARD_TIERS[tierIdx + 1];
+    const before = prevRank.get(r.donor_id);
     return {
       rank: idx + 1,
       donor_id: r.donor_id,
@@ -128,6 +145,10 @@ apiRouter.get("/leaderboard", async (_req, res) => {
       kind: r.kind,
       credited_visits: Number(r.credited_visits || 0),
       total_l: totalL,
+      lifetime_l: lifetimeL,
+      gain_7d: num(r.gain_7d),
+      /** positif = naik; null = baru masuk papan dalam 7 hari terakhir */
+      rank_change: before === undefined ? null : before - (idx + 1),
       water_saved_l: Math.round(totalL * 1000),
       co2_saved_kg: Number((totalL * 2.52).toFixed(1)),
       points: Number(r.points || 0),
@@ -143,16 +164,22 @@ apiRouter.get("/leaderboard", async (_req, res) => {
   });
 
   const totalL = items.reduce((t, r) => t + r.total_l, 0);
+  const star = items.reduce<(typeof items)[number] | null>(
+    (best, r) => (r.gain_7d > 0 && (!best || r.gain_7d > best.gain_7d) ? r : best),
+    null
+  );
   res.json({
     updated_at: new Date().toISOString(),
     leaderboard: items,
     tiers: LEADERBOARD_TIERS,
     summary: {
+      period,
       participants: items.length,
       total_l: Number(totalL.toFixed(2)),
       deposits: items.reduce((t, r) => t + r.credited_visits, 0),
       co2_saved_kg: Number((totalL * 2.52).toFixed(1)),
       water_saved_l: Math.round(totalL * 1000),
+      star: star && { donor_id: star.donor_id, name: star.name, kind: star.kind, gain_7d: star.gain_7d, rank: star.rank },
     },
   });
 });
