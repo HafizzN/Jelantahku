@@ -145,6 +145,7 @@ function normalizeBadgeRule(params: {
 export async function createZone(params: {
   actorId: string;
   name: string;
+  address?: string | null;
   active?: boolean;
 }) {
   const name = params.name.trim();
@@ -158,8 +159,8 @@ export async function createZone(params: {
       throw new DomainError("DUPLICATE_ZONE", "Nama wilayah sudah terdaftar");
     }
     const res = await client.query(
-      `INSERT INTO zone (name, active) VALUES ($1, $2) RETURNING *`,
-      [name, params.active ?? true]
+      `INSERT INTO zone (name, address, active) VALUES ($1, $2, $3) RETURNING *`,
+      [name, params.address?.trim() || null, params.active ?? true]
     );
     return res.rows[0];
   });
@@ -169,6 +170,7 @@ export async function updateZone(params: {
   actorId: string;
   zoneId: string;
   name: string;
+  address?: string | null;
   active: boolean;
 }) {
   const name = params.name.trim();
@@ -178,8 +180,8 @@ export async function updateZone(params: {
   return withTransaction(async (client) => {
     await requireOps(client, params.actorId);
     const res = await client.query(
-      `UPDATE zone SET name = $2, active = $3 WHERE id = $1 RETURNING *`,
-      [params.zoneId, name, params.active]
+      `UPDATE zone SET name = $2, active = $3, address = COALESCE($4, address) WHERE id = $1 RETURNING *`,
+      [params.zoneId, name, params.active, params.address === undefined ? null : params.address?.trim() || ""]
     );
     if (res.rowCount === 0) {
       throw new DomainError("NOT_FOUND", "Wilayah tidak ditemukan");
