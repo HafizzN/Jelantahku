@@ -57,11 +57,11 @@ const allItems = computed<PaletteItem[]>(() => {
   if (auth.is("umkm")) {
     authed.push({ id: "usaha", label: "Panel Usaha UMKM", subtitle: "Profil usaha & status Green Badge", iconName: "canned-food", run: () => router.push("/usaha") });
   }
-  if (auth.is("courier")) {
+  if (auth.is("courier") || auth.is("admin")) {
     authed.push({ id: "kurir", label: "Tugas Kurir", subtitle: "Antrean jemput & validasi lapangan", iconName: "refugees", run: () => router.push("/kurir") });
   }
-  if (auth.is("facility")) {
-    authed.push({ id: "fasilitas", label: "Panel Fasilitas Biofuel", subtitle: "Konfirmasi batch UCO & tanda terima", iconName: "environment", run: () => router.push("/fasilitas") });
+  if (auth.is("facility") || auth.is("admin")) {
+    authed.push({ id: "fasilitas", label: "Panel Fasilitas Biofuel", subtitle: "Tanki penampungan, batch UCO & tanda terima", iconName: "environment", run: () => router.push("/fasilitas") });
   }
   if (auth.is("admin")) {
     authed.push({ id: "admin", label: "Panel Admin", subtitle: "Setoran, penarikan, voucher, pengaturan & data master", iconName: "event", run: () => router.push("/admin") });
