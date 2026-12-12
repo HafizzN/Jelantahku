@@ -3,6 +3,7 @@ import {
   getMarginSimulation,
   listAllDeposits,
   listAuditEvents,
+  listPendingPayouts,
   listUsers,
   setUserDisabled,
 } from "../lib/admin";
@@ -39,6 +40,10 @@ adminRouter.put("/settings", async (req, res) => {
     }
   });
   res.json(await getBusinessSettings());
+});
+
+adminRouter.get("/payouts", async (_req, res) => {
+  res.json({ payouts: await listPendingPayouts() });
 });
 
 adminRouter.get("/deposits", async (req, res) => {
