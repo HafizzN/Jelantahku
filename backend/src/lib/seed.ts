@@ -501,6 +501,17 @@ export async function seedDummyData() {
       );
     }
 
+    // B2. Tanki penampungan fasilitas (hanya dibuat sekali)
+    const tankCheck = await client.query(`SELECT 1 FROM facility_tank WHERE processor_id = $1 LIMIT 1`, [processorOrgId]);
+    if (tankCheck.rowCount === 0) {
+      await client.query(
+        `INSERT INTO facility_tank (processor_id, name, address, capacity_l, stored_l, created_by) VALUES
+           ($1, 'Tanki Utama A', 'Kawasan Industri Bypass, Padang', 5000, 3120, $2),
+           ($1, 'Tanki Transit Teluk Bayur', 'Gudang 3 Pelabuhan Teluk Bayur, Padang', 2000, 640, $2)`,
+        [processorOrgId, accIds.facility]
+      );
+    }
+
     // C. Processor has 1 dispatched shipment batch so Ir. Hendra can receive & confirm it!
     const shipCheck = await client.query(
       `SELECT id FROM shipment WHERE processor_id = $1`,

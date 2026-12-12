@@ -35,7 +35,9 @@ export function productRolesOf(p: ActorProfile | null): ProductRole[] {
   if (op(["collector"])) roles.push("courier");
   if (p.culinary_donor_id && p.culinary_role === "owner") roles.push("umkm");
   if (p.memberships.some((m) => m.org_kind === "processor" && m.org_active)) roles.push("facility");
-  if (p.personal_donor_id || roles.length === 0) roles.push("household");
+  // Admin, kurir, dan fasilitas adalah akun staf: tidak ikut menyetor.
+  const staff = roles.some((r) => r === "admin" || r === "courier" || r === "facility");
+  if (roles.length === 0 || (p.personal_donor_id && !staff)) roles.push("household");
   return roles;
 }
 

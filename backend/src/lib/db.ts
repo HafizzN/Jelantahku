@@ -22,6 +22,7 @@ const MIGRATIONS = [
   { file: "JelantahKu_PostgreSQL.sql", probe: "jelantahku.account" },
   { file: "JelantahKu_Auth.sql", probe: "jelantahku.credential" },
   { file: "JelantahKu_Settings.sql", probe: "jelantahku.app_setting" },
+  { file: "JelantahKu_Facility.sql", probe: "jelantahku.facility_tank" },
 ];
 
 let pgliteInstance: PGlite | undefined;

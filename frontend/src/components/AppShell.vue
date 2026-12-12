@@ -64,8 +64,9 @@ const railItems = computed<RailItem[]>(() => {
       { label: "Dompet", to: "/dompet", icon: Wallet });
   }
   if (auth.is("umkm")) items.push({ label: "Usaha & Badge", to: "/usaha", icon: UtensilsCrossed });
-  if (auth.is("courier")) items.push({ label: "Tugas kurir", to: "/kurir", icon: Truck });
-  if (auth.is("facility")) items.push({ label: "Fasilitas", to: "/fasilitas", icon: Factory });
+  // Admin memegang semua peran operasional, jadi ikut melihat panel kurir & fasilitas.
+  if (auth.is("courier") || auth.is("admin")) items.push({ label: "Tugas kurir", to: "/kurir", icon: Truck });
+  if (auth.is("facility") || auth.is("admin")) items.push({ label: "Fasilitas & tanki", to: "/fasilitas", icon: Factory });
   if (auth.is("admin")) items.push({ label: "Admin", to: "/admin", icon: Sliders });
   return items;
 });

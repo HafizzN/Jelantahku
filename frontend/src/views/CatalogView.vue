@@ -15,6 +15,8 @@ import {
 } from "lucide-vue-next";
 
 const auth = useAuthStore();
+// Penukaran poin hanya untuk penyetor (rumah tangga & UMKM); akun staf tidak punya dompet.
+const canRedeem = computed(() => auth.is("household") || auth.is("umkm"));
 const ui = useUiStore();
 
 const offers = ref<any[]>([]);
@@ -87,7 +89,7 @@ async function loadData() {
     err.value = e?.message || "Gagal memuat katalog";
   }
 
-  if (auth.isAuthenticated && auth.actor?.personal_donor_id) {
+  if (canRedeem.value) {
     try {
       const w = await apiFetch<any>("/wallet");
       points.value = Number(w.balance?.available_points ?? 0);
@@ -174,7 +176,7 @@ onMounted(loadData);
       </button>
 
       <router-link
-        v-else-if="auth.isAuthenticated"
+        v-else-if="canRedeem"
         to="/dompet"
         class="active-v"
       >
@@ -252,8 +254,11 @@ onMounted(loadData);
               </div>
             </div>
 
+            <span v-if="auth.isAuthenticated && !canRedeem" class="redeem-btn ghost" title="Penukaran poin hanya untuk rumah tangga dan UMKM">
+              Khusus penyetor
+            </span>
             <button
-              v-if="auth.isAuthenticated"
+              v-else-if="auth.isAuthenticated"
               type="button"
               class="redeem-btn"
               :class="

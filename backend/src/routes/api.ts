@@ -50,7 +50,8 @@ import {
   revokeGreenBadge,
   validateOrUseVoucher,
 } from "../lib/domain";
-import { isAdmin, isCourier } from "../lib/roles";
+import { isAdmin, isCourier, isDonorRole } from "../lib/roles";
+import { createTank, deleteTank, listTanks, updateTank } from "../lib/facility";
 import { DUMMY_ACCOUNTS } from "../lib/dummy-accounts";
 import { handleChatMessage } from "../lib/chat-assistant";
 import { getRoleUsageDashboard } from "../lib/role-analytics";
@@ -473,6 +474,9 @@ apiRouter.post("/deposits/:id/reject", requireAuth, async (req, res) => {
 
 apiRouter.get("/wallet", requireAuth, async (req, res) => {
   const actor = req.actor!;
+  if (!isDonorRole(actor)) {
+    throw new DomainError("FORBIDDEN", "Dompet hanya untuk rumah tangga dan UMKM");
+  }
   const target =
     req.query.scope === "culinary" && actor.culinary_donor_id
       ? actor.culinary_donor_id
@@ -730,6 +734,35 @@ apiRouter.get("/facility/batches", requireAuth, async (req, res) => {
     [isOps ? null : procMem!.org_id]
   );
   res.json({ processor: procMem || null, batches: batchesRes.rows });
+});
+
+// Tanki penampungan milik fasilitas biofuel. Fasilitas mengelola tankinya sendiri; Admin melihat & mengelola semua.
+const tankInput = (b: any) => ({
+  name: String(b?.name || ""),
+  address: b?.address ? String(b.address) : null,
+  capacityL: Number(b?.capacityL ?? 0),
+  storedL: Number(b?.storedL ?? 0),
+  active: b?.active === undefined ? true : Boolean(b.active),
+  processorId: b?.processorId ? String(b.processorId) : undefined,
+});
+
+apiRouter.get("/facility/tanks", requireAuth, async (req, res) => {
+  res.json(await listTanks(req.actor!.id));
+});
+
+apiRouter.post("/facility/tanks", requireAuth, async (req, res) => {
+  const tank = await createTank(req.actor!.id, tankInput(req.body));
+  res.status(201).json({ ok: true, tank });
+});
+
+apiRouter.patch("/facility/tanks/:id", requireAuth, async (req, res) => {
+  const tank = await updateTank(req.actor!.id, String(req.params.id), tankInput(req.body));
+  res.json({ ok: true, tank });
+});
+
+apiRouter.delete("/facility/tanks/:id", requireAuth, async (req, res) => {
+  await deleteTank(req.actor!.id, String(req.params.id));
+  res.json({ ok: true });
 });
 
 apiRouter.post("/shipments", requireAuth, async (req, res) => {
