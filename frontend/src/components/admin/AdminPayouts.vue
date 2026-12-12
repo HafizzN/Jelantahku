@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { rupiah, send, STATUS_LABEL, tanggal, useAdminData } from "./useAdmin";
 
-const { data, error, busy, load, run } = useAdminData<any>(() => "/ops/overview");
-onMounted(load);
-
 const filter = ref<"pending" | "all">("pending");
-const payouts = computed(() =>
-  (data.value?.payouts || []).filter(
-    (p: any) => filter.value === "all" || ["held", "processing", "review"].includes(p.status)
-  )
+// "Menunggu" memakai antrean lengkap; "Semua" cukup 30 terbaru dari ringkasan ops.
+const { data, error, busy, load, run } = useAdminData<any>(() =>
+  filter.value === "pending" ? "/admin/payouts" : "/ops/overview"
 );
+onMounted(load);
+watch(filter, load);
+
+const payouts = computed(() => data.value?.payouts || []);
 
 function resolve(id: string, outcome: "processing" | "paid" | "failed") {
   const body: Record<string, string> = { outcome };

@@ -45,6 +45,12 @@ export function send(path: string, method: string, body?: unknown) {
   return apiFetch(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
 }
 
+/** Tanggal kalender WIB (YYYY-MM-DD), digeser `offsetDays` hari. */
+export function tanggalWib(offsetDays = 0) {
+  const d = new Date(Date.now() + offsetDays * 86_400_000);
+  return d.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+}
+
 export const rupiah = (n: unknown) => `Rp ${Math.round(Number(n) || 0).toLocaleString("id-ID")}`;
 export const angka = (n: unknown, d = 0) =>
   (Number(n) || 0).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });

@@ -1634,7 +1634,7 @@ export async function evaluateGreenBadgeInTx(
   const ruleRes = await client.query(
     `SELECT * FROM badge_rule
      WHERE starts_at <= (now() AT TIME ZONE 'Asia/Jakarta')::date
-     ORDER BY starts_at DESC LIMIT 1`
+     ORDER BY starts_at DESC, version DESC LIMIT 1`
   );
   if (ruleRes.rowCount === 0) {
     return {

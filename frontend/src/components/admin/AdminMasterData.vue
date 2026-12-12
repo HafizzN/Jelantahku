@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import { apiFetch } from "../../lib/api";
-import { send, useAdminData } from "./useAdmin";
+import { send, tanggal, tanggalWib, useAdminData } from "./useAdmin";
 
 const section = ref<"titik" | "reward" | "staf">("titik");
 
@@ -26,6 +26,27 @@ function toggleZone(z: any) {
   zonesData.run(
     () => send(`/ops/zones/${z.id}`, "PATCH", { name: z.name, active: !z.active }),
     z.active ? "Titik dinonaktifkan" : "Titik diaktifkan"
+  );
+}
+
+// ---- Slot penjemputan (tanpa slot, titik tidak bisa dipesan) ----
+const newSlot = reactive({ zoneId: "", date: tanggalWib(1), start: "08:00", end: "12:00", capacity: 10 });
+const zoneName = (id: string) => (zonesData.data.value?.zones || []).find((z: any) => z.id === id)?.name || "-";
+const upcomingSlots = computed(() =>
+  (zonesData.data.value?.slots || [])
+    .filter((s: any) => new Date(s.ends_at) > new Date())
+    .sort((a: any, b: any) => +new Date(a.starts_at) - +new Date(b.starts_at))
+    .slice(0, 20)
+);
+const jam = (s: string) =>
+  new Date(s).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+function addSlot() {
+  const wib = (t: string) => `${newSlot.date}T${t}:00+07:00`;
+  zonesData.run(
+    () => send("/ops/slots", "POST", {
+      zoneId: newSlot.zoneId, startsAt: wib(newSlot.start), endsAt: wib(newSlot.end), capacity: newSlot.capacity,
+    }),
+    "Slot penjemputan ditambahkan"
   );
 }
 
@@ -100,7 +121,7 @@ onMounted(() => {
     <template v-if="section === 'titik'">
       <section class="adm-card">
         <h2>Tambah titik pengumpulan</h2>
-        <p class="adm-sub">Titik baru perlu tarif di tab Pengaturan dan slot jemput sebelum bisa dipesan.</p>
+        <p class="adm-sub">Titik baru perlu tarif di tab Pengaturan dan slot jemput (di bawah) sebelum bisa dipesan.</p>
         <form class="adm-form row" @submit.prevent="addZone">
           <div class="adm-field">
             <label for="z-name">Nama titik</label>
@@ -141,6 +162,50 @@ onMounted(() => {
                   </td>
                 </template>
               </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="adm-card">
+        <h2>Slot penjemputan</h2>
+        <p class="adm-sub">Jadwal yang bisa dipilih penyetor saat memesan. Waktu dalam WIB.</p>
+        <form class="adm-form row" @submit.prevent="addSlot">
+          <div class="adm-field">
+            <label for="s-zone">Titik</label>
+            <select id="s-zone" v-model="newSlot.zoneId" required class="adm-input">
+              <option value="" disabled>Pilih titik</option>
+              <option v-for="z in (zonesData.data.value?.zones || []).filter((x: any) => x.active)" :key="z.id" :value="z.id">{{ z.name }}</option>
+            </select>
+          </div>
+          <div class="adm-field">
+            <label for="s-date">Tanggal</label>
+            <input id="s-date" v-model="newSlot.date" type="date" required class="adm-input" />
+          </div>
+          <div class="adm-field">
+            <label for="s-start">Mulai</label>
+            <input id="s-start" v-model="newSlot.start" type="time" required class="adm-input" />
+          </div>
+          <div class="adm-field">
+            <label for="s-end">Selesai</label>
+            <input id="s-end" v-model="newSlot.end" type="time" required class="adm-input" />
+          </div>
+          <div class="adm-field">
+            <label for="s-cap">Kapasitas</label>
+            <input id="s-cap" v-model.number="newSlot.capacity" type="number" min="1" required class="adm-input" />
+          </div>
+          <div><button class="btn-lime adm-btn" :disabled="zonesData.busy.value">Tambah slot</button></div>
+        </form>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>Titik</th><th>Tanggal</th><th>Jam</th><th>Kapasitas</th></tr></thead>
+            <tbody>
+              <tr v-for="sl in upcomingSlots" :key="sl.id">
+                <td><b>{{ zoneName(sl.zone_id) }}</b></td>
+                <td>{{ tanggal(sl.starts_at) }}</td>
+                <td>{{ jam(sl.starts_at) }}–{{ jam(sl.ends_at) }}</td>
+                <td>{{ sl.capacity }}</td>
+              </tr>
+              <tr v-if="!upcomingSlots.length"><td colspan="4" class="adm-empty">Belum ada slot mendatang.</td></tr>
             </tbody>
           </table>
         </div>

@@ -723,7 +723,7 @@ onBeforeUnmount(() => {
       </section>
 
       <div class="m-cta">
-        <router-link to="/setor/baru" class="m-btn-primary"><Plus class="h-4 w-4" /> Setor</router-link>
+        <router-link v-if="isDonorRole" to="/setor/baru" class="m-btn-primary"><Plus class="h-4 w-4" /> Setor</router-link>
         <router-link :to="reportRoute" class="m-btn-ghost">Laporan</router-link>
       </div>
     </div>

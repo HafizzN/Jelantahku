@@ -17,8 +17,8 @@ export const router = createRouter({
     { path: "/masuk", name: "login", component: LoginView },
     { path: "/daftar", redirect: "/masuk" },
     { path: "/dashboard", name: "dashboard", component: RoleDashboardView, meta: { requiresAuth: true } },
-    { path: "/setor/baru", name: "deposit-new", component: DepositNewView, meta: { requiresAuth: true } },
-    { path: "/dompet", name: "wallet", component: WalletView, meta: { requiresAuth: true } },
+    { path: "/setor/baru", name: "deposit-new", component: DepositNewView, meta: { requiresAuth: true, role: ["household", "umkm"] } },
+    { path: "/dompet", name: "wallet", component: WalletView, meta: { requiresAuth: true, role: ["household", "umkm"] } },
     { path: "/katalog", name: "catalog", component: CatalogView },
     { path: "/leaderboard", name: "leaderboard", component: LeaderboardView },
     { path: "/usaha", name: "culinary", component: RolePanelsView, meta: { requiresAuth: true, panel: "usaha", role: "umkm" } },
@@ -44,8 +44,9 @@ router.beforeEach(async (to) => {
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return { name: "login" };
   }
-  const role = to.meta.role as ProductRole | undefined;
-  if (role && !auth.is(role)) {
+  const role = to.meta.role as ProductRole | ProductRole[] | undefined;
+  const allowed = role === undefined ? [] : Array.isArray(role) ? role : [role];
+  if (allowed.length && !allowed.some((r) => auth.is(r))) {
     return { name: "dashboard" };
   }
 });

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { onMounted, reactive, watch } from "vue";
 import { Info } from "lucide-vue-next";
-import { rupiah, send, useAdminData } from "./useAdmin";
+import { rupiah, send, tanggalWib, useAdminData } from "./useAdmin";
 
 interface Settings {
   minPayoutIdr: number;
   factoryPricePerL: number;
-  rates: { rateId: string; zoneId: string; zoneName: string; zoneActive: boolean; cashPerL: number; pointsPerL: number; minL: number; startsAt: string }[];
+  rates: { rateId: string | null; zoneId: string; zoneName: string; zoneActive: boolean; cashPerL: number | null; pointsPerL: number | null; minL: number | null; startsAt: string | null }[];
   badgeRule: { version: string; windowDays: number; minVisits: number; minL: number } | null;
   impact: { water: number | null; carbon: { pathway: string; factor: number }[] };
 }
@@ -15,7 +15,7 @@ const { data, error, busy, load, run } = useAdminData<Settings>(() => "/admin/se
 onMounted(load);
 
 const money = reactive({ minPayoutIdr: 0, factoryPricePerL: 0 });
-const rates = reactive<Record<string, { cashPerL: number; pointsPerL: number; minL: number }>>({});
+const rates = reactive<Record<string, { cashPerL: number | null; pointsPerL: number | null; minL: number | null }>>({});
 const badge = reactive({ windowDays: 90, minVisits: 3, minL: 30 });
 const impact = reactive({ water: 0, biodiesel: 0 });
 
@@ -23,14 +23,13 @@ watch(data, (d) => {
   if (!d) return;
   money.minPayoutIdr = d.minPayoutIdr;
   money.factoryPricePerL = d.factoryPricePerL;
-  for (const r of d.rates) rates[r.zoneId] = { cashPerL: r.cashPerL, pointsPerL: r.pointsPerL, minL: r.minL };
+  for (const r of d.rates) rates[r.zoneId] = { cashPerL: r.cashPerL, pointsPerL: r.pointsPerL, minL: r.minL ?? 2 };
   if (d.badgeRule) Object.assign(badge, { windowDays: d.badgeRule.windowDays, minVisits: d.badgeRule.minVisits, minL: d.badgeRule.minL });
   impact.water = d.impact.water ?? 0;
   impact.biodiesel = d.impact.carbon.find((c) => c.pathway === "biodiesel")?.factor ?? 0;
 });
 
 const stamp = () => new Date().toISOString().replace(/\D/g, "").slice(0, 14);
-const today = () => new Date().toISOString().slice(0, 10);
 
 function saveMoney() {
   run(() => send("/admin/settings", "PUT", { ...money }), "Pengaturan keuangan disimpan");
@@ -38,6 +37,10 @@ function saveMoney() {
 
 function saveRate(zoneId: string) {
   const r = rates[zoneId];
+  if (!r.cashPerL || !r.pointsPerL || !r.minL) {
+    window.alert("Isi harga beli, Green Points, dan minimal liter terlebih dahulu.");
+    return;
+  }
   run(
     () => send("/ops/rates", "POST", { zoneId, cashPerL: r.cashPerL, pointsPerL: r.pointsPerL, minL: r.minL, startsAt: new Date().toISOString() }),
     "Harga baru berlaku untuk setoran berikutnya"
@@ -46,23 +49,26 @@ function saveRate(zoneId: string) {
 
 function saveBadge() {
   run(
-    () => send("/ops/badge-rules", "POST", { ...badge, version: `BADGE-${stamp()}`, startsAt: today() }),
+    () => send("/ops/badge-rules", "POST", { ...badge, version: `BADGE-${stamp()}`, startsAt: tanggalWib() }),
     "Ambang Green Merchant Badge diperbarui"
   );
 }
 
+// Faktor dampak berlaku mulai besok (WIB) agar setoran yang sudah dikreditkan
+// hari ini tidak ikut dihitung ulang.
 async function saveImpact() {
   const v = stamp();
+  const besok = tanggalWib(1);
   await run(async () => {
     await send("/ops/impact-methods", "POST", {
       metric: "water", pathway: "all", version: `WATER-${v}`, factor: impact.water,
-      scopeNote: "Diatur Admin lewat Pengaturan", source: "Pengaturan Admin JelantahKu", validFrom: today(),
+      scopeNote: "Diatur Admin lewat Pengaturan", source: "Pengaturan Admin JelantahKu", validFrom: besok,
     });
     await send("/ops/impact-methods", "POST", {
       metric: "carbon", pathway: "biodiesel", version: `CARBON-${v}`, factor: impact.biodiesel,
-      scopeNote: "Diatur Admin lewat Pengaturan", source: "Pengaturan Admin JelantahKu", validFrom: today(),
+      scopeNote: "Diatur Admin lewat Pengaturan", source: "Pengaturan Admin JelantahKu", validFrom: besok,
     });
-  }, "Faktor dampak diperbarui");
+  }, `Faktor dampak baru berlaku mulai ${besok}`);
 }
 </script>
 
@@ -82,13 +88,13 @@ async function saveImpact() {
           <thead><tr><th>Titik</th><th>Harga beli / L (Rp)</th><th>Green Points / L</th><th>Minimal (L)</th><th></th></tr></thead>
           <tbody>
             <tr v-for="r in data?.rates || []" :key="r.zoneId">
-              <td><b>{{ r.zoneName }}</b><div class="adm-hint">Sekarang {{ rupiah(r.cashPerL) }} · {{ r.pointsPerL }} poin</div></td>
+              <td><b>{{ r.zoneName }}</b><div class="adm-hint">{{ r.rateId ? `Sekarang ${rupiah(r.cashPerL)} · ${r.pointsPerL} poin` : "Belum ada tarif — isi lalu Simpan" }}</div></td>
               <td><input v-model.number="rates[r.zoneId].cashPerL" type="number" min="1" step="100" class="adm-input" :aria-label="`Harga beli ${r.zoneName}`" /></td>
               <td><input v-model.number="rates[r.zoneId].pointsPerL" type="number" min="1" class="adm-input" :aria-label="`Poin ${r.zoneName}`" /></td>
               <td><input v-model.number="rates[r.zoneId].minL" type="number" min="0.5" step="0.5" class="adm-input" :aria-label="`Minimal liter ${r.zoneName}`" /></td>
               <td><button type="button" class="btn-lime adm-btn" :disabled="busy" @click="saveRate(r.zoneId)">Simpan</button></td>
             </tr>
-            <tr v-if="data && !data.rates.length"><td colspan="5" class="adm-empty">Belum ada titik dengan tarif.</td></tr>
+            <tr v-if="data && !data.rates.length"><td colspan="5" class="adm-empty">Belum ada titik pengumpulan.</td></tr>
           </tbody>
         </table>
       </div>

@@ -46,9 +46,13 @@ const allItems = computed<PaletteItem[]>(() => {
 
   const authed: PaletteItem[] = [
     { id: "dash", label: "Dashboard Saya", subtitle: "Grafik tren, KPI & aktivitas terkini", iconName: "event", run: () => router.push("/dashboard") },
-    { id: "setor", label: "Pesan Penjemputan Baru", subtitle: "Cek tarif wilayah & kunci slot jemput", iconName: "donation", run: () => router.push("/setor/baru") },
-    { id: "dompet", label: "Dompet & Voucher QR", subtitle: "Saldo rupiah, payout & kode QR", iconName: "economy", run: () => router.push("/dompet") },
   ];
+  if (auth.is("household") || auth.is("umkm")) {
+    authed.push(
+      { id: "setor", label: "Pesan Penjemputan Baru", subtitle: "Cek tarif wilayah & kunci slot jemput", iconName: "donation", run: () => router.push("/setor/baru") },
+      { id: "dompet", label: "Dompet & Voucher QR", subtitle: "Saldo rupiah, payout & kode QR", iconName: "economy", run: () => router.push("/dompet") },
+    );
+  }
 
   if (auth.is("umkm")) {
     authed.push({ id: "usaha", label: "Panel Usaha UMKM", subtitle: "Profil usaha & status Green Badge", iconName: "canned-food", run: () => router.push("/usaha") });
