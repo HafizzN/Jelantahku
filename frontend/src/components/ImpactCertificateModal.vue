@@ -108,7 +108,7 @@ function downloadPng() {
   ctx.fillText(props.secondaryMetricLabel, 639, 368);
 
   ctx.fillStyle = "#8FC0A9";
-  ctx.font = "700 46px 'JetBrains Mono', monospace";
+  ctx.font = "800 46px 'Plus Jakarta Sans', sans-serif";
   ctx.fillText(props.primaryMetricValue, 110, 438);
   ctx.fillStyle = "#FAF3DD";
   ctx.fillText(props.secondaryMetricValue, 639, 438);
