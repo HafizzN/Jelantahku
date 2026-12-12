@@ -351,7 +351,7 @@ onBeforeUnmount(() => {
                 </g>
                 <rect x="96" y="136" width="7" height="206" rx="4" fill="#fff" opacity=".28" />
               </g>
-              <g font-family="JetBrains Mono, monospace" font-size="7" font-weight="700" fill="#5E6661">
+              <g font-family="Plus Jakarta Sans, sans-serif" font-size="7" font-weight="700" fill="#5E6661">
                 <text x="164" y="140">200L</text>
                 <text x="164" y="196">150</text>
                 <text x="164" y="250">100</text>
@@ -365,7 +365,7 @@ onBeforeUnmount(() => {
               </g>
               <rect x="34" y="250" width="40" height="86" rx="8" fill="url(#tk-steel)" stroke="rgba(0,0,0,.1)" />
               <rect x="40" y="258" width="28" height="18" rx="4" fill="#1D2421" />
-              <text x="54" y="270" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#7FD1BE">
+              <text x="54" y="270" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="7" fill="#7FD1BE">
                 {{ activeTank.lcdTemp }}
               </text>
               <g fill="#C8CDC8">

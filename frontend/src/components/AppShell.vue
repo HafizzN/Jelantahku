@@ -427,7 +427,8 @@ async function logout() {
   background: var(--jk-tile-soft);
   border-radius: 7px;
   padding: 2px 7px;
-  font-family: "JetBrains Mono", monospace;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 10.5px;
   font-weight: 700;
   color: var(--jk-ink-2);
@@ -507,7 +508,8 @@ async function logout() {
   border: 1px solid var(--jk-line);
   background: var(--jk-tile-soft);
   padding: 4px 12px;
-  font-family: "JetBrains Mono", monospace;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 10.5px;
   color: var(--jk-ink-2);
 }
