@@ -134,6 +134,19 @@ export async function listAllDeposits(params: { status?: string; q?: string; lim
   return res.rows;
 }
 
+/** Semua penarikan yang masih menunggu tindakan admin (tanpa batas "30 terbaru"). */
+export async function listPendingPayouts() {
+  const res = await query(
+    `SELECT p.*, COALESCE(a.display_name, o.name) AS donor_name
+     FROM payout p JOIN donor d ON d.id = p.donor_id
+     LEFT JOIN account a ON a.id = d.person_id
+     LEFT JOIN organization o ON o.id = d.culinary_org_id
+     WHERE p.status IN ('held', 'processing', 'review')
+     ORDER BY p.created_at ASC`
+  );
+  return res.rows;
+}
+
 /** Simulasi margin kotor 30 hari: (harga jual pabrik − harga beli rata-rata) × liter diterima. */
 export async function getMarginSimulation() {
   const factoryPricePerL = await getSetting("factory_price_per_l");

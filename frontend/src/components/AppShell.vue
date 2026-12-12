@@ -34,6 +34,15 @@ const showNotif = ref(false);
 
 type RailItem = { label: string; to: string; icon: any };
 
+// Akun staf (kurir/admin) yang dibuat Admin tidak punya dompet penyetor.
+const hasWallet = computed(() => auth.is("household") || auth.is("umkm"));
+const staffTab = computed(() =>
+  auth.is("admin") ? { to: "/admin", label: "Admin", icon: Sliders }
+  : auth.is("courier") ? { to: "/kurir", label: "Tugas", icon: Truck }
+  : auth.is("facility") ? { to: "/fasilitas", label: "Fasilitas", icon: Factory }
+  : null
+);
+
 const railItems = computed<RailItem[]>(() => {
   if (!auth.isAuthenticated) {
     return [
@@ -46,11 +55,14 @@ const railItems = computed<RailItem[]>(() => {
   const items: RailItem[] = [
     { label: "Beranda", to: "/", icon: Home },
     { label: "Ringkasan tangki", to: "/dashboard", icon: LayoutDashboard },
-    { label: "Setor baru", to: "/setor/baru", icon: Plus },
-    { label: "Dompet", to: "/dompet", icon: Wallet },
     { label: "Katalog poin", to: "/katalog", icon: ShoppingBag },
     { label: "Peringkat", to: "/leaderboard", icon: Trophy },
   ];
+  if (hasWallet.value) {
+    items.splice(2, 0,
+      { label: "Setor baru", to: "/setor/baru", icon: Plus },
+      { label: "Dompet", to: "/dompet", icon: Wallet });
+  }
   if (auth.is("umkm")) items.push({ label: "Usaha & Badge", to: "/usaha", icon: UtensilsCrossed });
   if (auth.is("courier")) items.push({ label: "Tugas kurir", to: "/kurir", icon: Truck });
   if (auth.is("facility")) items.push({ label: "Fasilitas", to: "/fasilitas", icon: Factory });
@@ -205,13 +217,19 @@ async function logout() {
           <LayoutDashboard class="h-5 w-5" />
           <span>Dasbor</span>
         </router-link>
-        <router-link to="/setor/baru" class="tab-link" :class="{ active: isActive('/setor/baru') }">
-          <Plus class="h-5 w-5" />
-          <span>Setor</span>
-        </router-link>
-        <router-link to="/dompet" class="tab-link" :class="{ active: isActive('/dompet') }">
-          <Wallet class="h-5 w-5" />
-          <span>Dompet</span>
+        <template v-if="hasWallet">
+          <router-link to="/setor/baru" class="tab-link" :class="{ active: isActive('/setor/baru') }">
+            <Plus class="h-5 w-5" />
+            <span>Setor</span>
+          </router-link>
+          <router-link to="/dompet" class="tab-link" :class="{ active: isActive('/dompet') }">
+            <Wallet class="h-5 w-5" />
+            <span>Dompet</span>
+          </router-link>
+        </template>
+        <router-link v-else-if="staffTab" :to="staffTab.to" class="tab-link" :class="{ active: isActive(staffTab.to) }">
+          <component :is="staffTab.icon" class="h-5 w-5" />
+          <span>{{ staffTab.label }}</span>
         </router-link>
         <router-link to="/akun" class="tab-link" :class="{ active: isActive('/akun') }">
           <UserRound class="h-5 w-5" />

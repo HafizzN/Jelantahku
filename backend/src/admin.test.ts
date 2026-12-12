@@ -6,7 +6,7 @@ import { createRatePlan, createZone } from "./lib/crud";
 import { query, resetDatabase } from "./lib/db";
 import { getActorProfile, requestPayout } from "./lib/domain";
 import { seedDummyData } from "./lib/seed";
-import { getSetting, setSetting } from "./lib/settings";
+import { getBusinessSettings, getSetting, setSetting } from "./lib/settings";
 import { withTransaction } from "./lib/db";
 
 process.env.NODE_ENV = "test";
@@ -100,6 +100,25 @@ describe("Pengaturan bisnis berversi", () => {
     });
     expect(zone.address).toBe("Jl. Sudirman 1");
   });
+
+  it("titik baru tanpa tarif tetap muncul di pengaturan harga", async () => {
+    const zone = await createZone({ actorId: adminId, name: "Titik Tanpa Tarif" });
+    const s = await getBusinessSettings();
+    const row = s.rates.find((r) => r.zoneId === zone.id);
+    expect(row).toBeDefined();
+    expect(row!.cashPerL).toBeNull();
+  });
+
+  it("dua aturan badge di hari yang sama memakai yang terakhir disimpan", async () => {
+    const today = `(now() AT TIME ZONE 'Asia/Jakarta')::date`;
+    await query(`INSERT INTO badge_rule (version, window_days, min_visits, min_l, starts_at)
+                 VALUES ('BADGE-99990101000001', 90, 3, 30, ${today})`);
+    await query(`INSERT INTO badge_rule (version, window_days, min_visits, min_l, starts_at)
+                 VALUES ('BADGE-99990101000002', 90, 3, 40, ${today})`);
+    const s = await getBusinessSettings();
+    expect(s.badgeRule?.version).toBe("BADGE-99990101000002");
+    expect(s.badgeRule?.minL).toBe(40);
+  });
 });
 
 describe("Endpoint Admin /api/admin/*", () => {
@@ -184,6 +203,20 @@ describe("Endpoint Admin /api/admin/*", () => {
     const v = await asAdmin(request(app).get("/api/admin/vouchers"));
     expect(v.body.partners.some((x: any) => x.name === "Warung Mitra Uji")).toBe(true);
     expect(Array.isArray(v.body.offers)).toBe(true);
+  });
+
+  it("antrean penarikan hanya berisi yang menunggu, tanpa batas 30 terbaru", async () => {
+    const sitiId = await actorIdOf("siti@jelantahku.id");
+    const donorId = (await getActorProfile(sitiId)).personal_donor_id!;
+    const p = await requestPayout({
+      actorId: sitiId, donorId, amount: 30000,
+      destination: "BCA 1234567890", requestKey: crypto.randomUUID(),
+    });
+    const res = await asAdmin(request(app).get("/api/admin/payouts"));
+    expect(res.status).toBe(200);
+    expect(res.body.payouts.some((x: any) => x.id === p.payout.id)).toBe(true);
+    expect(res.body.payouts.every((x: any) => ["held", "processing", "review"].includes(x.status))).toBe(true);
+    expect(res.body.payouts[0].donor_name).toBeTruthy();
   });
 
   it("simulasi margin, daftar setoran, dan log audit", async () => {
