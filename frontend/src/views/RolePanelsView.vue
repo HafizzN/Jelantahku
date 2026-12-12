@@ -4,7 +4,7 @@ import { useRoute } from "vue-router";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
 import AppIcon from "../components/AppIcon.vue";
-import { CheckCircle2, Download } from "lucide-vue-next";
+import { CheckCircle2 } from "lucide-vue-next";
 
 const route = useRoute();
 const auth = useAuthStore();
@@ -17,7 +17,6 @@ const data = ref<any>(null);
 
 const profileName = ref(auth.actor?.display_name || "");
 const inspectMap = ref<Record<string, { offered: number; accepted: number }>>({});
-const assignMap = ref<Record<string, string>>({});
 
 async function loadPanel() {
   loading.value = true;
@@ -33,8 +32,6 @@ async function loadPanel() {
       data.value = await apiFetch("/culinary");
     } else if (panelType.value === "fasilitas") {
       data.value = await apiFetch("/facility/batches");
-    } else if (panelType.value === "operasional") {
-      data.value = await apiFetch("/ops/overview");
     } else {
       profileName.value = auth.actor?.display_name || "";
       data.value = { actor: auth.actor };
@@ -178,60 +175,6 @@ watch(panelType, loadPanel);
           <button v-if="b.status === 'sent'" @click="runAction(() => apiFetch(`/shipments/${b.id}/receive`, { method: 'POST', body: JSON.stringify({ acceptedL: Number(b.sent_l), rejectedL: 0, evidenceContent: `Berita Acara ${b.batch_code}` }) }), `Batch ${b.batch_code} berhasil diterima!`)" class="btn-lime flex items-center gap-1.5 px-4 py-2 text-xs cursor-pointer">
             <CheckCircle2 class="h-4 w-4" /> Konfirmasi Terima Batch
           </button>
-        </div>
-      </div>
-    </template>
-
-    <!-- PANEL OPERASIONAL -->
-    <template v-else-if="panelType === 'operasional' && data">
-      <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="event" :size="30" /></div>
-          <div>
-            <h1 class="text-2xl font-extrabold text-[#1E3526]">Panel Operasional, Keuangan & Penelaah</h1>
-            <p class="text-xs text-slate-600">Tugaskan petugas, selesaikan payout, dan ekspor rekonsiliasi.</p>
-          </div>
-        </div>
-        <a href="/api/export?format=csv" target="_blank" class="btn-lime flex items-center gap-1.5 px-5 py-2.5 text-xs">
-          <Download class="h-4 w-4" /> Unduh CSV Rekonsiliasi
-        </a>
-      </div>
-
-      <div class="grid gap-5 lg:grid-cols-2">
-        <div class="wise-card rounded-[28px] p-6">
-          <h2 class="text-base font-extrabold text-[#1E3526] mb-3">Antrean Setoran & Penugasan</h2>
-          <div class="space-y-3">
-            <div v-for="d in data.deposits.slice(0, 10)" :key="d.id" class="rounded-2xl bg-[#FAF3DD] border border-slate-100 p-3.5 text-xs">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-[#1E3526]">{{ d.donor_name }} · {{ d.zone_name }}</span>
-                <span class="rounded-full bg-[#C8D5B9] px-2.5 py-0.5 uppercase text-[#1E3526] font-extrabold text-[10px]">{{ d.status }}</span>
-              </div>
-              <div v-if="data.permissions?.canOps && d.status === 'requested'" class="mt-2 flex gap-2">
-                <select v-model="assignMap[d.id]" class="flex-1 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#1E3526]">
-                  <option value="" disabled>Pilih Petugas...</option>
-                  <option v-for="c in data.collectors" :key="c.id" :value="c.id">{{ c.display_name }}</option>
-                </select>
-                <button @click="runAction(() => apiFetch(`/deposits/${d.id}/assign`, { method: 'POST', body: JSON.stringify({ collectorId: assignMap[d.id] }) }), 'Petugas berhasil ditugaskan!')" class="btn-lime px-3.5 py-1 text-xs cursor-pointer">
-                  Tugaskan
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="wise-card rounded-[28px] p-6">
-          <h2 class="text-base font-extrabold text-[#1E3526] mb-3">Antrean Payout Keuangan</h2>
-          <div class="space-y-3">
-            <div v-for="p in data.payouts.slice(0, 10)" :key="p.id" class="flex items-center justify-between rounded-2xl bg-[#FAF3DD] border border-slate-100 p-3.5 text-xs">
-              <div>
-                <div class="font-bold text-[#1E3526]">{{ p.donor_name }}</div>
-                <div class="text-slate-500">Rp {{ Number(p.amount).toLocaleString("id-ID") }} · {{ p.status }}</div>
-              </div>
-              <button v-if="data.permissions?.canFinance && ['held', 'processing', 'review'].includes(p.status)" @click="runAction(() => apiFetch(`/payouts/${p.id}/resolve`, { method: 'POST', body: JSON.stringify({ outcome: 'paid', externalRef: `TRF-${Date.now()}` }) }), 'Payout ditandai TERBAYAR!')" class="btn-lime px-3.5 py-1.5 text-xs cursor-pointer">
-                Tandai Paid
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </template>

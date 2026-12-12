@@ -7,6 +7,7 @@ import WalletView from "../views/WalletView.vue";
 import CatalogView from "../views/CatalogView.vue";
 import LeaderboardView from "../views/LeaderboardView.vue";
 import RolePanelsView from "../views/RolePanelsView.vue";
+import AdminView from "../views/AdminView.vue";
 import { ProductRole, useAuthStore } from "../stores/auth";
 
 export const router = createRouter({
@@ -23,7 +24,7 @@ export const router = createRouter({
     { path: "/usaha", name: "culinary", component: RolePanelsView, meta: { requiresAuth: true, panel: "usaha", role: "umkm" } },
     { path: "/kurir", name: "courier", component: RolePanelsView, meta: { requiresAuth: true, panel: "petugas", role: "courier" } },
     { path: "/fasilitas", name: "facility", component: RolePanelsView, meta: { requiresAuth: true, panel: "fasilitas", role: "facility" } },
-    { path: "/admin", name: "admin", component: RolePanelsView, meta: { requiresAuth: true, panel: "operasional", role: "admin" } },
+    { path: "/admin", name: "admin", component: AdminView, meta: { requiresAuth: true, role: "admin" } },
     { path: "/petugas", redirect: "/kurir" },
     { path: "/operasional", redirect: "/admin" },
     { path: "/merchant", redirect: { path: "/admin", query: { tab: "voucher" } } },
