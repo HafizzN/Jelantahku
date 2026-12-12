@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
 import { useUiStore } from "../stores/ui";
 import AnimatedNumber from "../components/AnimatedNumber.vue";
-import { ArrowUpRight, Crown, Droplets, Flame, Leaf, Plus, RefreshCw, Store, Users, Fuel } from "lucide-vue-next";
+import { ArrowUpRight, Crown, Droplets, Flame, Leaf, Plus, RefreshCw, Sparkles, Store, Users, Fuel } from "lucide-vue-next";
 
 interface Tier {
   key: "starter" | "river" | "hero" | "champion";
@@ -21,12 +21,17 @@ interface Row {
   kind: "household" | "culinary";
   credited_visits: number;
   total_l: number;
+  lifetime_l: number;
+  gain_7d: number;
+  rank_change: number | null;
   water_saved_l: number;
   co2_saved_kg: number;
   points: number;
   tier: Tier;
 }
 interface Summary {
+  period?: "all" | "30d";
+  star?: { donor_id: string; name: string; kind: string; gain_7d: number; rank: number } | null;
   participants: number;
   total_l: number;
   deposits: number;
@@ -42,6 +47,11 @@ const tiers = ref<Omit<Tier, "next_label" | "next_at_l">[]>([]);
 const summary = ref<Summary>({ participants: 0, total_l: 0, deposits: 0, co2_saved_kg: 0, water_saved_l: 0 });
 const filter = ref<"all" | "household" | "culinary">("all");
 const loading = ref(true);
+const period = ref<"all" | "30d">("all");
+const periodTabs = [
+  { key: "all", label: "Sepanjang waktu" },
+  { key: "30d", label: "30 hari" },
+] as const;
 
 const filterTabs = [
   { key: "all", label: "Semua" },
@@ -90,7 +100,7 @@ const gapToNext = computed(() => {
 const tierProgress = computed(() => {
   const t = meRow.value?.tier;
   if (!t || t.next_at_l === null) return 100;
-  return Math.min(100, ((meRow.value!.total_l - t.min_l) / (t.next_at_l - t.min_l)) * 100);
+  return Math.min(100, ((meRow.value!.lifetime_l - t.min_l) / (t.next_at_l - t.min_l)) * 100);
 });
 
 const tierCounts = computed(() => {
@@ -102,7 +112,9 @@ const tierCounts = computed(() => {
 async function load() {
   loading.value = true;
   try {
-    const res = await apiFetch<{ leaderboard: Row[]; tiers: any[]; summary: Summary }>("/leaderboard");
+    const res = await apiFetch<{ leaderboard: Row[]; tiers: any[]; summary: Summary }>(
+      `/leaderboard?period=${period.value}`
+    );
     items.value = res.leaderboard || [];
     tiers.value = [...(res.tiers || [])].reverse();
     if (res.summary) summary.value = res.summary;
@@ -111,6 +123,15 @@ async function load() {
   }
 }
 onMounted(load);
+watch(period, load);
+
+function changeLabel(c: number | null) {
+  if (c === null) return { cls: "new", text: "Baru", title: "Baru masuk papan minggu ini" };
+  if (c > 0) return { cls: "up", text: `▲ ${c}`, title: `Naik ${c} peringkat dalam 7 hari` };
+  if (c < 0) return { cls: "down", text: `▼ ${-c}`, title: `Turun ${-c} peringkat dalam 7 hari` };
+  return { cls: "same", text: "–", title: "Peringkat tetap dalam 7 hari" };
+}
+const starRow = computed(() => items.value.find((r) => r.donor_id === summary.value.star?.donor_id) || null);
 </script>
 
 <template>
@@ -124,16 +145,29 @@ onMounted(load);
           <h1 id="lbTitle">Papan Pahlawan Jelantah</h1>
           <p>Setiap liter yang disetor menjauhkan minyak bekas dari sungai dan mengubahnya jadi biofuel.</p>
         </div>
-        <button type="button" class="hero-refresh" :disabled="loading" title="Segarkan peringkat" @click="load">
-          <RefreshCw class="h-4 w-4" :class="{ 'animate-spin': loading }" />
-        </button>
+        <div class="hero-actions">
+          <div class="seg period" role="group" aria-label="Periode peringkat">
+            <button
+              v-for="t in periodTabs"
+              :key="t.key"
+              type="button"
+              :aria-pressed="period === t.key"
+              @click="period = t.key"
+            >
+              {{ t.label }}
+            </button>
+          </div>
+          <button type="button" class="hero-refresh" :disabled="loading" title="Segarkan peringkat" @click="load">
+            <RefreshCw class="h-4 w-4" :class="{ 'animate-spin': loading }" />
+          </button>
+        </div>
       </div>
 
       <div class="stats">
         <div class="stat">
           <Fuel class="h-4 w-4" />
           <b class="num"><AnimatedNumber :value="summary.total_l" :decimals="1" suffix=" L" /></b>
-          <small>jelantah terkumpul</small>
+          <small>jelantah terkumpul{{ period === "30d" ? " · 30 hari" : "" }}</small>
         </div>
         <div class="stat">
           <Leaf class="h-4 w-4" />
@@ -189,6 +223,9 @@ onMounted(load);
               </span>
               <span class="seat-val num"><AnimatedNumber :value="p.row.total_l" :decimals="1" suffix=" L" /></span>
               <span class="tier-chip" :class="`t-${p.row.tier.key}`">{{ p.row.tier.icon }} {{ p.row.tier.label }}</span>
+              <span v-if="p.row.rank_change !== 0" class="chg" :class="changeLabel(p.row.rank_change).cls" :title="changeLabel(p.row.rank_change).title">
+                {{ changeLabel(p.row.rank_change).text }}
+              </span>
             </template>
             <template v-else>
               <span class="avatar ghost">?</span>
@@ -219,7 +256,7 @@ onMounted(load);
             </div>
             <p class="me-line">
               <template v-if="meRow.tier.next_at_l !== null">
-                <b>{{ fmtL(meRow.tier.next_at_l - meRow.total_l) }} L</b> lagi menuju {{ meRow.tier.next_label }}
+                <b>{{ fmtL(meRow.tier.next_at_l - meRow.lifetime_l) }} L</b> lagi menuju {{ meRow.tier.next_label }}
               </template>
               <template v-else>Tingkat tertinggi tercapai. Luar biasa!</template>
             </p>
@@ -243,6 +280,19 @@ onMounted(load);
           <div class="me-rank"><b class="num">#{{ summary.participants + 1 }}</b><span>bisa jadi Anda</span></div>
           <p class="me-line">Daftar sebagai rumah tangga atau UMKM, setor jelantah, dan kumpulkan Green Points.</p>
           <router-link to="/masuk" class="me-cta"><Plus class="h-4 w-4" /> Masuk &amp; mulai setor</router-link>
+        </section>
+
+        <section v-if="starRow" class="tile star" aria-labelledby="starT">
+          <span class="star-spark" aria-hidden="true"><Sparkles class="h-5 w-5" /></span>
+          <small id="starT" class="star-tag">Bintang minggu ini</small>
+          <div class="star-body">
+            <span class="avatar" :style="{ '--h': hue(starRow.name) }">{{ initials(starRow.name) }}</span>
+            <div class="min-w-0">
+              <b class="truncate block">{{ cleanName(starRow.name) }}</b>
+              <small>Peringkat #{{ starRow.rank }} · {{ starRow.kind === "culinary" ? "UMKM" : "Rumah tangga" }}</small>
+            </div>
+          </div>
+          <p class="star-note"><span class="star-gain num">+{{ fmtL(starRow.gain_7d) }} L</span> terkredit dalam 7 hari terakhir</p>
         </section>
 
         <section class="tile ladder" aria-labelledby="tierT">
@@ -280,7 +330,12 @@ onMounted(load);
           :class="{ me: isMe(r), [`top${i + 1}`]: i < 3 }"
           :style="{ animationDelay: `${Math.min(i, 12) * 40}ms` }"
         >
-          <span class="rank num">{{ i + 1 }}</span>
+          <span class="rank-col">
+            <span class="rank num">{{ i + 1 }}</span>
+            <span v-if="r.rank_change !== 0" class="chg xs" :class="changeLabel(r.rank_change).cls" :title="changeLabel(r.rank_change).title">
+              {{ changeLabel(r.rank_change).text }}
+            </span>
+          </span>
           <span class="avatar sm" :style="{ '--h': hue(r.name) }">{{ initials(r.name) }}</span>
           <div class="who">
             <b>
@@ -291,6 +346,7 @@ onMounted(load);
             <small>
               <span class="tier-chip sm" :class="`t-${r.tier.key}`">{{ r.tier.icon }} {{ r.tier.label }}</span>
               <span class="visits"><Flame class="h-3 w-3" /> {{ r.credited_visits }} setoran</span>
+              <span v-if="r.gain_7d > 0" class="gain">+{{ fmtL(r.gain_7d) }} L minggu ini</span>
             </small>
           </div>
           <div class="bar" aria-hidden="true">
@@ -461,6 +517,101 @@ onMounted(load);
 .seg button[aria-pressed="true"] {
   background: #fbbf24;
   color: #0f2e2a;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.seg.period { margin-top: 0; }
+.seg.period button { min-height: 32px; font-size: 12px; padding: 0 12px; }
+
+/* RANK CHANGE */
+.chg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.chg.xs { padding: 0 5px; font-size: 9.5px; }
+.chg.up { color: #15803d; background: rgba(34, 197, 94, 0.14); }
+.chg.down { color: #b91c1c; background: rgba(239, 68, 68, 0.12); }
+.chg.new { color: #0f2e2a; background: #c6f432; }
+.chg.same { color: var(--jk-ink-3); background: var(--jk-tile-soft); }
+:where(html.dark) .chg.up { color: #86efac; }
+:where(html.dark) .chg.down { color: #fca5a5; }
+
+/* STAR */
+.star {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(251, 191, 36, 0.22), transparent 55%),
+    var(--jk-tile);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+.star-spark {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: #f59e0b;
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+@keyframes twinkle {
+  50% { transform: scale(1.25) rotate(12deg); opacity: 0.6; }
+}
+.star-tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d97706;
+}
+.star-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.star-body .avatar {
+  width: 48px;
+  height: 48px;
+  font-size: 16px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px var(--jk-tile), 0 0 0 5px #fbbf24;
+}
+.star-body b { font-size: 15px; }
+.star-body small { font-size: 11.5px; color: var(--jk-ink-3); }
+.star-gain {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #15803d;
+  white-space: nowrap;
+}
+:where(html.dark) .star-gain { color: #86efac; }
+.star-note {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--jk-ink-3);
+}
+.gain { color: #15803d; font-weight: 700; }
+:where(html.dark) .gain { color: #86efac; }
+.rank-col {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
 }
 
 /* LAYOUT */
@@ -785,7 +936,7 @@ onMounted(load);
 }
 .row {
   display: grid;
-  grid-template-columns: 34px 40px minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  grid-template-columns: 40px 40px minmax(0, 1.4fr) minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
@@ -899,7 +1050,9 @@ onMounted(load);
   .seat-val { font-size: 16px; }
   .seat.p1 .seat-val { font-size: 19px; }
   .seat .tier-chip { display: none; }
-  .row { grid-template-columns: 30px 36px minmax(0, 1fr) auto; gap: 10px; }
+  .row { grid-template-columns: 34px 36px minmax(0, 1fr) auto; gap: 10px; }
+  .hero-top { flex-direction: column; }
+  .hero-actions { order: -1; justify-content: space-between; }
   .bar { display: none; }
 }
 </style>

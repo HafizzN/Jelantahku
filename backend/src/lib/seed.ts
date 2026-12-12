@@ -1,6 +1,7 @@
 import { withTransaction } from "./db";
 import { hashPassword } from "./auth";
 import { generateVoucherToken } from "./security";
+import { seedDemoHistory } from "./seed-history";
 import { DUMMY_ACCOUNTS, type DummyAccountInfo } from "./dummy-accounts";
 
 export { DUMMY_ACCOUNTS, type DummyAccountInfo };
@@ -479,71 +480,6 @@ export async function seedDummyData() {
       }
     }
 
-    // A2. Komunitas demo untuk papan peringkat. Akun tanpa kredensial (tidak bisa login),
-    // masing-masing dengan setoran terkredit. Idempoten: dilewati bila donor sudah punya setoran.
-    const DEMO_COMMUNITY: { name: string; kind: "household" | "culinary"; liters: number[] }[] = [
-      { name: "Rosna Dewi", kind: "household", liters: [8.5, 7.25, 9, 6.5, 8, 7.75, 6, 5.5] },
-      { name: "Sate Mak Etek", kind: "culinary", liters: [14, 12.5, 11, 9.5, 8.25] },
-      { name: "Yusril Hakim", kind: "household", liters: [6.5, 5.25, 7, 4.75, 5.5] },
-      { name: "Lamang Tapai Bundo", kind: "culinary", liters: [9.5, 8, 7.75] },
-      { name: "Fitri Handayani", kind: "household", liters: [4.5, 5, 3.75, 4.25] },
-      { name: "Bambang Saputra", kind: "household", liters: [3.5, 4.25, 2.75] },
-      { name: "Kopi Kawa Daun Uda", kind: "culinary", liters: [5.5, 3.25] },
-      { name: "Nurhayati", kind: "household", liters: [2.5, 3] },
-      { name: "Rahmat Hidayat", kind: "household", liters: [2.25] },
-    ];
-    for (const member of DEMO_COMMUNITY) {
-      let donorId: string;
-      if (member.kind === "household") {
-        const subject = `demo:${member.name.toLowerCase().replace(/[^a-z]+/g, "-")}`;
-        let accId = (await client.query<{ id: string }>(
-          `SELECT id FROM account WHERE auth_subject = $1`, [subject]
-        )).rows[0]?.id;
-        if (!accId) {
-          accId = (await client.query<{ id: string }>(
-            `INSERT INTO account (auth_subject, display_name) VALUES ($1, $2) RETURNING id`,
-            [subject, member.name]
-          )).rows[0].id;
-        }
-        await client.query(
-          `INSERT INTO donor (person_id) VALUES ($1) ON CONFLICT (person_id) DO NOTHING`, [accId]
-        );
-        donorId = (await client.query<{ id: string }>(
-          `SELECT id FROM donor WHERE person_id = $1`, [accId]
-        )).rows[0].id;
-      } else {
-        const orgId = await upsertOrg(member.name, "culinary", true);
-        await client.query(
-          `INSERT INTO donor (culinary_org_id) VALUES ($1) ON CONFLICT (culinary_org_id) DO NOTHING`, [orgId]
-        );
-        donorId = (await client.query<{ id: string }>(
-          `SELECT id FROM donor WHERE culinary_org_id = $1`, [orgId]
-        )).rows[0].id;
-      }
-      const has = await client.query(`SELECT 1 FROM deposit WHERE donor_id = $1 LIMIT 1`, [donorId]);
-      if ((has.rowCount ?? 0) > 0) continue;
-
-      for (const accepted of member.liters) {
-        const offered = Number((accepted + 0.25).toFixed(2));
-        const dep = await client.query<{ id: string }>(
-          `INSERT INTO deposit (donor_id, slot_id, rate_id, collector_id, created_by, request_key, address_private, estimated_l, cash_per_l, points_per_l, status)
-           VALUES ($1, $2, $3, $4, $4, gen_random_uuid(), 'Alamat demo komunitas Kota Padang', $5, $6, $7, 'credited')
-           RETURNING id`,
-          [donorId, slot1.id, rate1.id, accIds.courier, offered, rate1.cash_per_l, rate1.points_per_l]
-        );
-        await client.query(
-          `INSERT INTO inspection (deposit_id, offered_l, accepted_l, rejected_l, method, reason, measured_by, approved_by, approved_at)
-           VALUES ($1, $2, $3, 0.25, 'volumetric_graduated_cylinder', 'Endapan di dasar wadah', $4, $5, now())`,
-          [dep.rows[0].id, offered, accepted, accIds.courier, accIds.admin]
-        );
-        await client.query(
-          `INSERT INTO wallet_entry (donor_id, deposit_id, kind, cash_delta, held_delta, points_delta)
-           VALUES ($1, $2, 'earn', $3, 0, $4)`,
-          [donorId, dep.rows[0].id, Math.round(accepted * Number(rate1.cash_per_l)), Math.floor(accepted * Number(rate1.points_per_l))]
-        );
-      }
-    }
-
     // B. Culinary RM Lamun Ombak has a deposit assigned to Dedi (Collector) so collector has an active task!
     const culDepCheck = await client.query(
       `SELECT id FROM deposit WHERE donor_id = $1`,
@@ -592,6 +528,18 @@ export async function seedDummyData() {
         );
       }
     }
+
+    // D. Riwayat ±6 bulan untuk akun komunitas & akun demo utama (leaderboard, dompet, voucher).
+    await seedDemoHistory(client, {
+      adminId: accIds.admin,
+      courierId: accIds.courier,
+      zoneIds,
+      siti: { accountId: accIds.household, donorId: sitiDonorId },
+      umkm: { accountId: accIds.umkm, donorId: culinaryDonorId },
+      upsertAccount,
+      upsertOrg,
+      upsertMembership,
+    });
 
     return {
       success: true,

@@ -7,6 +7,7 @@
 import "dotenv/config";
 import { getDatabaseMode } from "../lib/db";
 import { DUMMY_ACCOUNTS } from "../lib/dummy-accounts";
+import { COMMUNITY_ACCOUNTS, DEMO_PASSWORD } from "../lib/seed-history";
 import { seedDummyData } from "../lib/seed";
 
 async function main() {
@@ -15,6 +16,11 @@ async function main() {
   console.log("Akun dummy siap:");
   for (const a of DUMMY_ACCOUNTS) {
     console.log(`  ${a.roleLabel.padEnd(18)} ${a.email.padEnd(26)} ${a.password}`);
+  }
+  console.log("Akun komunitas (riwayat ±6 bulan):");
+  for (const a of COMMUNITY_ACCOUNTS) {
+    const label = a.kind === "umkm" ? `UMKM ${a.organization}` : "Rumah Tangga";
+    console.log(`  ${label.padEnd(26)} ${a.email.padEnd(28)} ${DEMO_PASSWORD}`);
   }
   process.exit(0);
 }
