@@ -35,14 +35,35 @@ export function isFacility(p: ActorProfile): boolean {
   return p.memberships.some((m) => m.org_kind === "processor" && m.org_active);
 }
 
+/** Admin, kurir, dan fasilitas adalah akun staf: mereka mengelola, bukan menyetor. */
+export function isStaff(p: ActorProfile): boolean {
+  return isAdmin(p) || isCourier(p) || isFacility(p);
+}
+
+/** Hanya rumah tangga dan UMKM yang boleh setor, memegang dompet, dan menukar poin. */
+export function isDonorRole(p: ActorProfile): boolean {
+  return isUmkm(p) || !isStaff(p);
+}
+
 export function productRolesOf(p: ActorProfile): ProductRole[] {
   const roles: ProductRole[] = [];
   if (isAdmin(p)) roles.push("admin");
   if (isCourier(p)) roles.push("courier");
   if (isUmkm(p)) roles.push("umkm");
   if (isFacility(p)) roles.push("facility");
-  if (p.personal_donor_id || roles.length === 0) roles.push("household");
+  if (roles.length === 0 || (p.personal_donor_id && !isStaff(p))) roles.push("household");
   return roles;
+}
+
+export async function requireFacilityOrAdmin(
+  client: DbClient,
+  actorId: string
+): Promise<{ profile: ActorProfile; processorId: string | null; admin: boolean }> {
+  const p = await getActorProfile(actorId, client);
+  const admin = isAdmin(p);
+  const mem = p.memberships.find((m) => m.org_kind === "processor" && m.org_active);
+  if (!admin && !mem) throw new DomainError("FORBIDDEN", "Khusus Fasilitas Biofuel atau Admin");
+  return { profile: p, processorId: mem?.org_id ?? null, admin };
 }
 
 export async function requireAdmin(client: DbClient, actorId: string): Promise<ActorProfile> {

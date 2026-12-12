@@ -9,7 +9,7 @@ import {
   reconstructVoucherQrToken,
   verifySignedVoucherToken,
 } from "./security";
-import { isAdmin, isCourier } from "./roles";
+import { isAdmin, isCourier, isDonorRole } from "./roles";
 import { getSetting } from "./settings";
 
 export class DomainError extends Error {
@@ -119,6 +119,9 @@ export async function assertCanDepositForDonor(
   }
   const donor = donorRes.rows[0];
   if (donor.person_id === actorId) {
+    if (!isDonorRole(profile)) {
+      throw new DomainError("FORBIDDEN", "Akun staf (admin, kurir, fasilitas) tidak bisa menyetor atau memakai dompet");
+    }
     return { donor, isOwner: true };
   }
   if (donor.culinary_org_id) {

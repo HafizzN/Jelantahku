@@ -43,7 +43,8 @@ describe("productRolesOf — 5 peran produk", () => {
       mem("operator", "reviewer"),
       mem("operator", "collector"),
     ]);
-    expect(productRolesOf(p)).toEqual(["admin", "courier", "household"]);
+    // akun staf tidak ikut menjadi penyetor rumah tangga
+    expect(productRolesOf(p)).toEqual(["admin", "courier"]);
   });
 
   it("anggota keuangan saja dihitung admin", () => {
@@ -71,10 +72,7 @@ describe("productRolesOf — 5 peran produk", () => {
   });
 
   it("anggota processor menjadi fasilitas", () => {
-    expect(productRolesOf(profile([mem("processor", "ops")]))).toEqual([
-      "facility",
-      "household",
-    ]);
+    expect(productRolesOf(profile([mem("processor", "ops")]))).toEqual(["facility"]);
   });
 
   it("organisasi operator nonaktif tidak memberi akses admin/kurir", () => {

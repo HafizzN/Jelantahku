@@ -214,3 +214,80 @@ describe("Penyederhanaan 5 peran — hak akses", () => {
     expect(impact.status).not.toBe(403);
   });
 });
+
+describe("Pembatasan peran: setor & tanki fasilitas", () => {
+  const login = async (email: string) =>
+    (await request(app).post("/api/auth/login").send({ email, password: "Password123!" })).body.token as string;
+  const slotId = async () => {
+    const opts = (await request(app).get("/api/booking/options")).body;
+    const slot = (opts.slots as any[]).find((s) => new Date(s.starts_at) > new Date() && s.available > 2);
+    expect(slot).toBeTruthy();
+    return slot.id as string;
+  };
+
+  beforeAll(async () => {
+    await resetDatabase();
+    await request(app).post("/api/seed");
+  });
+
+  it("kurir, fasilitas, dan admin tidak bisa setor atau membuka dompet", async () => {
+    const slot = await slotId();
+    for (const email of ["kurir@jelantahku.id", "fasilitas@jelantahku.id", "admin@jelantahku.id"]) {
+      const t = await login(email);
+      const dep = await request(app).post("/api/deposits").set("Authorization", `Bearer ${t}`)
+        .send({ slotId: slot, estimatedL: 5, addressPrivate: "Jl. Uji No. 1, Padang" });
+      expect(dep.status, email).toBe(403);
+      const wal = await request(app).get("/api/wallet").set("Authorization", `Bearer ${t}`);
+      expect(wal.status, email).toBe(403);
+    }
+  });
+
+  it("rumah tangga dan UMKM tetap bisa setor", async () => {
+    const slot = await slotId();
+    const siti = await login("siti@jelantahku.id");
+    const a = await request(app).post("/api/deposits").set("Authorization", `Bearer ${siti}`)
+      .send({ slotId: slot, estimatedL: 5, addressPrivate: "Jl. Siti No. 2, Padang" });
+    expect(a.status).toBe(201);
+    const umkm = await login("umkm@jelantahku.id");
+    const b = await request(app).post("/api/deposits").set("Authorization", `Bearer ${umkm}`)
+      .send({ slotId: slot, estimatedL: 10, addressPrivate: "Jl. Usaha No. 3, Padang", asCulinary: true });
+    expect(b.status).toBe(201);
+  });
+
+  it("fasilitas mengelola tanki miliknya; peran lain ditolak; admin melihat semua", async () => {
+    const fac = await login("fasilitas@jelantahku.id");
+    const auth = { Authorization: `Bearer ${fac}` };
+    const created = await request(app).post("/api/facility/tanks").set(auth)
+      .send({ name: "Tanki Uji", address: "Gudang B, Padang", capacityL: 2000, storedL: 150 });
+    expect(created.status).toBe(201);
+    const id = created.body.tank.id;
+    expect(Number(created.body.tank.capacity_l)).toBe(2000);
+
+    const bad = await request(app).post("/api/facility/tanks").set(auth)
+      .send({ name: "Tanki Luber", capacityL: 100, storedL: 500 });
+    expect(bad.status).toBe(400);
+
+    const upd = await request(app).patch(`/api/facility/tanks/${id}`).set(auth)
+      .send({ name: "Tanki Uji 2", address: "Gudang B", capacityL: 2500, storedL: 900, active: true });
+    expect(upd.status).toBe(200);
+    expect(Number(upd.body.tank.stored_l)).toBe(900);
+
+    const list = await request(app).get("/api/facility/tanks").set(auth);
+    expect(list.body.tanks.some((t: any) => t.id === id)).toBe(true);
+
+    for (const email of ["siti@jelantahku.id", "kurir@jelantahku.id", "umkm@jelantahku.id"]) {
+      const t = await login(email);
+      const r = await request(app).post("/api/facility/tanks").set("Authorization", `Bearer ${t}`)
+        .send({ name: "X", capacityL: 10 });
+      expect(r.status, email).toBe(403);
+    }
+
+    const admin = await login("admin@jelantahku.id");
+    const all = await request(app).get("/api/facility/tanks").set("Authorization", `Bearer ${admin}`);
+    expect(all.status).toBe(200);
+    expect(all.body.tanks.some((t: any) => t.id === id)).toBe(true);
+
+    const del = await request(app).delete(`/api/facility/tanks/${id}`).set(auth);
+    expect(del.status).toBe(200);
+  });
+});
