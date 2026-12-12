@@ -23,7 +23,7 @@ watch(
 const email = ref("");
 const password = ref("");
 const displayName = ref("");
-const accountType = ref<"household" | "culinary" | "merchant" | "processor">("household");
+const accountType = ref<"household" | "umkm" | "facility">("household");
 const orgName = ref("");
 
 const busy = ref(false);
@@ -68,7 +68,7 @@ async function handleSubmit() {
             Ubah minyak jelantah jadi <span class="text-[#68B0AB]">nilai nyata</span> setiap hari.
           </h2>
           <p class="mt-3 text-sm leading-relaxed text-[#C8D5B9]/85">
-            Satu akun terintegrasi untuk penyetor rumah tangga, UMKM kuliner, merchant mitra, petugas lapangan, hingga pengelola operasional.
+            Satu akun terintegrasi untuk rumah tangga, UMKM, fasilitas biofuel, kurir, dan admin.
           </p>
 
           <div class="mt-7 space-y-3.5 text-xs font-semibold text-[#C8D5B9]">
@@ -187,10 +187,9 @@ async function handleSubmit() {
                 v-model="accountType"
                 class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#1E3526]"
               >
-                <option value="household">Penyetor Rumah Tangga</option>
-                <option value="culinary">UMKM Kuliner</option>
-                <option value="merchant">Merchant Mitra UMKM</option>
-                <option value="processor">Fasilitas Pengolah Biofuel</option>
+                <option value="household">Rumah Tangga</option>
+                <option value="umkm">UMKM</option>
+                <option value="facility">Fasilitas Biofuel</option>
               </select>
             </div>
             <div v-if="accountType !== 'household'">
