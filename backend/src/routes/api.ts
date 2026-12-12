@@ -86,7 +86,16 @@ apiRouter.get("/dashboard", async (_req, res) => {
   res.json(metrics);
 });
 
+// Tier peringkat berdasarkan liter terkredit (urut dari terendah).
+const LEADERBOARD_TIERS = [
+  { key: "starter", label: "Eco Starter", icon: "🌱", min_l: 0 },
+  { key: "river", label: "Penjaga Sungai", icon: "🌿", min_l: 5 },
+  { key: "hero", label: "Pahlawan Sirkular", icon: "🌳", min_l: 20 },
+  { key: "champion", label: "Juara Biofuel", icon: "🏆", min_l: 50 },
+] as const;
+
 apiRouter.get("/leaderboard", async (_req, res) => {
+  // Hanya penyetor yang sudah punya liter terkredit; akun staf tanpa setoran tidak ikut.
   const lbRes = await query(
     `SELECT d.id AS donor_id,
             COALESCE(o.name, a.display_name) AS name,
@@ -100,22 +109,18 @@ apiRouter.get("/leaderboard", async (_req, res) => {
      LEFT JOIN deposit dep ON dep.donor_id = d.id
      LEFT JOIN inspection i ON i.deposit_id = dep.id
      LEFT JOIN wallet_balance wb ON wb.donor_id = d.id
+     WHERE COALESCE(a.disabled, false) = false
      GROUP BY d.id, o.name, a.display_name, wb.available_points
+     HAVING COALESCE(SUM(i.accepted_l) FILTER (WHERE dep.status = 'credited'), 0) > 0
      ORDER BY total_l DESC, credited_visits DESC, name ASC
-     LIMIT 20`
+     LIMIT 50`
   );
 
   const items = lbRes.rows.map((r, idx) => {
     const totalL = Number(Number(r.total_l || 0).toFixed(2));
-    const tier =
-      totalL >= 50
-        ? { label: "Juara Biofuel", icon: "🏆" }
-        : totalL >= 20
-          ? { label: "Pahlawan Sirkular", icon: "🌳" }
-          : totalL >= 5
-            ? { label: "Penjaga Sungai", icon: "🌿" }
-            : { label: "Eco Starter", icon: "🌱" };
-
+    const tierIdx = LEADERBOARD_TIERS.reduce((acc, t, i) => (totalL >= t.min_l ? i : acc), 0);
+    const tier = LEADERBOARD_TIERS[tierIdx];
+    const next = LEADERBOARD_TIERS[tierIdx + 1];
     return {
       rank: idx + 1,
       donor_id: r.donor_id,
@@ -126,11 +131,30 @@ apiRouter.get("/leaderboard", async (_req, res) => {
       water_saved_l: Math.round(totalL * 1000),
       co2_saved_kg: Number((totalL * 2.52).toFixed(1)),
       points: Number(r.points || 0),
-      tier,
+      tier: {
+        key: tier.key,
+        label: tier.label,
+        icon: tier.icon,
+        min_l: tier.min_l,
+        next_label: next?.label ?? null,
+        next_at_l: next?.min_l ?? null,
+      },
     };
   });
 
-  res.json({ updated_at: new Date().toISOString(), leaderboard: items });
+  const totalL = items.reduce((t, r) => t + r.total_l, 0);
+  res.json({
+    updated_at: new Date().toISOString(),
+    leaderboard: items,
+    tiers: LEADERBOARD_TIERS,
+    summary: {
+      participants: items.length,
+      total_l: Number(totalL.toFixed(2)),
+      deposits: items.reduce((t, r) => t + r.credited_visits, 0),
+      co2_saved_kg: Number((totalL * 2.52).toFixed(1)),
+      water_saved_l: Math.round(totalL * 1000),
+    },
+  });
 });
 
 const seedHandler = async (_req: Request, res: Response) => {

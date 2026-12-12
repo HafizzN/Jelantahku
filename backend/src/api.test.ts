@@ -18,6 +18,20 @@ describe("JelantahKu v2 — Express 5 API & 5-Role Usage Dashboard", () => {
     expect(seedRes.body.ok).toBe(true);
   });
 
+  it("leaderboard hanya memuat penyetor dengan liter terkredit, plus ringkasan komunitas", async () => {
+    const res = await request(app).get("/api/leaderboard");
+    expect(res.status).toBe(200);
+    const rows = res.body.leaderboard as any[];
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((r) => r.total_l > 0)).toBe(true);
+    expect(rows.some((r) => /Admin|Kurir|Fasilitas/.test(r.name))).toBe(false);
+    expect(rows[0].tier.next_at_l === null || rows[0].tier.next_at_l > rows[0].total_l).toBe(true);
+    const sum = res.body.summary;
+    expect(sum.participants).toBe(rows.length);
+    expect(sum.total_l).toBeCloseTo(rows.reduce((t, r) => t + r.total_l, 0), 2);
+    expect(sum.co2_saved_kg).toBeGreaterThan(0);
+  });
+
   it("returns health metadata for Express 5 + Vue 3 stack", async () => {
     const res = await request(app).get("/api/health");
     expect(res.status).toBe(200);
