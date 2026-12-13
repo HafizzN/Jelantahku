@@ -152,6 +152,9 @@ onMounted(loadData);
         <div v-if="points !== null" class="v num">
           <AnimatedNumber :value="points" />
         </div>
+        <div v-else-if="auth.isAuthenticated && !canRedeem" class="mt-1 text-xs font-semibold text-[var(--jk-ink-3)]">
+          Poin hanya dimiliki rumah tangga dan UMKM.
+        </div>
         <div v-else class="mt-1">
           <router-link to="/masuk" class="inline-flex items-center gap-1.5 rounded-full bg-[#0F2E2A] px-4 py-1.5 text-xs font-bold text-[#FBBF24]">
             Masuk untuk lihat poin <ArrowRight class="h-3.5 w-3.5" />

@@ -362,8 +362,9 @@ onMounted(async () => {
       </div>
     </section>
 
-    <!-- BOTANICAL FINAL CTA -->
+    <!-- BOTANICAL FINAL CTA (hanya untuk tamu) -->
     <section
+      v-if="!auth.isAuthenticated"
       v-spotlight="{ tilt: false }"
       class="wise-card-forest bento-organic flex flex-col items-start justify-between gap-6 p-8 sm:flex-row sm:items-center sm:p-11"
     >
