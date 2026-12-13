@@ -33,13 +33,66 @@ function triggerScan() {
   }, 1600);
 }
 
-const tanks = [
-  { name: "TK-01 · Air Tawar", short: "TK-01", vol: 146.5, cap: 200, water: "0,4 %", temp: "31,4 °C", lcdTemp: "31.4°" },
-  { name: "TK-02 · Lolong", short: "TK-02", vol: 58.25, cap: 200, water: "0,3 %", temp: "29,8 °C", lcdTemp: "29.8°" },
-  { name: "TK-03 · Jati", short: "TK-03", vol: 181.0, cap: 200, water: "0,5 %", temp: "32,1 °C", lcdTemp: "32.1°" },
+interface TankView {
+  name: string;
+  short: string;
+  vol: number;
+  cap: number;
+  /** Dua keterangan di samping tangki: sensor (contoh) atau data tanki asli. */
+  a1: { label: string; value: string };
+  a2: { label: string; value: string };
+  lcdTemp: string;
+}
+
+// Tangki contoh untuk peran yang tidak punya tanki sendiri (rumah tangga, UMKM, kurir).
+const demoTanks: TankView[] = [
+  { name: "TK-01 · Air Tawar", short: "TK-01", vol: 146.5, cap: 200, a1: { label: "Kadar air", value: "0,4 %" }, a2: { label: "Suhu puncak", value: "31,4 °C" }, lcdTemp: "31.4°" },
+  { name: "TK-02 · Lolong", short: "TK-02", vol: 58.25, cap: 200, a1: { label: "Kadar air", value: "0,3 %" }, a2: { label: "Suhu puncak", value: "29,8 °C" }, lcdTemp: "29.8°" },
+  { name: "TK-03 · Jati", short: "TK-03", vol: 181.0, cap: 200, a1: { label: "Kadar air", value: "0,5 %" }, a2: { label: "Suhu puncak", value: "32,1 °C" }, lcdTemp: "32.1°" },
 ];
+
+// Fasilitas & admin melihat tanki asli yang dikelola di /fasilitas.
+const canManageTanks = computed(() => auth.is("facility") || auth.is("admin"));
+const realTanks = ref<TankView[]>([]);
+const usingRealTanks = computed(() => realTanks.value.length > 0);
+const tanks = computed(() => (usingRealTanks.value ? realTanks.value : demoTanks));
+
+async function loadRealTanks() {
+  if (!canManageTanks.value) {
+    realTanks.value = [];
+    return;
+  }
+  try {
+    const res = await apiFetch<{ tanks: any[] }>("/facility/tanks");
+    realTanks.value = (res.tanks || [])
+      .filter((t) => t.active)
+      .map((t, i) => {
+        const vol = Number(t.stored_l);
+        const cap = Number(t.capacity_l);
+        const short = `TK-${String(i + 1).padStart(2, "0")}`;
+        return {
+          name: `${short} · ${t.name}`,
+          short,
+          vol,
+          cap,
+          a1: { label: "Sisa ruang", value: `${formatIdNum(cap - vol)} L` },
+          a2: { label: "Lokasi", value: String(t.address || t.processor_name || "—").split(",")[0] },
+          lcdTemp: `${Math.round((vol / cap) * 100)}%`,
+        };
+      });
+    if (tankIdx.value >= tanks.value.length) tankIdx.value = 0;
+  } catch {
+    realTanks.value = [];
+  }
+}
+
 const tankIdx = ref(0);
-const activeTank = computed(() => tanks[tankIdx.value]);
+/** Angka skala di dinding tangki, mengikuti kapasitas tangki yang tampil. */
+const scaleMark = (f: number) => {
+  const v = activeTank.value.cap * f;
+  return v >= 1000 ? `${formatIdNum(v / 1000)}rb` : formatIdNum(v, 0);
+};
+const activeTank = computed(() => tanks.value[tankIdx.value] || tanks.value[0]);
 const tankPct = computed(() => Math.min(1, Math.max(0.05, activeTank.value.vol / activeTank.value.cap)));
 const oilTranslateY = computed(() => Math.round(350 - tankPct.value * 220 - 142));
 const sideOilY = computed(() => Math.round(346 - tankPct.value * 96));
@@ -47,7 +100,7 @@ const sideOilHeight = computed(() => Math.round(tankPct.value * 96));
 const ringDashOffset = computed(() => 238.8 * (1 - tankPct.value));
 
 function switchTank(delta: number) {
-  tankIdx.value = (tankIdx.value + delta + tanks.length) % tanks.length;
+  tankIdx.value = (tankIdx.value + delta + tanks.value.length) % tanks.value.length;
   triggerScan();
 }
 
@@ -223,7 +276,7 @@ onMounted(async () => {
     return;
   }
   triggerScan();
-  await loadDashboard();
+  await Promise.all([loadDashboard(), loadRealTanks()]);
 });
 
 watch(
@@ -351,10 +404,10 @@ onBeforeUnmount(() => {
                 <rect x="96" y="136" width="7" height="206" rx="4" fill="#fff" opacity=".28" />
               </g>
               <g font-family="Plus Jakarta Sans, sans-serif" font-size="7" font-weight="700" fill="#5E6661">
-                <text x="164" y="140">200L</text>
-                <text x="164" y="196">150</text>
-                <text x="164" y="250">100</text>
-                <text x="164" y="304">50</text>
+                <text x="164" y="140">{{ scaleMark(1) }}L</text>
+                <text x="164" y="196">{{ scaleMark(0.75) }}</text>
+                <text x="164" y="250">{{ scaleMark(0.5) }}</text>
+                <text x="164" y="304">{{ scaleMark(0.25) }}</text>
                 <text x="164" y="348">0</text>
               </g>
               <rect x="172" y="246" width="32" height="104" rx="10" fill="#6B736E" />
@@ -410,16 +463,16 @@ onBeforeUnmount(() => {
             </svg>
 
             <!-- Sensor callouts -->
-            <button type="button" class="node" style="left: 24%; top: 30%" aria-label="Kadar air" @click="triggerScan"></button>
+            <button type="button" class="node" style="left: 24%; top: 30%" :aria-label="activeTank.a1.label" @click="triggerScan"></button>
             <div class="callout co-water">
-              <span>Kadar air</span>
-              <b>{{ activeTank.water }}</b>
+              <span>{{ activeTank.a1.label }}</span>
+              <b>{{ activeTank.a1.value }}</b>
             </div>
 
-            <button type="button" class="node" style="right: 26%; top: 61%" aria-label="Suhu puncak" @click="triggerScan"></button>
+            <button type="button" class="node" style="right: 26%; top: 61%" :aria-label="activeTank.a2.label" @click="triggerScan"></button>
             <div class="callout co-temp">
-              <span>Suhu puncak</span>
-              <b class="num">{{ activeTank.temp }}</b>
+              <span>{{ activeTank.a2.label }}</span>
+              <b class="num">{{ activeTank.a2.value }}</b>
             </div>
 
             <div class="vol-card">
@@ -438,7 +491,10 @@ onBeforeUnmount(() => {
 
             <div class="tank-name">
               <b>{{ activeTank.name }}</b>
-              <small>Kapasitas {{ activeTank.cap }} L · {{ Math.round(tankPct * 100) }}%</small>
+              <small>Kapasitas {{ formatIdNum(activeTank.cap) }} L · {{ Math.round(tankPct * 100) }}%</small>
+              <router-link v-if="canManageTanks" to="/fasilitas" class="tank-edit">
+                {{ usingRealTanks ? "Ubah tanki" : "Tambah tanki asli" }}
+              </router-link>
             </div>
           </section>
 
@@ -678,8 +734,8 @@ onBeforeUnmount(() => {
       </section>
 
       <div class="m-chips">
-        <div class="m-chip dark"><small>Suhu puncak</small><b class="num">{{ activeTank.temp }}</b></div>
-        <div class="m-chip"><small>Kadar air</small><b class="num">{{ activeTank.water }}</b></div>
+        <div class="m-chip dark"><small>{{ activeTank.a2.label }}</small><b class="num">{{ activeTank.a2.value }}</b></div>
+        <div class="m-chip"><small>{{ activeTank.a1.label }}</small><b class="num">{{ activeTank.a1.value }}</b></div>
         <div class="m-chip"><small>Laju pompa</small><b class="num">18 L/mnt</b></div>
         <div class="m-chip"><small>Batch aktif</small><b class="font-mono text-lg">B-0218</b></div>
       </div>
@@ -1109,6 +1165,20 @@ onBeforeUnmount(() => {
   font-size: 11.5px;
   color: var(--jk-ink-3);
   font-weight: 600;
+}
+.tank-edit {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #0f2e2a;
+  background: #c6f432;
+}
+.tank-edit:focus-visible {
+  outline: 2px solid #0f2e2a;
+  outline-offset: 2px;
 }
 
 /* MATRIKS BATCH */

@@ -44,6 +44,10 @@ router.beforeEach(async (to) => {
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return { name: "login" };
   }
+  // Yang sudah login tidak perlu melihat halaman masuk/daftar lagi; keluar dulu untuk ganti akun.
+  if (to.name === "login" && auth.isAuthenticated) {
+    return { name: "dashboard" };
+  }
   const role = to.meta.role as ProductRole | ProductRole[] | undefined;
   const allowed = role === undefined ? [] : Array.isArray(role) ? role : [role];
   if (allowed.length && !allowed.some((r) => auth.is(r))) {
