@@ -466,13 +466,13 @@ onBeforeUnmount(() => {
             <button type="button" class="node" style="left: 24%; top: 30%" :aria-label="activeTank.a1.label" @click="triggerScan"></button>
             <div class="callout co-water">
               <span>{{ activeTank.a1.label }}</span>
-              <b>{{ activeTank.a1.value }}</b>
+              <b :class="{ long: activeTank.a1.value.length > 12 }" :title="activeTank.a1.value">{{ activeTank.a1.value }}</b>
             </div>
 
             <button type="button" class="node" style="right: 26%; top: 61%" :aria-label="activeTank.a2.label" @click="triggerScan"></button>
             <div class="callout co-temp">
               <span>{{ activeTank.a2.label }}</span>
-              <b class="num">{{ activeTank.a2.value }}</b>
+              <b class="num" :class="{ long: activeTank.a2.value.length > 12 }" :title="activeTank.a2.value">{{ activeTank.a2.value }}</b>
             </div>
 
             <div class="vol-card">
@@ -1063,16 +1063,26 @@ onBeforeUnmount(() => {
 .callout {
   position: absolute;
   z-index: 4;
+  /* Jangan sampai teks panjang (mis. lokasi tanki) menutupi ilustrasi tangki. */
+  max-width: 24%;
   font-size: 12.5px;
   color: var(--jk-ink-3);
   font-weight: 600;
 }
 .callout b {
-  display: block;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--jk-ink);
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.callout b.long {
+  font-size: 15px;
 }
 .callout::before {
   content: "";
