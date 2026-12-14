@@ -24,6 +24,8 @@ import {
   Download,
   Bell,
   UsersRound,
+  LayoutGrid,
+  X,
 } from "lucide-vue-next";
 
 const auth = useAuthStore();
@@ -71,6 +73,20 @@ const railItems = computed<RailItem[]>(() => {
   if (auth.is("admin")) items.push({ label: "Admin", to: "/admin", icon: Sliders });
   items.push({ label: "Profil Tim", to: "/tim", icon: UsersRound });
   return items;
+});
+
+// ---- Menu lengkap untuk ponsel ----
+// Di ponsel menu samping disembunyikan dan bilah bawah hanya muat beberapa tombol,
+// jadi halaman lain (Katalog, Peringkat, Profil Tim, ...) dibuka lewat lembar "Menu".
+const showMenu = ref(false);
+const menuItems = computed(() => railItems.value);
+watch(() => route.fullPath, () => (showMenu.value = false));
+function onMenuKey(e: KeyboardEvent) {
+  if (e.key === "Escape") showMenu.value = false;
+}
+watch(showMenu, (open) => {
+  if (open) window.addEventListener("keydown", onMenuKey);
+  else window.removeEventListener("keydown", onMenuKey);
 });
 
 function isActive(to: string) {
@@ -275,13 +291,51 @@ async function logout() {
           <LogIn class="h-5 w-5" />
           <span>Masuk</span>
         </router-link>
-        <button type="button" class="tab-link" @click="ui.toggleTheme()">
-          <Sun v-if="ui.theme === 'dark'" class="h-5 w-5 text-amber-300" />
-          <Moon v-else class="h-5 w-5" />
-          <span>{{ ui.theme === "dark" ? "Terang" : "Gelap" }}</span>
-        </button>
       </template>
+
+      <button
+        type="button"
+        class="tab-link"
+        :class="{ active: showMenu }"
+        aria-haspopup="dialog"
+        :aria-expanded="showMenu"
+        @click="showMenu = !showMenu"
+      >
+        <LayoutGrid class="h-5 w-5" />
+        <span>Menu</span>
+      </button>
     </nav>
+
+    <!-- Lembar menu lengkap (ponsel) -->
+    <Transition name="menu-sheet">
+      <div v-if="showMenu" class="menu-backdrop" @click.self="showMenu = false">
+        <div class="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu lengkap">
+          <div class="menu-head">
+            <strong>Menu</strong>
+            <button type="button" class="menu-close" aria-label="Tutup menu" @click="showMenu = false">
+              <X class="h-5 w-5" />
+            </button>
+          </div>
+          <div class="menu-grid">
+            <router-link
+              v-for="item in menuItems"
+              :key="item.to"
+              :to="item.to"
+              class="menu-item"
+              :class="{ active: isActive(item.to) }"
+            >
+              <component :is="item.icon" class="h-5 w-5" />
+              <span>{{ item.label }}</span>
+            </router-link>
+            <button type="button" class="menu-item" @click="ui.toggleTheme()">
+              <Sun v-if="ui.theme === 'dark'" class="h-5 w-5" />
+              <Moon v-else class="h-5 w-5" />
+              <span>{{ ui.theme === "dark" ? "Mode terang" : "Mode gelap" }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -591,6 +645,86 @@ async function logout() {
   background: #c6f432;
   color: #1a2e05;
 }
+
+/* ---------- Lembar menu (ponsel) ---------- */
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95; /* di atas bilah bawah (80) dan JelaBot (90), di bawah panel lain (120+) */
+  display: flex;
+  align-items: flex-end;
+  padding: 10px 10px 84px;
+  background: rgba(11, 31, 28, 0.35);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.menu-sheet {
+  width: 100%;
+  padding: 16px 16px 18px;
+  border-radius: 26px;
+  color: var(--jk-ink);
+  background:
+    radial-gradient(280px 200px at 100% 0%, rgba(242, 165, 22, 0.22), transparent 70%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.8));
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 24px 50px -20px rgba(11, 31, 28, 0.55);
+}
+:global(html.dark .menu-sheet) {
+  background:
+    radial-gradient(280px 200px at 100% 0%, rgba(242, 165, 22, 0.14), transparent 70%),
+    linear-gradient(160deg, rgba(24, 58, 51, 0.94), rgba(10, 30, 26, 0.88));
+  border-color: rgba(127, 209, 190, 0.22);
+}
+.menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+.menu-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--jk-line);
+  background: transparent;
+  color: var(--jk-ink);
+  cursor: pointer;
+}
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.menu-item {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 6px;
+  border-radius: 18px;
+  border: 1px solid var(--jk-line);
+  background: rgba(255, 255, 255, 0.35);
+  color: var(--jk-ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+:global(html.dark .menu-item) { background: rgba(255, 255, 255, 0.05); }
+.menu-item.active { background: #c6f432; border-color: #c6f432; color: #1a2e05; }
+.menu-item:focus-visible, .menu-close:focus-visible { outline: 3px solid #f2a516; outline-offset: 2px; }
+.menu-sheet-enter-active, .menu-sheet-leave-active { transition: opacity 0.2s ease; }
+.menu-sheet-enter-active .menu-sheet, .menu-sheet-leave-active .menu-sheet { transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.menu-sheet-enter-from, .menu-sheet-leave-to { opacity: 0; }
+.menu-sheet-enter-from .menu-sheet, .menu-sheet-leave-to .menu-sheet { transform: translateY(24px); }
+@media (min-width: 761px) { .menu-backdrop { display: none; } }
+@media (max-width: 400px) { .tab-link { width: 54px; } }
 
 @media (max-width: 760px) {
   .d-wrap {

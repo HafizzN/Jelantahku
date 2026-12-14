@@ -168,6 +168,31 @@ watch(openIdx, async (now, before) => {
     (lastFocus ?? figs.value[before ?? 0])?.focus();
   }
 });
+// ---- Versi ponsel: kartu yang digeser ----
+const deck = ref<HTMLElement | null>(null);
+const deckIdx = ref(0);
+let deckRaf = 0;
+function onDeckScroll() {
+  cancelAnimationFrame(deckRaf);
+  deckRaf = requestAnimationFrame(() => {
+    const el = deck.value;
+    if (!el) return;
+    const mid = el.scrollLeft + el.clientWidth / 2;
+    let best = 0;
+    let bestDist = Infinity;
+    Array.from(el.children).forEach((c, i) => {
+      const card = c as HTMLElement;
+      const d = Math.abs(card.offsetLeft + card.offsetWidth / 2 - mid);
+      if (d < bestDist) { bestDist = d; best = i; }
+    });
+    deckIdx.value = best;
+  });
+}
+function goDeck(i: number) {
+  const card = deck.value?.children[i] as HTMLElement | undefined;
+  card?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+}
+
 onMounted(() => window.addEventListener("keydown", onKey));
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", onKey);
@@ -234,7 +259,8 @@ onBeforeUnmount(() => {
     <section class="team" aria-labelledby="team-title" data-reveal style="--d: 0ms">
       <div class="team-head">
         <h2 id="team-title">Kenali tim kami</h2>
-        <p>Arahkan kursor atau ketuk salah satu anggota untuk membuka profilnya.</p>
+        <p class="hint-desk">Arahkan kursor atau ketuk salah satu anggota untuk membuka profilnya.</p>
+        <p class="hint-mob">Geser untuk berkenalan, ketuk kartu untuk profil lengkap.</p>
       </div>
 
       <div class="line-up">
@@ -257,6 +283,40 @@ onBeforeUnmount(() => {
           </span>
           <span class="fig-name" aria-hidden="true">{{ m.nick }}</span>
         </button>
+      </div>
+
+      <!-- Versi ponsel: kartu anggota yang digeser -->
+      <div ref="deck" class="deck" @scroll.passive="onDeckScroll">
+        <button
+          v-for="(m, i) in members"
+          :key="m.nim"
+          type="button"
+          class="card-m"
+          :class="{ current: deckIdx === i }"
+          :aria-label="`Buka profil ${m.name}`"
+          @click="deckIdx === i ? openMember(i) : goDeck(i)"
+        >
+          <span class="card-glow" aria-hidden="true"></span>
+          <span class="card-panel" aria-hidden="true"></span>
+          <img :src="m.full.src" :width="m.full.w" :height="m.full.h" alt="" loading="lazy" decoding="async" />
+          <span class="card-cap">
+            <b>{{ m.name }}</b>
+            <small>{{ m.roles.join(" · ") }}</small>
+            <span class="card-cta">Lihat profil <ChevronRight class="h-3.5 w-3.5" /></span>
+          </span>
+        </button>
+      </div>
+      <div class="dots" role="group" aria-label="Pilih anggota">
+        <button
+          v-for="(m, i) in members"
+          :key="m.nim"
+          type="button"
+          class="dot"
+          :class="{ on: deckIdx === i }"
+          :aria-label="`Ke kartu ${m.nick}`"
+          :aria-current="deckIdx === i"
+          @click="goDeck(i)"
+        ></button>
       </div>
     </section>
 
@@ -736,19 +796,124 @@ h1 em {
 .line-up:hover .fig:not(:hover):not(.active) img { filter: grayscale(1) brightness(0.5); }
 .fig:focus-visible { outline: 3px solid #ffcf7a; outline-offset: 4px; }
 
+/* ---------- Versi ponsel: kartu digeser ---------- */
+.deck, .dots, .hint-mob { display: none; }
 @media (max-width: 760px) {
-  .team { padding: 26px 18px 0; border-radius: 26px; }
-  .line-up {
-    justify-content: flex-start;
+  .team { padding: 26px 0 22px; border-radius: 26px; }
+  .team-head { padding: 0 20px; }
+  .hint-desk, .line-up { display: none; }
+  .hint-mob { display: block; }
+  .deck {
+    display: flex;
+    gap: 14px;
+    margin-top: 20px;
+    padding: 10px 12% 14px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    height: 360px;
-    padding: 0 6px;
     scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
-  .line-up::-webkit-scrollbar { display: none; }
-  .fig { scroll-snap-align: center; }
-  .tag { display: none; }
+  .deck::-webkit-scrollbar { display: none; }
+  .card-m {
+    position: relative;
+    flex: 0 0 76%;
+    height: 430px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 28px;
+    background: linear-gradient(170deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+    color: #f3f5ef;
+    text-align: left;
+    scroll-snap-align: center;
+    cursor: pointer;
+    transform: scale(0.9);
+    opacity: 0.55;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.45s ease, border-color 0.45s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card-m.current { transform: none; opacity: 1; border-color: rgba(255, 207, 122, 0.55); }
+  /* Panel oranye minyak naik di belakang anggota yang sedang di tengah */
+  .card-panel {
+    position: absolute;
+    inset: 22% 10% 0;
+    border-radius: 22px 22px 0 0;
+    background: linear-gradient(170deg, #ffb547, #f08a1c 55%, #c9650e);
+    transform: scaleY(0.15);
+    transform-origin: bottom;
+    opacity: 0.4;
+    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease;
+  }
+  .card-m.current .card-panel { transform: none; opacity: 1; }
+  .card-glow {
+    position: absolute;
+    inset: auto -20% -30% -20%;
+    height: 60%;
+    background: radial-gradient(closest-side, rgba(242, 165, 22, 0.45), transparent);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .card-m.current .card-glow { opacity: 1; }
+  .card-m img {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    height: 88%;
+    width: auto;
+    transform: translateX(-50%);
+    filter: grayscale(1) brightness(0.75);
+    transition: filter 0.5s ease;
+  }
+  .card-m.current img { filter: none; }
+  /* Keterangan kaca di bagian bawah kartu */
+  .card-cap {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    display: grid;
+    gap: 3px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: rgba(11, 31, 28, 0.62);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transform: translateY(8px);
+    opacity: 0;
+    transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .card-m.current .card-cap { opacity: 1; transform: none; }
+  .card-cap b { font-size: 17px; font-weight: 800; line-height: 1.2; }
+  .card-cap small { font-size: 12px; color: #ffcf7a; }
+  .card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(243, 245, 239, 0.8);
+  }
+  .card-m:focus-visible { outline: 3px solid #ffcf7a; outline-offset: 3px; }
+  .dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(243, 245, 239, 0.3);
+    cursor: pointer;
+    transition: width 0.3s ease, background 0.3s ease;
+  }
+  .dot.on { width: 26px; background: #f2a516; }
+  .dot:focus-visible { outline: 2px solid #ffcf7a; outline-offset: 3px; }
 }
 
 /* ---------- Panel profil ---------- */

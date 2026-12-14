@@ -21,6 +21,13 @@
   display: grid;
   gap: 16px;
 }
+/* Isi grid boleh menyusut; tabel lebar menggulir di dalam kartu, bukan melebarkan halaman */
+.adm-grid > * {
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .adm-card { padding: 16px; border-radius: 20px; }
+}
 @media (min-width: 1024px) {
   .adm-grid.two {
     grid-template-columns: 1fr 1fr;
@@ -234,4 +241,58 @@ textarea.adm-input {
 .adm-seg button[aria-pressed="true"] {
   background: var(--jk-rail-active-bg);
   color: var(--jk-rail-active-fg);
+}
+
+/* ---------- Ponsel: tabel menjadi kartu bertumpuk ---------- */
+@media (max-width: 640px) {
+  .adm-table-wrap { overflow: visible; }
+  .adm-table,
+  .adm-table tbody { display: block; }
+  .adm-table thead { display: none; }
+  .adm-table tr {
+    display: grid;
+    gap: 8px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border: 1px solid var(--jk-line);
+    border-radius: 16px;
+    background: var(--jk-tile-solid);
+  }
+  .adm-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .adm-table td::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 45%;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--jk-ink-3);
+    text-align: left;
+  }
+  /* Sel pertama adalah judul kartu */
+  .adm-table td:first-child {
+    display: block;
+    text-align: left;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--jk-line);
+  }
+  .adm-table td:first-child::before,
+  .adm-table td[data-label=""]::before,
+  .adm-table td:not([data-label])::before { content: none; }
+  .adm-table td[data-label=""] { justify-content: flex-end; }
+  .adm-table td.num { text-align: right; }
+  .adm-table td .adm-input { width: 58%; flex: none; }
+  .adm-table td.adm-empty,
+  .adm-table td[colspan] { display: block; text-align: center; border: 0; padding: 6px 0; }
+  .adm-table tr:has(> td[colspan]) { background: transparent; border-style: dashed; }
+  .adm-toolbar .adm-input { min-width: 0; flex: 1 1 100%; }
 }

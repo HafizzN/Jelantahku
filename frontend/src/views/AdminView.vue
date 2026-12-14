@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppIcon from "../components/AppIcon.vue";
 import AdminOverview from "../components/admin/AdminOverview.vue";
@@ -28,10 +28,50 @@ const active = computed(() => TABS.find((t) => t.key === route.query.tab) ?? TAB
 function go(tab: string) {
   router.replace({ query: { ...route.query, tab } });
 }
+
+// Di ponsel setiap baris tabel ditampilkan sebagai kartu. Agar tiap nilai tetap
+// berlabel, judul kolom (<th>) disalin ke data-label pada sel di bawahnya.
+const root = ref<HTMLElement | null>(null);
+let mo: MutationObserver | null = null;
+let labelTimer: ReturnType<typeof setTimeout> | undefined;
+function labelTables() {
+  root.value?.querySelectorAll<HTMLTableElement>("table.adm-table").forEach((table) => {
+    const heads = Array.from(table.querySelectorAll("thead th")).map((th) => th.textContent?.trim() ?? "");
+    table.querySelectorAll("tbody tr").forEach((tr) => {
+      Array.from(tr.children).forEach((td, i) => {
+        const label = heads[i] ?? "";
+        if ((td as HTMLElement).dataset.label !== label) (td as HTMLElement).dataset.label = label;
+      });
+    });
+  });
+}
+// Bilah tab bisa digeser di ponsel: pastikan tab aktif selalu terlihat.
+function revealActiveTab() {
+  nextTick(() => {
+    root.value
+      ?.querySelector<HTMLElement>('.adm-tabs [aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest", inline: "center" });
+  });
+}
+watch(() => active.value.key, revealActiveTab);
+
+onMounted(() => {
+  revealActiveTab();
+  labelTables();
+  mo = new MutationObserver(() => {
+    clearTimeout(labelTimer);
+    labelTimer = setTimeout(labelTables, 0);
+  });
+  if (root.value) mo.observe(root.value, { childList: true, subtree: true });
+});
+onBeforeUnmount(() => {
+  mo?.disconnect();
+  clearTimeout(labelTimer);
+});
 </script>
 
 <template>
-  <div class="py-2">
+  <div ref="root" class="py-2">
     <header class="mb-5 flex items-center gap-3">
       <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--jk-tile-solid)] shadow-xs ring-1 ring-[var(--jk-line)]">
         <AppIcon name="admin" :size="30" alt="Admin" />
