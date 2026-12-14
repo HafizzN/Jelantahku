@@ -291,3 +291,59 @@ describe("Pembatasan peran: setor & tanki fasilitas", () => {
     expect(del.status).toBe(200);
   });
 });
+
+describe("Batch masuk ke tanki fasilitas", () => {
+  const login = async (email: string) =>
+    (await request(app).post("/api/auth/login").send({ email, password: "Password123!" })).body.token as string;
+
+  beforeAll(async () => {
+    await resetDatabase();
+    await request(app).post("/api/seed");
+  });
+
+  it("tanki penuh ditolak dengan saran tanki lain, lalu isi tanki bertambah otomatis saat diterima", async () => {
+    const fac = await login("fasilitas@jelantahku.id");
+    const auth = { Authorization: `Bearer ${fac}` };
+
+    const unp = await request(app).post("/api/facility/tanks").set(auth)
+      .send({ name: "Tanki UNP", address: "UNP", capacityL: 100, storedL: 100 });
+    expect(unp.status).toBe(201);
+    const unpId = unp.body.tank.id;
+
+    const batch = (await request(app).get("/api/facility/batches").set(auth)).body.batches
+      .find((b: any) => b.status === "sent");
+    expect(batch).toBeTruthy();
+    const sentL = Number(batch.sent_l);
+    const receive = (tankId?: string) =>
+      request(app).post(`/api/shipments/${batch.id}/receive`).set(auth)
+        .send({ acceptedL: sentL, rejectedL: 0, evidenceContent: "BA uji", tankId });
+
+    // 1. Tanki UNP penuh: ditolak, disarankan tanki lain yang muat
+    const blocked = await receive(unpId);
+    expect(blocked.status).toBe(409);
+    expect(blocked.body.code).toBe("TANK_FULL");
+    expect(blocked.body.error).toMatch(/Tanki UNP/);
+    const names = (blocked.body.details.suggestions as any[]).map((s) => s.name);
+    expect(names).toContain("Tanki Utama A");
+    expect(names).not.toContain("Tanki UNP");
+
+    const tanksAfterBlock = (await request(app).get("/api/facility/tanks").set(auth)).body.tanks;
+    expect(Number(tanksAfterBlock.find((t: any) => t.id === unpId).stored_l)).toBe(100);
+    const batchStill = (await request(app).get("/api/facility/batches").set(auth)).body.batches
+      .find((b: any) => b.id === batch.id);
+    expect(batchStill.status).toBe("sent");
+
+    // 2. Tanpa memilih tanki: otomatis masuk ke tanki dengan ruang paling lega
+    const before = tanksAfterBlock.find((t: any) => t.name === "Tanki Utama A");
+    const ok = await receive();
+    expect(ok.status).toBe(200);
+    expect(ok.body.receipt.tank_id).toBe(before.id);
+    const after = (await request(app).get("/api/facility/tanks").set(auth)).body.tanks
+      .find((t: any) => t.id === before.id);
+    expect(Number(after.stored_l)).toBeCloseTo(Number(before.stored_l) + sentL, 3);
+
+    const received = (await request(app).get("/api/facility/batches").set(auth)).body.batches
+      .find((b: any) => b.id === batch.id);
+    expect(received.tank_name).toBe("Tanki Utama A");
+  });
+});

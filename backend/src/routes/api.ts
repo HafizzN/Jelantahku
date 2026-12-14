@@ -723,13 +723,15 @@ apiRouter.get("/facility/batches", requireAuth, async (req, res) => {
   const batchesRes = await query(
     `SELECT s.*, o.name AS processor_name,
             COALESCE(SUM(si.allocated_l), 0)::numeric AS sent_l,
-            fr.accepted_l, fr.rejected_l, fr.difference_note, fr.received_at, fr.evidence_key
+            fr.accepted_l, fr.rejected_l, fr.difference_note, fr.received_at, fr.evidence_key,
+            fr.tank_id, ft.name AS tank_name
      FROM shipment s
      JOIN organization o ON o.id = s.processor_id
      LEFT JOIN shipment_item si ON si.shipment_id = s.id
      LEFT JOIN facility_receipt fr ON fr.shipment_id = s.id
+     LEFT JOIN facility_tank ft ON ft.id = fr.tank_id
      WHERE ($1::uuid IS NULL OR s.processor_id = $1)
-     GROUP BY s.id, o.name, fr.shipment_id
+     GROUP BY s.id, o.name, fr.shipment_id, ft.name
      ORDER BY s.dispatched_at DESC NULLS LAST, s.batch_code DESC`,
     [isOps ? null : procMem!.org_id]
   );
@@ -821,6 +823,7 @@ apiRouter.post("/shipments/:id/receive", requireAuth, async (req, res) => {
     rejectedL: Number(req.body?.rejectedL || 0),
     differenceNote: req.body?.differenceNote,
     evidenceKey,
+    tankId: req.body?.tankId ? String(req.body.tankId) : undefined,
   });
   res.json({ ok: true, ...result });
 });

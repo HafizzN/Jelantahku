@@ -54,6 +54,31 @@ const tankTotals = computed(() => {
   return { count: act.length, cap, stored, free: cap - stored };
 });
 
+// Tanki tujuan per batch. Default: tanki aktif dengan sisa ruang paling lega yang muat.
+const receiveTank = ref<Record<string, string>>({});
+const freeL = (t: Tank) => Number(t.capacity_l) - Number(t.stored_l);
+const activeTanks = computed(() => tanks.value.filter((t) => t.active));
+function pickDefaultTanks(batches: any[]) {
+  for (const b of batches || []) {
+    if (b.status !== "sent" || receiveTank.value[b.id]) continue;
+    const need = Number(b.sent_l);
+    const best = [...activeTanks.value].sort((x, y) => freeL(y) - freeL(x)).find((t) => freeL(t) >= need);
+    receiveTank.value[b.id] = best?.id || activeTanks.value[0]?.id || "";
+  }
+}
+function receiveBatch(b: any) {
+  const tankId = receiveTank.value[b.id] || undefined;
+  const tank = tanks.value.find((t) => t.id === tankId);
+  runAction(
+    () =>
+      apiFetch(`/shipments/${b.id}/receive`, {
+        method: "POST",
+        body: JSON.stringify({ acceptedL: Number(b.sent_l), rejectedL: 0, evidenceContent: `Berita Acara ${b.batch_code}`, tankId }),
+      }),
+    tank ? `Batch ${b.batch_code} diterima dan masuk ke ${tank.name}.` : `Batch ${b.batch_code} berhasil diterima!`
+  );
+}
+
 async function loadTanks() {
   const res = await apiFetch<{ tanks: Tank[]; processors: any[]; canPickProcessor: boolean }>("/facility/tanks");
   tanks.value = res.tanks || [];
@@ -109,6 +134,7 @@ async function loadPanel() {
     } else if (panelType.value === "fasilitas") {
       const [batches] = await Promise.all([apiFetch("/facility/batches"), loadTanks()]);
       data.value = batches;
+      pickDefaultTanks((batches as any).batches);
     } else {
       profileName.value = auth.actor?.display_name || "";
       data.value = { actor: auth.actor };
@@ -330,10 +356,21 @@ watch(panelType, loadPanel);
           <div>
             <div class="text-base font-extrabold text-[#1E3526]">{{ b.batch_code }} · {{ String(b.pathway).toUpperCase() }}</div>
             <div class="text-xs text-slate-600">Dikirim: {{ Number(b.sent_l).toFixed(1) }} L · Status: <strong class="text-[#1E3526] uppercase">{{ b.status }}</strong></div>
+            <div v-if="b.tank_name" class="mt-1 text-xs font-semibold text-[#1E3526]">Masuk ke {{ b.tank_name }}</div>
           </div>
-          <button v-if="b.status === 'sent'" @click="runAction(() => apiFetch(`/shipments/${b.id}/receive`, { method: 'POST', body: JSON.stringify({ acceptedL: Number(b.sent_l), rejectedL: 0, evidenceContent: `Berita Acara ${b.batch_code}` }) }), `Batch ${b.batch_code} berhasil diterima!`)" class="btn-lime flex items-center gap-1.5 px-4 py-2 text-xs cursor-pointer">
-            <CheckCircle2 class="h-4 w-4" /> Konfirmasi Terima Batch
-          </button>
+          <div v-if="b.status === 'sent'" class="flex flex-wrap items-center gap-2">
+            <label v-if="activeTanks.length" class="text-xs font-bold text-[#1E3526]">
+              Tanki tujuan
+              <select v-model="receiveTank[b.id]" class="ml-1 rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-xs">
+                <option v-for="t in activeTanks" :key="t.id" :value="t.id">
+                  {{ t.name }} · sisa {{ fmtL(freeL(t)) }} L{{ freeL(t) < Number(b.sent_l) ? " (tidak muat)" : "" }}
+                </option>
+              </select>
+            </label>
+            <button @click="receiveBatch(b)" class="btn-lime flex items-center gap-1.5 px-4 py-2 text-xs cursor-pointer">
+              <CheckCircle2 class="h-4 w-4" /> Konfirmasi Terima Batch
+            </button>
+          </div>
         </div>
       </div>
     </template>

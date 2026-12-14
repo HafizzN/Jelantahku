@@ -61,6 +61,7 @@ export function createApp() {
         SLOT_NOT_FOUND: 404,
         EMAIL_EXISTS: 409,
         SLOT_FULL: 409,
+        TANK_FULL: 409,
         RATE_LIMITED: 429,
       };
       const status = statusMap[err.code] || 400;

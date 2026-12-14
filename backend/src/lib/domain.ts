@@ -1737,6 +1737,67 @@ export async function allocateShipmentItems(params: {
   });
 }
 
+const fmtLiter = (v: number) => v.toLocaleString("id-ID", { maximumFractionDigits: 1 });
+
+/**
+ * Masukkan minyak yang diterima ke tanki fasilitas dan kembalikan id tankinya.
+ * - Tanki dipilih: harus milik fasilitas ini, aktif, dan sisa ruangnya cukup.
+ *   Bila tidak cukup, ditolak (TANK_FULL) dengan saran tanki lain yang muat.
+ * - Tanki tidak dipilih: otomatis ke tanki aktif yang sisa ruangnya paling lega.
+ * - Fasilitas belum punya tanki sama sekali: penerimaan tetap jalan tanpa tanki.
+ */
+async function placeIntoTankInTx(
+  client: DbClient,
+  processorId: string,
+  litres: number,
+  requestedTankId?: string
+): Promise<string | null> {
+  const res = await client.query(
+    `SELECT id, name, capacity_l, stored_l, active
+     FROM facility_tank WHERE processor_id = $1
+     ORDER BY id FOR UPDATE`,
+    [processorId]
+  );
+  const tanks = res.rows.map((t) => ({
+    id: t.id as string,
+    name: t.name as string,
+    active: Boolean(t.active),
+    freeL: Number(t.capacity_l) - Number(t.stored_l),
+  }));
+  const fits = tanks
+    .filter((t) => t.active && t.freeL + 0.0001 >= litres)
+    .sort((a, b) => b.freeL - a.freeL);
+
+  if (litres <= 0) return null; // semua ditolak: tidak ada minyak yang masuk tanki
+  if (!requestedTankId && !tanks.some((t) => t.active)) return null;
+
+  let target = requestedTankId ? tanks.find((t) => t.id === requestedTankId) : fits[0];
+  if (requestedTankId && !target) {
+    throw new DomainError("NOT_FOUND", "Tanki tujuan tidak ditemukan di fasilitas ini");
+  }
+  if (target && !target.active) {
+    throw new DomainError("VALIDATION", `${target.name} sedang nonaktif. Pilih tanki lain.`);
+  }
+  if (!target || target.freeL + 0.0001 < litres) {
+    const suggestions = fits
+      .filter((t) => t.id !== target?.id)
+      .map((t) => ({ id: t.id, name: t.name, freeL: Number(t.freeL.toFixed(3)) }));
+    const head = target
+      ? `${target.name} tidak cukup: sisa ruang ${fmtLiter(Math.max(0, target.freeL))} L, batch ini ${fmtLiter(litres)} L.`
+      : `Tidak ada tanki aktif yang muat untuk batch ${fmtLiter(litres)} L.`;
+    const tail = suggestions.length
+      ? ` Coba ${suggestions.slice(0, 2).map((s) => `${s.name} (sisa ${fmtLiter(s.freeL)} L)`).join(" atau ")}.`
+      : " Kosongkan tanki atau tambah tanki baru dulu.";
+    throw new DomainError("TANK_FULL", head + tail, { suggestions });
+  }
+
+  await client.query(
+    `UPDATE facility_tank SET stored_l = stored_l + $2, updated_at = now() WHERE id = $1`,
+    [target.id, litres.toFixed(3)]
+  );
+  return target.id;
+}
+
 export async function receiveShipmentBatch(params: {
   actorId: string;
   shipmentId: string;
@@ -1745,6 +1806,8 @@ export async function receiveShipmentBatch(params: {
   pathway?: "biodiesel" | "bioavtur" | "undetermined";
   differenceNote?: string;
   evidenceKey: string;
+  /** Tanki tujuan. Kosong = otomatis ke tanki aktif dengan ruang paling lega. */
+  tankId?: string;
 }) {
   return withTransaction(async (client) => {
     const profile = await getActorProfile(params.actorId, client);
@@ -1812,11 +1875,13 @@ export async function receiveShipmentBatch(params: {
 
     const nextPathway = params.pathway || shipment.pathway;
 
+    const tankId = await placeIntoTankInTx(client, shipment.processor_id, acceptedL, params.tankId);
+
     const receiptRes = await client.query(
       `INSERT INTO facility_receipt (
         shipment_id, accepted_l, rejected_l, difference_note,
-        received_by, received_at, evidence_key
-      ) VALUES ($1, $2, $3, $4, $5, now(), $6)
+        received_by, received_at, evidence_key, tank_id
+      ) VALUES ($1, $2, $3, $4, $5, now(), $6, $7)
       RETURNING *`,
       [
         params.shipmentId,
@@ -1825,6 +1890,7 @@ export async function receiveShipmentBatch(params: {
         diffNote,
         params.actorId,
         evidenceKey,
+        tankId,
       ]
     );
     const receipt = receiptRes.rows[0];

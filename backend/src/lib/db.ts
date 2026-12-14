@@ -23,6 +23,7 @@ const MIGRATIONS = [
   { file: "JelantahKu_Auth.sql", probe: "jelantahku.credential" },
   { file: "JelantahKu_Settings.sql", probe: "jelantahku.app_setting" },
   { file: "JelantahKu_Facility.sql", probe: "jelantahku.facility_tank" },
+  { file: "JelantahKu_TankReceipt.sql", probe: "jelantahku.facility_receipt", column: "tank_id" },
 ];
 
 let pgliteInstance: PGlite | undefined;
@@ -114,7 +115,15 @@ function pgliteRawConn(pg: PGlite): RawConn {
 async function runMigrations(raw: RawConn, reset: boolean): Promise<void> {
   if (reset) await raw.exec(`DROP SCHEMA IF EXISTS jelantahku CASCADE;`);
   for (const m of MIGRATIONS) {
-    const r = await raw.client.query(`SELECT to_regclass($1) IS NOT NULL AS ok`, [m.probe]);
+    // Probe tabel (to_regclass) atau, bila ada `column`, kolom pada tabel itu.
+    const r = m.column
+      ? await raw.client.query(
+          `SELECT EXISTS (SELECT 1 FROM information_schema.columns
+             WHERE table_schema = split_part($1, '.', 1) AND table_name = split_part($1, '.', 2)
+               AND column_name = $2) AS ok`,
+          [m.probe, m.column]
+        )
+      : await raw.client.query(`SELECT to_regclass($1) IS NOT NULL AS ok`, [m.probe]);
     if (!r.rows[0].ok) {
       const sqlPath = path.join(SQL_DIR, m.file);
       await raw.exec(fs.readFileSync(sqlPath, "utf8"));
