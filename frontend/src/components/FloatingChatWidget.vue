@@ -156,17 +156,8 @@ watch(
           <div class="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-[#68B0AB]/20 blur-2xl"></div>
           <div class="relative flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-              <!-- Custom Golden-Oil JelaBot Emblem -->
-              <div class="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FDE047] via-[#FBBF24] to-[#D97706] shadow-md">
-                <svg width="24" height="24" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-                  <path
-                    d="M24 7C24 7 13 19.5 13 27.8C13 33.9 17.9 38.8 24 38.8C30.1 38.8 35 33.9 35 27.8C35 19.5 24 7 24 7Z"
-                    fill="#1E3526"
-                  />
-                  <circle cx="20" cy="27" r="2.2" fill="#FDE047" />
-                  <circle cx="28" cy="27" r="2.2" fill="#FDE047" />
-                  <path d="M20.5 31.8C21.8 33.2 26.2 33.2 27.5 31.8" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round" />
-                </svg>
+              <div class="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FBBF24]/15">
+                <img src="/images/jelabot.webp" alt="" width="286" height="320" class="h-10 w-auto" />
                 <span class="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-[#1E3526] bg-[#8FC0A9] live-pulse-dot"></span>
               </div>
               <div>
@@ -293,51 +284,119 @@ watch(
 
       <button
         @click="toggleOpen"
-        aria-label="Buka Chat JelaBot"
-        class="relative flex h-16 w-16 items-center justify-center rounded-[22px] bg-gradient-to-br from-[#213C2B] via-[#315B40] to-[#4A7C59] text-[#FAF3DD] shadow-[0_16px_36px_-6px_rgba(30,53,38,0.48)] ring-4 ring-[#8FC0A9]/55 transition-all duration-300 hover:scale-110 hover:rotate-3 hover:ring-[#FBBF24]/75 active:scale-95 cursor-pointer"
+        :aria-label="isOpen ? 'Tutup Chat JelaBot' : 'Buka Chat JelaBot'"
+        class="jelabot-btn relative cursor-pointer"
+        :class="{ 'is-open': isOpen }"
       >
-        <!-- Animated Outer Glow Ring -->
-        <span
-          v-if="!isOpen"
-          class="pointer-events-none absolute inset-0 rounded-[22px] border-2 border-[#FBBF24] animate-ping opacity-25"
-        ></span>
-
         <!-- Unread Badge -->
         <span
           v-if="hasUnread && !isOpen"
-          class="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#FBBF24] text-[10px] font-black text-[#1E3526] shadow-md ring-2 ring-[#FAF3DD]"
+          class="absolute top-0 right-0 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#FBBF24] text-[10px] font-black text-[#1E3526] shadow-md ring-2 ring-[#FAF3DD]"
         >
           1
         </span>
 
-        <!-- Bespoke Golden Oil-Droplet Chat Mascot -->
-        <X v-if="isOpen" class="h-7 w-7 text-[#FDE047]" />
-        <svg v-else width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="jelabot-gold-oil" x1="10" y1="8" x2="38" y2="40" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FEF08A" />
-              <stop offset="45%" stop-color="#FBBF24" />
-              <stop offset="100%" stop-color="#D97706" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M24 7C14 7 6.8 13.6 6.8 22.4C6.8 27 8.9 31.1 12.2 33.9L10.2 40.8L17.6 38C19.6 38.6 21.8 38.9 24 38.9C34 38.9 41.2 32.3 41.2 22.4C41.2 13.6 34 7 24 7Z"
-            fill="url(#jelabot-gold-oil)"
+        <span v-if="isOpen" class="jelabot-close">
+          <X class="h-6 w-6" />
+        </span>
+        <template v-else>
+          <!-- Bayangan di lantai, menyusut saat maskot melompat -->
+          <span class="jelabot-shadow" aria-hidden="true"></span>
+          <img
+            class="jelabot-mascot"
+            src="/images/jelabot.webp"
+            width="286"
+            height="320"
+            alt=""
+            draggable="false"
           />
-          <path
-            d="M24 12.8C24 12.8 17.2 20.4 17.2 25.3C17.2 29.1 20.2 32.1 24 32.1C27.8 32.1 30.8 29.1 30.8 25.3C30.8 20.4 24 12.8 24 12.8Z"
-            fill="#1E3526"
-          />
-          <circle cx="21.5" cy="24.8" r="1.5" fill="#FDE047" />
-          <circle cx="26.5" cy="24.8" r="1.5" fill="#FDE047" />
-          <path d="M21.8 28.1C22.8 29.1 25.2 29.1 26.2 28.1" stroke="#FDE047" stroke-width="1.6" stroke-linecap="round" />
-        </svg>
+        </template>
       </button>
     </div>
   </div>
 </template>
 
 <style scoped>
+/* ---------- Maskot JelaBot ---------- */
+.jelabot-btn {
+  display: grid;
+  place-items: end center;
+  width: 72px;
+  height: 80px;
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.jelabot-mascot {
+  position: relative;
+  width: 68px;
+  height: auto;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 6px 10px rgba(15, 46, 42, 0.35));
+  user-select: none;
+  /* Melayang pelan, lalu sesekali menyapa (bergoyang) */
+  animation:
+    jb-float 3.2s ease-in-out infinite,
+    jb-hello 7s ease-in-out 1.5s infinite;
+}
+.jelabot-shadow {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 44px;
+  height: 8px;
+  margin-left: -22px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(15, 46, 42, 0.35), transparent);
+  animation: jb-shadow 3.2s ease-in-out infinite;
+}
+@keyframes jb-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+@keyframes jb-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 1; }
+  50% { transform: scaleX(0.75); opacity: 0.6; }
+}
+@keyframes jb-hello {
+  0%, 82%, 100% { rotate: 0deg; scale: 1; }
+  85% { rotate: -8deg; scale: 1.04 0.97; }
+  88% { rotate: 7deg; }
+  91% { rotate: -5deg; }
+  94% { rotate: 3deg; }
+  97% { rotate: 0deg; scale: 1; }
+}
+/* Disorot: melompat kecil */
+.jelabot-btn:hover .jelabot-mascot,
+.jelabot-btn:focus-visible .jelabot-mascot {
+  animation: jb-hop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes jb-hop {
+  0% { translate: 0 0; scale: 1; }
+  30% { translate: 0 2px; scale: 1.08 0.9; }
+  65% { translate: 0 -12px; scale: 0.95 1.06; }
+  100% { translate: 0 0; scale: 1; }
+}
+.jelabot-btn:active .jelabot-mascot { scale: 0.94; }
+.jelabot-btn:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; border-radius: 18px; }
+.jelabot-close {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  color: #fde047;
+  background: linear-gradient(135deg, #213c2b, #4a7c59);
+  box-shadow: 0 14px 30px -8px rgba(30, 53, 38, 0.5);
+  transition: transform 0.2s ease;
+}
+.jelabot-btn:hover .jelabot-close { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) {
+  .jelabot-mascot, .jelabot-shadow { animation: none !important; }
+}
+
 .chat-pop-enter-active,
 .chat-pop-leave-active {
   transition:
