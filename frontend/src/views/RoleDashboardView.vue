@@ -95,8 +95,6 @@ const scaleMark = (f: number) => {
 const activeTank = computed(() => tanks.value[tankIdx.value] || tanks.value[0]);
 const tankPct = computed(() => Math.min(1, Math.max(0.05, activeTank.value.vol / activeTank.value.cap)));
 const oilTranslateY = computed(() => Math.round(350 - tankPct.value * 220 - 142));
-const sideOilY = computed(() => Math.round(346 - tankPct.value * 96));
-const sideOilHeight = computed(() => Math.round(tankPct.value * 96));
 const ringDashOffset = computed(() => 238.8 * (1 - tankPct.value));
 
 function switchTank(delta: number) {
@@ -300,7 +298,7 @@ onBeforeUnmount(() => {
     <!-- DESKTOP & TABLET 4-COLUMN BENTO -->
     <div class="d-bento-wrap">
       <div class="bento">
-        <!-- LEFT 2 COLS x 2 ROWS: TANK STAGE + MATRIKS BATCH -->
+        <!-- LEFT 2 COLS x 2 ROWS: TANK STAGE -->
         <div class="tank-col">
           <section class="tank-stage" aria-label="Tangki penampungan">
             <span class="scan-chip">
@@ -309,156 +307,36 @@ onBeforeUnmount(() => {
             </span>
             <div class="scanline" aria-hidden="true"></div>
 
-            <!-- INDUSTRIAL CYLINDRICAL OIL STORAGE TANK SVG -->
             <svg class="tank-svg" viewBox="0 0 260 440" role="img" aria-label="Tangki penampungan jelantah">
               <defs>
-                <linearGradient id="tk-steel" x1="0" x2="1">
-                  <stop offset="0" stop-color="#B9BFBA" />
-                  <stop offset=".18" stop-color="#F7F8F5" />
-                  <stop offset=".45" stop-color="#FFFFFF" />
-                  <stop offset=".75" stop-color="#DADFDA" />
-                  <stop offset="1" stop-color="#9DA49F" />
-                </linearGradient>
-                <linearGradient id="tk-steelDark" x1="0" x2="1">
-                  <stop offset="0" stop-color="#6F7772" />
-                  <stop offset=".4" stop-color="#C9CEC9" />
-                  <stop offset="1" stop-color="#5E6661" />
-                </linearGradient>
-                <linearGradient id="tk-capTop" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#FFFFFF" />
-                  <stop offset="1" stop-color="#C9CFCA" />
-                </linearGradient>
-                <linearGradient id="tk-oilF" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#FFD27A" />
-                  <stop offset=".25" stop-color="#FFB547" />
-                  <stop offset=".7" stop-color="#F08A1C" />
-                  <stop offset="1" stop-color="#9A4508" />
-                </linearGradient>
-                <linearGradient id="tk-oilB" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#FFE3A3" stop-opacity=".9" />
-                  <stop offset="1" stop-color="#C9650E" />
-                </linearGradient>
-                <linearGradient id="tk-glass" x1="0" x2="1">
-                  <stop offset="0" stop-color="#2B3330" stop-opacity=".85" />
-                  <stop offset=".5" stop-color="#3C4642" stop-opacity=".65" />
-                  <stop offset="1" stop-color="#1D2421" stop-opacity=".9" />
-                </linearGradient>
-                <radialGradient id="tk-glow" cx=".5" cy=".6" r=".5">
-                  <stop offset="0" stop-color="#FFB547" stop-opacity=".55" />
-                  <stop offset="1" stop-color="#FFB547" stop-opacity="0" />
-                </radialGradient>
-                <clipPath id="tk-win">
-                  <rect x="92" y="130" width="64" height="220" rx="14" />
-                </clipPath>
-                <clipPath id="tk-win2">
-                  <rect x="176" y="250" width="24" height="96" rx="8" />
-                </clipPath>
+                <clipPath id="tk-win"><rect x="92" y="130" width="64" height="220" rx="12" /></clipPath>
               </defs>
-
-              <ellipse cx="130" cy="250" rx="120" ry="160" fill="url(#tk-glow)" />
-              <ellipse cx="130" cy="420" rx="104" ry="14" fill="rgba(11,31,28,.18)" />
-              <path d="M42 392 h176 l10 22 H32z" fill="url(#tk-steelDark)" />
-              <rect x="48" y="372" width="164" height="24" rx="6" fill="url(#tk-steel)" />
-              <rect x="58" y="96" width="144" height="282" rx="18" fill="url(#tk-steel)" />
-              <rect x="58" y="96" width="144" height="282" rx="18" fill="none" stroke="rgba(0,0,0,.08)" />
-              <g fill="url(#tk-steelDark)" opacity=".85">
-                <rect x="54" y="118" width="152" height="8" rx="3" />
-                <rect x="54" y="232" width="152" height="6" rx="3" />
-                <rect x="54" y="356" width="152" height="8" rx="3" />
+              <!-- Tangki sederhana: badan, tutup, kaki, dan jendela level minyak -->
+              <ellipse cx="130" cy="418" rx="96" ry="10" fill="rgba(11,31,28,.12)" />
+              <g fill="#7E8C86">
+                <rect x="74" y="370" width="14" height="44" rx="4" />
+                <rect x="172" y="370" width="14" height="44" rx="4" />
               </g>
-              <g fill="#8E958F">
-                <circle cx="66" cy="122" r="2" />
-                <circle cx="194" cy="122" r="2" />
-                <circle cx="66" cy="360" r="2" />
-                <circle cx="194" cy="360" r="2" />
-              </g>
-              <rect x="88" y="126" width="72" height="228" rx="18" fill="#59615C" />
-              <rect x="92" y="130" width="64" height="220" rx="14" fill="url(#tk-glass)" />
+              <path d="M58 100 Q130 44 202 100 Z" fill="#D5DED9" stroke="#A9B6B0" stroke-width="2" />
+              <rect x="120" y="56" width="20" height="12" rx="3" fill="#A9B6B0" />
+              <rect x="58" y="96" width="144" height="282" rx="16" fill="#E8EEEA" stroke="#A9B6B0" stroke-width="2" />
+              <rect x="88" y="126" width="72" height="228" rx="16" fill="#FFFFFF" stroke="#A9B6B0" stroke-width="2" />
+              <rect x="92" y="130" width="64" height="220" rx="12" fill="#F4F6F2" />
               <g clip-path="url(#tk-win)">
                 <g class="oil-lvl" :style="{ transform: `translateY(${oilTranslateY}px)` }">
-                  <path
-                    class="tw-b"
-                    d="M60 140 Q76 150 92 140 T124 140 T156 140 T188 140 T220 140 T252 140 V420 H60Z"
-                    fill="url(#tk-oilB)"
-                  />
-                  <path
-                    class="tw-f"
-                    d="M60 142 Q76 132 92 142 T124 142 T156 142 T188 142 T220 142 T252 142 V420 H60Z"
-                    fill="url(#tk-oilF)"
-                  />
-                  <path
-                    class="tw-f"
-                    d="M60 142 Q76 132 92 142 T124 142 T156 142 T188 142 T220 142 T252 142"
-                    fill="none"
-                    stroke="#FFF3C4"
-                    stroke-width="2"
-                    opacity=".8"
-                  />
+                  <path class="tw-f" d="M60 142 Q76 136 92 142 T124 142 T156 142 T188 142 T220 142 T252 142 V420 H60Z" fill="#F2A33A" />
                 </g>
-                <g class="t-bub" fill="#FFF1BF">
-                  <circle cx="108" cy="340" r="2.5" />
-                  <circle cx="128" cy="346" r="3.5" />
-                  <circle cx="142" cy="338" r="2" />
-                  <circle cx="118" cy="348" r="2.2" />
-                </g>
-                <rect x="96" y="136" width="7" height="206" rx="4" fill="#fff" opacity=".28" />
               </g>
-              <g font-family="Plus Jakarta Sans, sans-serif" font-size="7" font-weight="700" fill="#5E6661">
-                <text x="164" y="140">{{ scaleMark(1) }}L</text>
-                <text x="164" y="196">{{ scaleMark(0.75) }}</text>
-                <text x="164" y="250">{{ scaleMark(0.5) }}</text>
-                <text x="164" y="304">{{ scaleMark(0.25) }}</text>
-                <text x="164" y="348">0</text>
+              <g font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="700" fill="#6B7A73">
+                <text x="166" y="140">{{ scaleMark(1) }}L</text>
+                <text x="166" y="196">{{ scaleMark(0.75) }}</text>
+                <text x="166" y="250">{{ scaleMark(0.5) }}</text>
+                <text x="166" y="304">{{ scaleMark(0.25) }}</text>
+                <text x="166" y="348">0</text>
               </g>
-              <rect x="172" y="246" width="32" height="104" rx="10" fill="#6B736E" />
-              <rect x="176" y="250" width="24" height="96" rx="8" fill="url(#tk-glass)" />
-              <g clip-path="url(#tk-win2)">
-                <rect class="side-oil" x="176" :y="sideOilY" width="24" :height="sideOilHeight" fill="url(#tk-oilF)" />
-              </g>
-              <rect x="34" y="250" width="40" height="86" rx="8" fill="url(#tk-steel)" stroke="rgba(0,0,0,.1)" />
-              <rect x="40" y="258" width="28" height="18" rx="4" fill="#1D2421" />
-              <text x="54" y="270" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="7" fill="#7FD1BE">
-                {{ activeTank.lcdTemp }}
-              </text>
-              <g fill="#C8CDC8">
-                <rect x="40" y="282" width="28" height="4" rx="2" />
-                <rect x="40" y="290" width="28" height="4" rx="2" />
-                <rect x="40" y="298" width="20" height="4" rx="2" />
-              </g>
-              <circle cx="46" cy="318" r="4" fill="#14B8A6" class="led" />
-              <circle cx="58" cy="318" r="4" fill="#F08A1C" class="led2" />
-              <path d="M202 170 h26 a10 10 0 0 1 10 10 v120" fill="none" stroke="url(#tk-steelDark)" stroke-width="10" stroke-linecap="round" />
-              <rect x="226" y="212" width="24" height="16" rx="4" fill="#F08A1C" />
-              <rect x="232" y="204" width="12" height="8" rx="2" fill="#B4530A" />
-              <path d="M58 150 h-18 v70" fill="none" stroke="url(#tk-steelDark)" stroke-width="8" stroke-linecap="round" />
-              <path d="M60 96 L76 58 H184 L200 96 Z" fill="url(#tk-steel)" stroke="rgba(0,0,0,.08)" />
-              <rect x="70" y="40" width="120" height="22" rx="8" fill="url(#tk-capTop)" stroke="rgba(0,0,0,.08)" />
-              <rect x="96" y="20" width="68" height="24" rx="8" fill="url(#tk-steel)" stroke="rgba(0,0,0,.08)" />
-              <rect x="108" y="26" width="44" height="10" rx="4" fill="#2B3330" />
-              <rect x="112" y="28" width="36" height="6" rx="3" fill="#FFB547" class="cap-led" />
-              <g fill="#F08A1C">
-                <rect x="74" y="70" width="10" height="16" rx="3" />
-                <rect x="176" y="70" width="10" height="16" rx="3" />
-              </g>
-              <rect x="84" y="66" width="92" height="6" rx="3" fill="#115E59" opacity=".75" />
-              <g fill="#9DA49F">
-                <rect x="82" y="78" width="8" height="10" rx="2" />
-                <rect x="96" y="78" width="8" height="10" rx="2" />
-                <rect x="156" y="78" width="8" height="10" rx="2" />
-                <rect x="170" y="78" width="8" height="10" rx="2" />
-              </g>
-              <rect x="96" y="104" width="56" height="14" rx="4" fill="#0B1F1C" />
-              <text
-                x="124"
-                y="114"
-                text-anchor="middle"
-                font-family="Plus Jakarta Sans, sans-serif"
-                font-size="7.5"
-                font-weight="800"
-                fill="#F3F5EF"
-                letter-spacing=".6"
-              >
-                UCO · {{ activeTank.short }}
+              <rect x="92" y="104" width="64" height="16" rx="4" fill="#0F2E2A" />
+              <text x="124" y="115.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="800" fill="#F3F5EF">
+                {{ activeTank.short }}
               </text>
             </svg>
 
@@ -498,29 +376,6 @@ onBeforeUnmount(() => {
             </div>
           </section>
 
-          <!-- MATRIKS BATCH -->
-          <section class="tile matrix" aria-labelledby="mxT">
-            <div class="mx-head">
-              <h2 id="mxT">Matriks batch</h2>
-              <span class="pill">Biodiesel <ChevronDown class="h-3.5 w-3.5" /></span>
-            </div>
-            <div class="mx-cols">
-              <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
-            </div>
-            <div class="mx-grid">
-              <div class="mx-cap" style="left: 21%; right: 28%; top: 30%">
-                <span>B-0218 · 146,5 L</span>
-              </div>
-              <div class="mx-cap" style="left: 6%; right: 48%; top: 76%">
-                <span>B-0217 · {{ formatIdNum(donorLiters) }} L</span>
-              </div>
-            </div>
-            <div class="mx-bar" aria-hidden="true">
-              <div style="flex: 3; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.6) 0 6px, transparent 6px 9px)"></div>
-              <div style="flex: 2; background: linear-gradient(90deg, #FFB547, #F08A1C)"></div>
-              <div style="flex: 3; background: linear-gradient(90deg, #7FD1BE, #14B8A6)"></div>
-            </div>
-          </section>
         </div>
 
         <!-- TOP RIGHT 2 COLS: BAR CHART TILE -->
@@ -580,7 +435,7 @@ onBeforeUnmount(() => {
           </div>
         </section>
 
-        <!-- BOTTOM MIDDLE 1 COL: LOG SETORAN -->
+        <!-- BOTTOM RIGHT 2 COLS: LOG SETORAN -->
         <section class="tile log-tile" aria-labelledby="lgT">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 id="lgT">Log setoran</h2>
@@ -604,51 +459,6 @@ onBeforeUnmount(() => {
           </div>
         </section>
 
-        <!-- BOTTOM RIGHT 1 COL: POMPA TRANSFER -->
-        <section class="tile pump-tile" aria-labelledby="pmT">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="pmT">Pompa transfer</h2>
-            <span class="pill">14 spek</span>
-          </div>
-          <div class="pump-stats">
-            <div>Laju pompa<b class="num">18 L/mnt</b></div>
-            <div>Tekanan<b class="num">1,2 bar</b></div>
-          </div>
-          <svg class="pump-svg" viewBox="0 0 200 190" aria-hidden="true">
-            <defs>
-              <linearGradient id="pm-steel" x1="0" x2="1">
-                <stop offset="0" stop-color="#B9BFBA" />
-                <stop offset=".18" stop-color="#F7F8F5" />
-                <stop offset=".45" stop-color="#FFFFFF" />
-                <stop offset=".75" stop-color="#DADFDA" />
-                <stop offset="1" stop-color="#9DA49F" />
-              </linearGradient>
-              <linearGradient id="pm-steelDark" x1="0" x2="1">
-                <stop offset="0" stop-color="#6F7772" />
-                <stop offset=".4" stop-color="#C9CEC9" />
-                <stop offset="1" stop-color="#5E6661" />
-              </linearGradient>
-            </defs>
-            <ellipse cx="100" cy="182" rx="70" ry="8" fill="rgba(0,0,0,.12)" />
-            <rect x="40" y="96" width="120" height="84" rx="14" fill="url(#pm-steel)" />
-            <rect x="40" y="120" width="120" height="8" fill="url(#pm-steelDark)" />
-            <rect x="40" y="150" width="120" height="8" fill="url(#pm-steelDark)" />
-            <rect x="84" y="128" width="32" height="22" rx="5" fill="#F08A1C" />
-            <path d="M100 132 l6 12 h-12z" fill="#fff" />
-            <rect x="60" y="38" width="80" height="62" rx="12" fill="url(#pm-steel)" />
-            <circle cx="100" cy="60" r="20" fill="#2B3330" />
-            <g class="rotor">
-              <circle cx="100" cy="60" r="16" fill="url(#pm-steelDark)" />
-              <g fill="#FFB547">
-                <rect x="98" y="44" width="4" height="32" rx="2" />
-                <rect x="84" y="58" width="32" height="4" rx="2" />
-              </g>
-              <circle cx="100" cy="60" r="5" fill="#0B1F1C" />
-            </g>
-            <rect x="86" y="12" width="28" height="30" rx="6" fill="url(#pm-steel)" />
-            <rect x="92" y="4" width="16" height="12" rx="3" fill="#F08A1C" />
-          </svg>
-        </section>
       </div>
     </div>
 
@@ -691,35 +501,34 @@ onBeforeUnmount(() => {
 
         <svg class="tank-svg" viewBox="0 0 260 440" role="img" aria-label="Tangki penampungan jelantah">
           <defs>
-            <linearGradient id="tkm-steel" x1="0" x2="1">
-              <stop offset="0" stop-color="#B9BFBA" /><stop offset=".18" stop-color="#F7F8F5" /><stop offset=".45" stop-color="#FFFFFF" /><stop offset=".75" stop-color="#DADFDA" /><stop offset="1" stop-color="#9DA49F" />
-            </linearGradient>
-            <linearGradient id="tkm-steelDark" x1="0" x2="1">
-              <stop offset="0" stop-color="#6F7772" /><stop offset=".4" stop-color="#C9CEC9" /><stop offset="1" stop-color="#5E6661" />
-            </linearGradient>
-            <linearGradient id="tkm-oilF" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#FFD27A" /><stop offset=".25" stop-color="#FFB547" /><stop offset=".7" stop-color="#F08A1C" /><stop offset="1" stop-color="#9A4508" />
-            </linearGradient>
-            <linearGradient id="tkm-glass" x1="0" x2="1">
-              <stop offset="0" stop-color="#2B3330" stop-opacity=".85" /><stop offset=".5" stop-color="#3C4642" stop-opacity=".65" /><stop offset="1" stop-color="#1D2421" stop-opacity=".9" />
-            </linearGradient>
-            <clipPath id="tkm-win"><rect x="92" y="130" width="64" height="220" rx="14" /></clipPath>
+            <clipPath id="tkm-win"><rect x="92" y="130" width="64" height="220" rx="12" /></clipPath>
           </defs>
-          <path d="M42 392 h176 l10 22 H32z" fill="url(#tkm-steelDark)" />
-          <rect x="48" y="372" width="164" height="24" rx="6" fill="url(#tkm-steel)" />
-          <rect x="58" y="96" width="144" height="282" rx="18" fill="url(#tkm-steel)" />
-          <rect x="88" y="126" width="72" height="228" rx="18" fill="#59615C" />
-          <rect x="92" y="130" width="64" height="220" rx="14" fill="url(#tkm-glass)" />
+          <!-- Tangki sederhana: badan, tutup, kaki, dan jendela level minyak -->
+          <ellipse cx="130" cy="418" rx="96" ry="10" fill="rgba(11,31,28,.12)" />
+          <g fill="#7E8C86">
+            <rect x="74" y="370" width="14" height="44" rx="4" />
+            <rect x="172" y="370" width="14" height="44" rx="4" />
+          </g>
+          <path d="M58 100 Q130 44 202 100 Z" fill="#D5DED9" stroke="#A9B6B0" stroke-width="2" />
+          <rect x="120" y="56" width="20" height="12" rx="3" fill="#A9B6B0" />
+          <rect x="58" y="96" width="144" height="282" rx="16" fill="#E8EEEA" stroke="#A9B6B0" stroke-width="2" />
+          <rect x="88" y="126" width="72" height="228" rx="16" fill="#FFFFFF" stroke="#A9B6B0" stroke-width="2" />
+          <rect x="92" y="130" width="64" height="220" rx="12" fill="#F4F6F2" />
           <g clip-path="url(#tkm-win)">
             <g class="oil-lvl" :style="{ transform: `translateY(${oilTranslateY}px)` }">
-              <path class="tw-f" d="M60 142 Q76 132 92 142 T124 142 T156 142 T188 142 T220 142 T252 142 V420 H60Z" fill="url(#tkm-oilF)" />
+              <path class="tw-f" d="M60 142 Q76 136 92 142 T124 142 T156 142 T188 142 T220 142 T252 142 V420 H60Z" fill="#F2A33A" />
             </g>
           </g>
-          <path d="M60 96 L76 58 H184 L200 96 Z" fill="url(#tkm-steel)" />
-          <rect x="70" y="40" width="120" height="22" rx="8" fill="url(#tkm-steel)" />
-          <rect x="96" y="104" width="56" height="14" rx="4" fill="#0B1F1C" />
-          <text x="124" y="114" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="7.5" font-weight="800" fill="#F3F5EF">
-            UCO · {{ activeTank.short }}
+          <g font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="700" fill="#6B7A73">
+            <text x="166" y="140">{{ scaleMark(1) }}L</text>
+            <text x="166" y="196">{{ scaleMark(0.75) }}</text>
+            <text x="166" y="250">{{ scaleMark(0.5) }}</text>
+            <text x="166" y="304">{{ scaleMark(0.25) }}</text>
+            <text x="166" y="348">0</text>
+          </g>
+          <rect x="92" y="104" width="64" height="16" rx="4" fill="#0F2E2A" />
+          <text x="124" y="115.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="800" fill="#F3F5EF">
+            {{ activeTank.short }}
           </text>
         </svg>
 
@@ -736,8 +545,6 @@ onBeforeUnmount(() => {
       <div class="m-chips">
         <div class="m-chip dark"><small>{{ activeTank.a2.label }}</small><b class="num">{{ activeTank.a2.value }}</b></div>
         <div class="m-chip"><small>{{ activeTank.a1.label }}</small><b class="num">{{ activeTank.a1.value }}</b></div>
-        <div class="m-chip"><small>Laju pompa</small><b class="num">18 L/mnt</b></div>
-        <div class="m-chip"><small>Batch aktif</small><b class="font-mono text-lg">B-0218</b></div>
       </div>
 
       <section class="m-card">
@@ -876,7 +683,6 @@ onBeforeUnmount(() => {
   grid-column: 1 / 3;
   grid-row: 1 / 3;
   display: grid;
-  grid-template-rows: 1fr auto;
   gap: 16px;
 }
 .tank-stage {
@@ -1192,82 +998,6 @@ onBeforeUnmount(() => {
 }
 
 /* MATRIKS BATCH */
-.matrix {
-  padding: 20px 22px 18px;
-}
-.mx-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.mx-cols {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--jk-ink-3);
-  margin: 16px 0 6px;
-}
-.mx-grid {
-  position: relative;
-  height: 96px;
-  background: repeating-linear-gradient(90deg, var(--jk-line) 0 1px, transparent 1px calc(100% / 7));
-  background-position: calc(100% / 14) 0;
-}
-.mx-cap {
-  position: absolute;
-  height: 2px;
-  background: var(--jk-ink-2);
-}
-.mx-cap::before,
-.mx-cap::after {
-  content: "";
-  position: absolute;
-  top: -3px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--jk-ink);
-}
-.mx-cap::before {
-  left: -4px;
-}
-.mx-cap::after {
-  right: -4px;
-}
-.mx-cap span {
-  position: absolute;
-  left: 50%;
-  top: -15px;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  background: var(--jk-pill-bg);
-  border: 1px solid var(--jk-line);
-  color: var(--jk-ink);
-  padding: 4px 11px;
-  border-radius: 99px;
-  font-size: 12px;
-  font-weight: 700;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-.mx-bar {
-  display: flex;
-  gap: 6px;
-  height: 24px;
-  margin-top: 10px;
-}
-.mx-bar div {
-  border-radius: 8px;
-  transform-origin: left;
-  animation: barGrow 1.2s var(--ease-ios) both;
-}
-@keyframes barGrow {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-/* CHART TILE */
 .chart-tile {
   grid-column: 3 / 5;
   display: grid;
@@ -1398,7 +1128,7 @@ onBeforeUnmount(() => {
 
 /* LOG TILE */
 .log-tile {
-  grid-column: 3 / 4;
+  grid-column: 3 / 5;
   min-width: 0;
   overflow: hidden;
 }
@@ -1465,39 +1195,6 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   border: 2px dashed var(--jk-line-strong);
   flex: none;
-}
-
-/* PUMP TILE */
-.pump-tile {
-  grid-column: 4 / 5;
-  overflow: hidden;
-}
-.pump-stats {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 14px;
-  font-size: 12px;
-  color: var(--jk-ink-3);
-  font-weight: 600;
-}
-.pump-stats b {
-  display: block;
-  color: var(--jk-ink);
-  font-size: 19px;
-  font-weight: 800;
-}
-.pump-stats div:last-child {
-  text-align: right;
-}
-.pump-svg {
-  display: block;
-  width: 72%;
-  margin: 6px auto -38px;
-  filter: drop-shadow(0 20px 20px rgba(0, 0, 0, 0.2));
-}
-.pump-svg .rotor {
-  transform-origin: 100px 60px;
-  animation: spin 3s linear infinite;
 }
 
 /* MOBILE VIEW */
@@ -1661,9 +1358,8 @@ onBeforeUnmount(() => {
   .avg {
     padding-bottom: 12px;
   }
-  .log-tile,
-  .pump-tile {
-    grid-column: auto;
+  .log-tile {
+    grid-column: 2 / 3;
   }
 }
 </style>
