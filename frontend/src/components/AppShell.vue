@@ -24,6 +24,7 @@ import {
   Moon,
   Download,
   Bell,
+  UsersRound,
 } from "lucide-vue-next";
 
 const auth = useAuthStore();
@@ -49,6 +50,7 @@ const railItems = computed<RailItem[]>(() => {
       { label: "Beranda", to: "/", icon: Home },
       { label: "Katalog poin", to: "/katalog", icon: ShoppingBag },
       { label: "Peringkat", to: "/leaderboard", icon: Trophy },
+      { label: "Profil Tim", to: "/tim", icon: UsersRound },
       { label: "Masuk & Daftar", to: "/masuk", icon: LogIn },
     ];
   }
@@ -68,6 +70,7 @@ const railItems = computed<RailItem[]>(() => {
   if (auth.is("courier") || auth.is("admin")) items.push({ label: "Tugas kurir", to: "/kurir", icon: Truck });
   if (auth.is("facility") || auth.is("admin")) items.push({ label: "Fasilitas & tanki", to: "/fasilitas", icon: Factory });
   if (auth.is("admin")) items.push({ label: "Admin", to: "/admin", icon: Sliders });
+  items.push({ label: "Profil Tim", to: "/tim", icon: UsersRound });
   return items;
 });
 
@@ -312,7 +315,7 @@ async function logout() {
   height: 100%;
   object-fit: contain;
 }
-:global(html.dark) .rail-logo img {
+:global(html.dark .rail-logo img) {
   filter: brightness(0) invert(1) opacity(0.92);
 }
 

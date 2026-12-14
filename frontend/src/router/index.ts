@@ -8,6 +8,7 @@ import CatalogView from "../views/CatalogView.vue";
 import LeaderboardView from "../views/LeaderboardView.vue";
 import RolePanelsView from "../views/RolePanelsView.vue";
 import AdminView from "../views/AdminView.vue";
+import TimView from "../views/TimView.vue";
 import { ProductRole, useAuthStore } from "../stores/auth";
 
 export const router = createRouter({
@@ -21,6 +22,7 @@ export const router = createRouter({
     { path: "/dompet", name: "wallet", component: WalletView, meta: { requiresAuth: true, role: ["household", "umkm"] } },
     { path: "/katalog", name: "catalog", component: CatalogView },
     { path: "/leaderboard", name: "leaderboard", component: LeaderboardView },
+    { path: "/tim", name: "team", component: TimView },
     { path: "/usaha", name: "culinary", component: RolePanelsView, meta: { requiresAuth: true, panel: "usaha", role: "umkm" } },
     { path: "/kurir", name: "courier", component: RolePanelsView, meta: { requiresAuth: true, panel: "petugas", role: ["courier", "admin"] } },
     { path: "/fasilitas", name: "facility", component: RolePanelsView, meta: { requiresAuth: true, panel: "fasilitas", role: ["facility", "admin"] } },

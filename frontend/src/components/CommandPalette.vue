@@ -37,6 +37,7 @@ const allItems = computed<PaletteItem[]>(() => {
     { id: "home", label: "Beranda JelantahKu", subtitle: "Halaman utama & simulator insentif", iconName: "home", run: () => router.push("/") },
     { id: "katalog", label: "Katalog Promo UMKM", subtitle: "Tukarkan Green Points jadi voucher QR", iconName: "groceries", run: () => router.push("/katalog") },
     { id: "leaderboard", label: "Papan Peringkat Pahlawan Sirkular", subtitle: "Top kontributor Rumah Tangga & UMKM", iconName: "gift", run: () => router.push("/leaderboard") },
+    { id: "tim", label: "Profil Tim", subtitle: "Visi, misi, dan anggota Kelompok 4", iconName: "user", run: () => router.push("/tim") },
   ];
 
   if (!auth.isAuthenticated) {

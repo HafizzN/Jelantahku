@@ -5,7 +5,7 @@ import { useAuthStore } from "../stores/auth";
 import AnimatedNumber from "../components/AnimatedNumber.vue";
 import AppIcon from "../components/AppIcon.vue";
 import LiquidBioVessel from "../components/LiquidBioVessel.vue";
-import { ArrowRight, LayoutDashboard } from "lucide-vue-next";
+import { ArrowRight, LayoutDashboard, UsersRound } from "lucide-vue-next";
 
 const auth = useAuthStore();
 const metrics = ref<any>(null);
@@ -113,6 +113,15 @@ onMounted(async () => {
             class="rounded-full border border-[#8FC0A9] bg-white/75 px-6 py-3.5 text-sm font-bold text-[#1E3526] shadow-2xs transition hover:border-[#4A7C59] hover:bg-white"
           >
             Jelajahi Katalog UMKM
+          </router-link>
+
+          <router-link
+            v-magnetic="0.14"
+            to="/tim"
+            class="inline-flex items-center gap-2 rounded-full px-4 py-3.5 text-sm font-bold text-[#1E3526] transition hover:text-[#4A7C59]"
+          >
+            <UsersRound class="h-4 w-4" />
+            Profil Tim
           </router-link>
         </div>
 
