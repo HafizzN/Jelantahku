@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
-import { ExternalLink } from "lucide-vue-next";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-vue-next";
 
 type Member = {
   name: string;
+  /** Nama panggilan untuk label di barisan anggota. */
+  nick: string;
   nim: string;
   photo: string;
+  /** Foto seluruh badan tanpa latar, beserta ukuran aslinya (mencegah lompatan tata letak). */
+  full: { src: string; w: number; h: number };
+  bio: string;
   github: string;
   roles: string[];
   work: string[];
@@ -14,8 +19,11 @@ type Member = {
 const members: Member[] = [
   {
     name: "Hafizul Hanif",
+    nick: "Hafizul",
     nim: "23367025",
     photo: "/images/tim/hafizul.webp",
+    full: { src: "/images/tim/hafizul-full.webp", w: 284, h: 900 },
+    bio: "Merangkai semua bagian JelantahKu menjadi satu aplikasi utuh, dari tampilan Vue sampai API dan basis data. Memastikan setiap liter yang disetor tercatat benar hingga saldonya masuk ke dompet warga.",
     github: "HafizzN",
     roles: ["Backend", "Frontend"],
     work: [
@@ -27,24 +35,33 @@ const members: Member[] = [
   },
   {
     name: "Wandi Akbar Zein",
+    nick: "Wandi",
     nim: "23367053",
     photo: "/images/tim/wandi.webp",
+    full: { src: "/images/tim/wandi-full.webp", w: 250, h: 900 },
+    bio: "Membangun JelaBot, asisten yang menjawab pertanyaan warga seputar setor jelantah. Menjaga aplikasi tetap aman dan stabil saat berjalan di server produksi.",
     github: "zein-phn",
     roles: ["Backend", "Database"],
     work: ["Chatbot JelaBot", "Konfigurasi deploy Render", "Keamanan endpoint produksi", "Logo JelantahKu dan README"],
   },
   {
     name: "Dea Anantha Putri",
+    nick: "Dea",
     nim: "23367011",
     photo: "/images/tim/dea.webp",
+    full: { src: "/images/tim/dea-full.webp", w: 320, h: 900 },
+    bio: "Menentukan wajah JelantahKu: palet warna, ikon, dan tata letak yang ramah bagi warga. Ia juga menyusun halaman profil tim ini.",
     github: "deaanantha369-star",
     roles: ["Frontend"],
     work: ["Palet warna dan tampilan antarmuka", "Paket ikon", "Halaman Profil Tim"],
   },
   {
     name: "Muhammad Ikhwan Alwavy",
+    nick: "Ikhwan",
     nim: "24367018",
     photo: "/images/tim/ikhwan.webp",
+    full: { src: "/images/tim/ikhwan-full.webp", w: 318, h: 900 },
+    bio: "Berangkat dari masalah nyata minyak jelantah di Padang, lalu menerjemahkannya menjadi fitur. Menguji aplikasi langsung bersama calon pengguna.",
     github: "Sirikhwan15",
     roles: ["Riset ide", "Fitur", "Uji pengguna"],
     work: [
@@ -56,8 +73,11 @@ const members: Member[] = [
   },
   {
     name: "Gian Agra Prana",
+    nick: "Gian",
     nim: "23367022",
     photo: "/images/tim/gian.webp",
+    full: { src: "/images/tim/gian-full.webp", w: 283, h: 900 },
+    bio: "Merapikan tampilan agar nyaman di layar ponsel maupun laptop, termasuk mode gelap. Menguji tampilan dan menulis laporan Bab III dan IV.",
     github: "gianagra",
     roles: ["CSS", "Pengujian"],
     work: ["Desain ulang tampilan", "Mode gelap dan terang", "Uji tampilan responsif", "Laporan Bab III dan IV"],
@@ -96,23 +116,45 @@ onMounted(() => {
 });
 onBeforeUnmount(() => io?.disconnect());
 
-// Kemiringan kartu mengikuti kursor (hanya transform, tanpa reflow).
-function tilt(ev: PointerEvent) {
-  if (ev.pointerType !== "mouse") return;
-  const el = ev.currentTarget as HTMLElement;
-  const r = el.getBoundingClientRect();
-  const x = (ev.clientX - r.left) / r.width - 0.5;
-  const y = (ev.clientY - r.top) / r.height - 0.5;
-  el.style.setProperty("--rx", `${(-y * 6).toFixed(2)}deg`);
-  el.style.setProperty("--ry", `${(x * 8).toFixed(2)}deg`);
-  el.style.setProperty("--gx", `${((x + 0.5) * 100).toFixed(1)}%`);
-  el.style.setProperty("--gy", `${((y + 0.5) * 100).toFixed(1)}%`);
+// ---- Barisan tim & panel profil ----
+const openIdx = ref<number | null>(null);
+const current = computed(() => (openIdx.value === null ? null : members[openIdx.value]));
+const closeBtn = ref<HTMLButtonElement | null>(null);
+const figs = ref<HTMLButtonElement[]>([]);
+let lastFocus: HTMLElement | null = null;
+
+function openMember(i: number) {
+  lastFocus = document.activeElement as HTMLElement | null;
+  openIdx.value = i;
 }
-function untilt(ev: PointerEvent) {
-  const el = ev.currentTarget as HTMLElement;
-  el.style.setProperty("--rx", "0deg");
-  el.style.setProperty("--ry", "0deg");
+function closeMember() {
+  openIdx.value = null;
 }
+function step(d: number) {
+  if (openIdx.value === null) return;
+  openIdx.value = (openIdx.value + d + members.length) % members.length;
+}
+function onKey(e: KeyboardEvent) {
+  if (openIdx.value === null) return;
+  if (e.key === "Escape") closeMember();
+  else if (e.key === "ArrowRight") step(1);
+  else if (e.key === "ArrowLeft") step(-1);
+}
+watch(openIdx, async (now, before) => {
+  // Kunci gulir halaman selama panel terbuka; kembalikan fokus saat ditutup.
+  document.documentElement.style.overflow = now === null ? "" : "hidden";
+  if (now !== null && before === null) {
+    await nextTick();
+    closeBtn.value?.focus();
+  } else if (now === null) {
+    (lastFocus ?? figs.value[before ?? 0])?.focus();
+  }
+});
+onMounted(() => window.addEventListener("keydown", onKey));
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKey);
+  document.documentElement.style.overflow = "";
+});
 </script>
 
 <template>
@@ -170,41 +212,83 @@ function untilt(ev: PointerEvent) {
       </div>
     </section>
 
-    <h2 class="sec-title" data-reveal style="--d: 0ms">Anggota kelompok</h2>
+    <!-- Kenali tim kami: barisan anggota, sorot untuk menyala, klik untuk profil -->
+    <section class="team" aria-labelledby="team-title" data-reveal style="--d: 0ms">
+      <div class="team-head">
+        <h2 id="team-title">Kenali tim kami</h2>
+        <p>Arahkan kursor atau ketuk salah satu anggota untuk membuka profilnya.</p>
+      </div>
 
-    <!-- Anggota -->
-    <section class="crew" aria-label="Anggota tim">
-      <article
-        v-for="(m, i) in members"
-        :key="m.nim"
-        class="card glass"
-        data-reveal
-        :style="{ '--d': `${i * 110}ms` }"
-        @pointermove="tilt"
-        @pointerleave="untilt"
-      >
-        <div class="glare" aria-hidden="true"></div>
-        <div class="drop-wrap">
-          <div class="drop">
-            <img :src="m.photo" :alt="`Foto ${m.name}`" width="480" height="480" loading="lazy" decoding="async" />
-          </div>
-          <span class="ripple" aria-hidden="true"></span>
-        </div>
-        <div class="body">
-          <ul class="roles">
-            <li v-for="r in m.roles" :key="r">{{ r }}</li>
-          </ul>
-          <h3>{{ m.name }}</h3>
-          <p class="nim">NIM <b>{{ m.nim }}</b></p>
-          <ul class="work">
-            <li v-for="w in m.work" :key="w">{{ w }}</li>
-          </ul>
-          <a class="gh" :href="`https://github.com/${m.github}`" target="_blank" rel="noopener">
-            @{{ m.github }} <ExternalLink class="h-3.5 w-3.5" />
-          </a>
-        </div>
-      </article>
+      <div class="line-up">
+        <button
+          v-for="(m, i) in members"
+          :key="m.nim"
+          ref="figs"
+          type="button"
+          class="fig"
+          :class="{ flip: i >= members.length - 2, active: openIdx === i }"
+          :style="{ '--k': i, aspectRatio: `${m.full.w} / ${m.full.h}` }"
+          :aria-label="`Buka profil ${m.name}`"
+          @click="openMember(i)"
+        >
+          <span class="panel" aria-hidden="true"></span>
+          <img :src="m.full.src" :width="m.full.w" :height="m.full.h" alt="" loading="lazy" decoding="async" />
+          <span class="tag" aria-hidden="true">
+            <b>{{ m.name }}</b>
+            <small>{{ m.roles.join(" · ") }}</small>
+          </span>
+          <span class="fig-name" aria-hidden="true">{{ m.nick }}</span>
+        </button>
+      </div>
     </section>
+
+    <!-- Panel profil anggota -->
+    <Teleport to="body">
+      <Transition name="drawer">
+        <div v-if="current" class="tim-drawer" @click.self="closeMember">
+          <aside class="sheet" role="dialog" aria-modal="true" :aria-labelledby="`m-${current.nim}`">
+            <div class="sheet-top">
+              <button ref="closeBtn" type="button" class="icon-btn" aria-label="Tutup profil" @click="closeMember">
+                <X class="h-5 w-5" />
+              </button>
+              <div class="pager">
+                <button type="button" class="icon-btn" aria-label="Anggota sebelumnya" @click="step(-1)">
+                  <ChevronLeft class="h-5 w-5" />
+                </button>
+                <span class="num">{{ (openIdx ?? 0) + 1 }} / {{ members.length }}</span>
+                <button type="button" class="icon-btn" aria-label="Anggota berikutnya" @click="step(1)">
+                  <ChevronRight class="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+
+            <Transition name="swap" mode="out-in">
+              <div :key="current.nim" class="sheet-body">
+                <div class="sheet-text">
+                  <img class="head" :src="current.photo" alt="" width="240" height="240" />
+                  <h3 :id="`m-${current.nim}`">{{ current.name }}</h3>
+                  <p class="nim">NIM <b>{{ current.nim }}</b></p>
+                  <ul class="roles">
+                    <li v-for="r in current.roles" :key="r">{{ r }}</li>
+                  </ul>
+                  <p class="bio">{{ current.bio }}</p>
+                  <h4>Kontribusi di JelantahKu</h4>
+                  <ul class="work">
+                    <li v-for="w in current.work" :key="w">{{ w }}</li>
+                  </ul>
+                  <a class="gh" :href="`https://github.com/${current.github}`" target="_blank" rel="noopener">
+                    @{{ current.github }} <ExternalLink class="h-3.5 w-3.5" />
+                  </a>
+                </div>
+                <div class="sheet-fig" aria-hidden="true">
+                  <img :src="current.full.src" :width="current.full.w" :height="current.full.h" alt="" />
+                </div>
+              </div>
+            </Transition>
+          </aside>
+        </div>
+      </Transition>
+    </Teleport>
 
     <footer class="foot glass" data-reveal style="--d: 0ms">
       <p>
@@ -466,126 +550,265 @@ h1 em {
   box-shadow: 0 4px 10px -4px rgba(201, 122, 6, 0.7);
   font-variant-numeric: tabular-nums;
 }
-.sec-title {
-  margin: 0 0 18px;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  opacity: 0;
-}
-.sec-title.in { animation: fadeIn 0.6s ease forwards; }
 
-/* ---------- Kartu anggota ---------- */
-.crew {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 22px;
-}
-.crew > .card { flex: 0 1 calc((100% - 44px) / 3); }
-@media (max-width: 900px) { .crew > .card { flex-basis: calc((100% - 22px) / 2); } }
-@media (max-width: 560px) { .crew > .card { flex-basis: 100%; } }
-
-.card {
-  --rx: 0deg;
-  --ry: 0deg;
-  --gx: 50%;
-  --gy: 50%;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 18px;
-  padding: 30px 24px 26px;
-  border-radius: 28px;
-  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.25s ease, box-shadow 0.3s ease;
-  overflow: hidden;
-  opacity: 0;
-}
-.card:hover { box-shadow: var(--glass-shine), 0 34px 60px -30px rgba(201, 122, 6, 0.55); }
-.card.in { opacity: 1; animation: cardIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) backwards; }
 @keyframes cardIn {
   from { opacity: 0; transform: perspective(900px) translateY(40px) scale(0.96); }
   to { opacity: 1; transform: perspective(900px); }
 }
-/* Pantulan cahaya di permukaan kaca, mengikuti kursor */
-.glare {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(420px circle at var(--gx) var(--gy), rgba(255, 255, 255, 0.35), transparent 50%);
-  mix-blend-mode: soft-light;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-}
-.card:hover .glare { opacity: 1; }
 
-/* Foto bulat dengan cincin minyak */
-.drop-wrap {
+/* ---------- Kenali tim kami ---------- */
+.team {
+  --stage: #0f2e2a;
   position: relative;
-  width: 132px;
-  height: 132px;
-  margin-top: 6px;
-}
-.drop {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
   overflow: hidden;
-  background: linear-gradient(160deg, var(--oil-hi), var(--oil-deep));
-  padding: 4px;
-  box-shadow: 0 14px 30px -12px rgba(201, 122, 6, 0.7);
+  border-radius: 32px;
+  padding: 34px 32px 0;
+  color: #f3f5ef;
+  background:
+    radial-gradient(70% 60% at 50% 100%, rgba(242, 165, 22, 0.22), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 88px),
+    linear-gradient(165deg, #16443c, var(--stage) 60%);
+  box-shadow: 0 40px 80px -44px rgba(11, 31, 28, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  opacity: 0;
 }
-.drop img {
-  width: 100%;
+.team.in { opacity: 1; animation: cardIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.team-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 24px;
+}
+.team-head h2 {
+  margin: 0;
+  font-size: clamp(36px, 6.4vw, 76px);
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.team-head p {
+  margin: 0 0 8px;
+  max-width: 280px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(243, 245, 239, 0.7);
+}
+
+.line-up {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(6px, 2vw, 26px);
+  height: clamp(340px, 42vw, 470px);
+  margin-top: 18px;
+}
+.fig {
+  --lift: 0px;
+  position: relative;
   height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-  background: var(--jk-tile-soft);
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 18px 18px 0 0;
+}
+.fig img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 100%;
+  width: auto;
+  filter: grayscale(1) brightness(0.78) contrast(1.05);
+  transform: translateY(var(--lift));
+  transition: filter 0.45s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.team.in .fig img { animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(200ms + var(--k) * 90ms) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(40px); } }
+/* Panel oranye minyak yang naik di belakang anggota */
+.panel {
+  position: absolute;
+  inset: 14% -10% 0;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(170deg, #ffb547, #f08a1c 55%, #c9650e);
+  transform: scaleY(0);
+  transform-origin: bottom;
   transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.card:hover .drop img { transform: scale(1.07); }
-/* Kilau yang menyapu foto saat disorot */
-.drop::after {
+.panel::before,
+.panel::after {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(120deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
-  transform: translateX(-120%);
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+.panel::before { top: 10px; left: 10px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
+.panel::after { top: 10px; right: 10px; border-left: 0; border-bottom: 0; border-radius: 0 6px 0 0; }
+.tag {
+  position: absolute;
+  z-index: 2;
+  top: 16%;
+  left: 100%;
+  margin-left: 12px;
+  width: max-content;
+  max-width: 190px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(11, 31, 28, 0.82);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.6);
+  text-align: left;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
   pointer-events: none;
 }
-.card:hover .drop::after { animation: glint 0.9s ease; }
-@keyframes glint { to { transform: translateX(120%); } }
-
-/* Foto jatuh lalu memercik saat kartu muncul */
-.card.in .drop { animation: drip 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--d) + 150ms) backwards; }
-@keyframes drip {
-  0% { transform: translateY(-46px) scale(0.7); opacity: 0; }
-  60% { transform: translateY(4px) scale(1.04, 0.96); opacity: 1; }
-  100% { transform: translateY(0) scale(1); }
-}
-.ripple {
+.fig.flip .tag { left: auto; right: 100%; margin: 0 12px 0 0; text-align: right; transform: translateX(6px); }
+.tag b { display: block; font-size: 15px; font-weight: 800; line-height: 1.2; }
+.tag small { display: block; margin-top: 4px; font-size: 12px; color: #ffcf7a; }
+.fig-name {
   position: absolute;
+  z-index: 2;
   left: 50%;
-  bottom: -14px;
-  width: 140px;
-  height: 22px;
-  margin-left: -70px;
-  border-radius: 50%;
-  border: 2px solid var(--oil);
-  opacity: 0;
-  transform: scale(0.3);
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(11, 31, 28, 0.6);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.3s ease;
 }
-.card.in .ripple { animation: splash 1s ease-out calc(var(--d) + 650ms) forwards; }
-@keyframes splash {
-  0% { opacity: 0.8; transform: scale(0.3); }
-  100% { opacity: 0; transform: scale(1.25); }
+/* Disorot, difokus, atau profilnya sedang dibuka */
+.fig:hover,
+.fig:focus-visible,
+.fig.active { --lift: -8px; z-index: 3; }
+.fig:hover img,
+.fig:focus-visible img,
+.fig.active img { filter: none; }
+.fig:hover .panel,
+.fig:focus-visible .panel,
+.fig.active .panel { transform: scaleY(1); }
+.fig:hover .tag,
+.fig:focus-visible .tag { opacity: 1; transform: none; }
+.fig:hover .fig-name,
+.fig:focus-visible .fig-name { opacity: 0; }
+.line-up:hover .fig:not(:hover):not(.active) img { filter: grayscale(1) brightness(0.5); }
+.fig:focus-visible { outline: 3px solid #ffcf7a; outline-offset: 4px; }
+
+@media (max-width: 760px) {
+  .team { padding: 26px 18px 0; border-radius: 26px; }
+  .line-up {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    height: 360px;
+    padding: 0 6px;
+    scrollbar-width: none;
+  }
+  .line-up::-webkit-scrollbar { display: none; }
+  .fig { scroll-snap-align: center; }
+  .tag { display: none; }
 }
 
-.body { position: relative; width: 100%; }
+/* ---------- Panel profil ---------- */
+.tim-drawer {
+  /* Panel dipindah ke <body>, jadi variabel warnanya diulang di sini */
+  --oil: #f2a516;
+  --oil-deep: #c97a06;
+  --teal: #0f766e;
+  --glass-border: var(--jk-line);
+  position: fixed;
+  inset: 0;
+  z-index: 120; /* di atas JelaBot (90), di bawah palet perintah (130) dan notifikasi (140) */
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(11, 31, 28, 0.55);
+  backdrop-filter: blur(4px);
+}
+.sheet {
+  position: relative;
+  width: min(640px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  padding: 22px 28px 32px;
+  background: var(--jk-tile-solid, #fbfaf5);
+  color: var(--jk-ink);
+  box-shadow: -30px 0 60px -30px rgba(0, 0, 0, 0.5);
+}
+.sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.pager { display: flex; align-items: center; gap: 6px; }
+.pager .num { min-width: 44px; text-align: center; font-size: 13px; font-weight: 700; color: var(--jk-ink-3); font-variant-numeric: tabular-nums; }
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--jk-line);
+  background: transparent;
+  color: var(--jk-ink);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.icon-btn:hover { border-color: var(--oil); background: color-mix(in srgb, var(--oil) 14%, transparent); }
+.icon-btn:focus-visible { outline: 3px solid var(--oil); outline-offset: 2px; }
+.sheet-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 22px;
+  align-items: start;
+}
+.head {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--oil);
+  margin-bottom: 14px;
+}
+.sheet h3 { margin: 0; font-size: clamp(26px, 3.4vw, 34px); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; }
+.sheet .roles { justify-content: flex-start; }
+.bio { margin: 0 0 20px; font-size: 15.5px; line-height: 1.6; color: var(--jk-ink-2); }
+.sheet h4 { margin: 0 0 10px; font-size: 13px; font-weight: 800; color: var(--oil-deep); }
+:global(html.dark .tim-drawer h4) { color: var(--oil); }
+.sheet-fig {
+  position: sticky;
+  top: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(170deg, #ffb547, #f08a1c 55%, #c9650e);
+  padding: 18px 10px 0;
+}
+.sheet-fig img { display: block; width: 100%; height: auto; }
+
+.drawer-enter-active,
+.drawer-leave-active { transition: background-color 0.35s ease, backdrop-filter 0.35s ease; }
+.drawer-enter-active .sheet,
+.drawer-leave-active .sheet { transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.drawer-enter-from,
+.drawer-leave-to { background-color: transparent; backdrop-filter: blur(0); }
+.drawer-enter-from .sheet,
+.drawer-leave-to .sheet { transform: translateX(100%); }
+.swap-enter-active,
+.swap-leave-active { transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.swap-enter-from { opacity: 0; transform: translateX(16px); }
+.swap-leave-to { opacity: 0; transform: translateX(-16px); }
+
+@media (max-width: 600px) {
+  .sheet { padding: 18px 18px 28px; }
+  .sheet-body { grid-template-columns: 1fr; }
+  /* Di ponsel cukup foto wajah; foto seluruh badan sudah terlihat di barisan */
+  .sheet-fig { display: none; }
+}
+
 .roles {
   display: flex;
   flex-wrap: wrap;
@@ -604,7 +827,7 @@ h1 em {
   background: rgba(255, 255, 255, 0.5);
   border: 1px solid rgba(15, 118, 110, 0.2);
 }
-:global(html.dark .tim .roles li) { color: #7fd1be; background: rgba(127, 209, 190, 0.1); border-color: rgba(127, 209, 190, 0.22); }
+:global(html.dark .tim-drawer .roles li) { color: #7fd1be; background: rgba(127, 209, 190, 0.1); border-color: rgba(127, 209, 190, 0.22); }
 h3 {
   margin: 0;
   font-size: 21px;
@@ -656,7 +879,7 @@ h3 {
   border: 1px solid var(--glass-border);
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
-:global(html.dark .tim .gh) { background: rgba(255, 255, 255, 0.05); }
+:global(html.dark .tim .gh), :global(html.dark .tim-drawer .gh) { background: rgba(255, 255, 255, 0.05); }
 .gh:hover { border-color: var(--oil); background: color-mix(in srgb, var(--oil) 18%, transparent); transform: translateY(-1px); }
 .gh:focus-visible { outline: 3px solid var(--oil); outline-offset: 2px; }
 
@@ -679,7 +902,6 @@ h3 {
 
 @media (max-width: 520px) {
   .tim { padding: 20px 14px 40px; }
-  .card { padding: 26px 18px 22px; }
 }
 
 /* Peramban tanpa backdrop-filter: kaca dibuat lebih padat agar teks tetap terbaca */
@@ -694,7 +916,7 @@ h3 {
     animation: none !important;
     transition: none !important;
   }
-  .card, .foot, .visi, .misi, .misi li, .sec-title { opacity: 1; transform: none; }
+  .team, .foot, .visi, .misi, .misi li { opacity: 1; transform: none; }
   h1 .line > span { transform: none; }
   .bubbles { display: none; }
 }

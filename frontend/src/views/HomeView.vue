@@ -181,7 +181,7 @@ const roleCards = [
     tag: "Untuk Pengolah",
     title: "Fasilitas Biofuel",
     desc: "Terima batch pengiriman minyak jelantah dan pantau kapasitas tangki penampungan.",
-    img: "/images/step-biofuel.jpg",
+    img: "/images/step-biofuel.webp",
     appIcon: "factory",
     to: "/fasilitas",
   },
@@ -211,7 +211,7 @@ const steps = [
   },
   {
     n: "04",
-    img: "/images/step-biofuel.jpg",
+    img: "/images/step-biofuel.webp",
     tag: "Hilir Terlacak",
     title: "Konversi Energi Biofuel",
     body: "Setiap tetes jelantah dialokasikan ke batch kilang pengolah demi mencegah pencemaran air bersih.",
