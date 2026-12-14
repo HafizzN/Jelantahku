@@ -1,192 +1,213 @@
-# 🌿 JelantahKu v2 — Platform Ekonomi Sirkular Minyak Jelantah
+# JelantahKu — Setor Minyak Jelantah, Dapat Saldo dan Poin
 
-**JelantahKu v2** adalah platform web modern untuk mengelola ekosistem daur ulang minyak jelantah (Used Cooking Oil / UCO) dari dapur rumah tangga dan UMKM kuliner hingga fasilitas pengolahan biofuel — dengan insentif ganda (**Saldo Rupiah + Green Points**), pelacakan buku besar (*append-only ledger*), serta analitik khusus untuk setiap peran.
+JelantahKu adalah aplikasi web yang menghubungkan rumah tangga dan UMKM kuliner pemilik minyak goreng bekas (minyak jelantah) dengan kurir pengumpul dan fasilitas pengolah biofuel. Setiap liter yang lolos pengukuran langsung menjadi **saldo rupiah** yang bisa dicairkan dan **poin** yang bisa ditukar dengan reward.
 
----
+Proyek Akhir mata kuliah **DGT1.62.7009 Pengembangan Web** · Kelompok 4 · Program Studi Bisnis Digital, Fakultas Ekonomi dan Bisnis, Universitas Negeri Padang · 2026.
 
-## 👥 Tugas Kelompok 4 — Tim 4
-
-| No | Nama Anggota | NIM |
-| :-: | --- | --- |
-| 1 | **Hafizul Hanif** | `23367025` |
-| 2 | **Wandi Akbar Zein** | `23367053` |
-| 3 | **Dea Anantha Putri** | `23367011` |
-| 4 | **Muhammad Ikhwan Alwavy** | `24367018` |
-| 5 | **Gian Agra Prana** | `23367022` |
-
----
-
-## 🛠️ Tech Stack
-
-| Lapisan | Teknologi |
+| | |
 | --- | --- |
-| **Frontend** | Vue.js 3, Vite 6, TypeScript, Tailwind CSS v4, Pinia, Vue Router 4, Lucide Icons |
-| **Backend** | Express.js 5, Node.js, TypeScript, HS256 JWT (`JWT_SECRET`), Helmet, CORS, QRCode |
-| **Database** | PostgreSQL di **Neon** (`pg` pool + SSL), dengan fallback lokal **PGlite** untuk pengembangan & pengujian tanpa setup |
-| **Hosting** | **Render** (Single Node Web Service menyajikan API `/api/*` + build produksi Vue SPA) |
-| **Testing** | Vitest + Supertest |
+| **Aplikasi live** | https://jelantahku.onrender.com |
+| **Cek kesehatan server** | https://jelantahku.onrender.com/api/health |
+| **Status versi** | Tahap akhir pengembangan. Tag rilis final `v1.0.0` dibuat setelah semua pekerjaan anggota digabung; lihat tab **Releases**. |
+| **Kredensial evaluasi** | Dicantumkan di laporan akhir dan slide presentasi, tidak di repositori publik ini. |
+
+> Hosting memakai paket gratis Render. Jika aplikasi belum dibuka beberapa saat, permintaan pertama bisa memerlukan sekitar 1 menit untuk menyalakan server.
 
 ---
 
-## ✨ Fitur Utama
+## 1. Masalah, Target Pengguna, dan Tiga Pilar
 
-### 1. Dashboard Penggunaan Khusus per Peran (`/dashboard`)
-Setiap peran mendapatkan tata letak, warna tema, dan metrik analitik yang disesuaikan:
-- **Penyetor Rumah Tangga**: Total jelantah terkumpul, saldo rupiah, Green Points, dampak air bersih & CO₂e, grafik tren 6 bulan, status setoran, **Konversi Dampak Nyata** (galon air minum, pohon/tahun, km biodiesel), dan **Sertifikat Dampak HD PNG**.
-- **UMKM Kuliner**: Analitik setoran dapur usaha, dompet bisnis terpisah, manajemen staf dapur (`/usaha`), dan status sertifikasi **Green Badge** publik.
-- **Petugas Lapangan**: Tugas penjemputan aktif, total volume dijemput, tingkat keberhasilan rute, rata-rata muatan armada, dan radial performance gauges (`/petugas`).
-- **Merchant Mitra UMKM**: Promo aktif, jumlah voucher QR tervalidasi, nilai penggantian (settlement), rasio konversi scan, dan kasir validasi QR (`/merchant`).
-- **Operator & Admin**: Pusat komando Kota Padang — total serapan global, antrean penugasan petugas, pengguna aktif, batch pengiriman biofuel, antrean payout keuangan, serta ekspor rekonsiliasi CSV (`/operasional`).
+### Masalah
+- Minyak jelantah dari dapur rumah tangga dan UMKM sering dibuang ke saluran air atau tanah sehingga mencemari lingkungan dan menyumbat saluran.
+- Warga tidak tahu ke mana harus menyetor, dan tidak ada imbalan yang jelas untuk memilah minyak bekas.
+- Pengepul sulit menelusuri asal, volume, dan tujuan akhir minyak, sehingga dampaknya tidak dapat diukur.
 
-### 2. Alur Ekonomi Sirkular End-to-End
-- **Pesan Penjemputan (`/setor/baru`)**: Cek tarif wilayah aktif, pilih slot tersedia (dengan penguncian kapasitas transaksional `FOR UPDATE`), dan masukkan alamat privat.
-- **Pengukuran Volumetrik & Kredit Otomatis**: Petugas mengukur langsung dalam liter → penyetor menyetujui hasil ukur → fungsi PostgreSQL `credit_deposit()` mengkreditkan saldo rupiah & Green Points secara atomik ke buku besar `wallet_entry` (*append-only*).
-- **Dompet & Voucher QR (`/dompet`, `/katalog`)**: Pengajuan pencairan dana (*payout*) serta penukaran Green Points menjadi **Voucher QR bertanda tangan HMAC** yang divalidasi sekali pakai oleh merchant.
-- **Fasilitas Pengolah Biofuel (`/fasilitas`)**: Alokasi batch pengiriman UCO (`biodiesel` / `bioavtur`), pencatatan liter diterima/ditolak, dan penyimpanan bukti tanda terima digital.
+### Target pengguna
+| Peran | Siapa |
+| --- | --- |
+| Rumah Tangga | Warga yang ingin menyetor minyak jelantah dan mendapat imbalan |
+| UMKM | Usaha kuliner yang rutin menghasilkan minyak jelantah dan ingin mendapat Lencana Hijau |
+| Kurir | Petugas yang menjemput dan mengukur minyak di lokasi penyetor |
+| Fasilitas | Pengolah biodiesel/bioavtur yang menerima batch minyak |
+| Admin | Pengelola operasional, keuangan, reward, dan pengaturan sistem |
 
-### 3. Fitur Interaktif & Pengalaman Pengguna (UI/UX)
-- **🤖 JelaBot AI (Floating Chat Kanan Bawah)**: Asisten interaktif yang terhubung langsung ke PostgreSQL (`POST /api/chat`) untuk cek tarif per liter, simulasi insentif & dampak (`"Hitung 15 liter jelantah"`), cek saldo/poin, status setoran, dan promo UMKM aktif.
-- **🏆 Papan Peringkat Pahlawan Sirkular (`/leaderboard`)**: Podium Top 3 kontributor Rumah Tangga & UMKM Kuliner dengan filter kategori dan lencana tier (`Eco Starter`, `Penjaga Sungai`, `Pahlawan Sirkular`, `Juara Biofuel`).
-- **🏅 Kartu Sertifikat Dampak HD PNG (`1200×630`)**: Render langsung di browser via HTML5 Canvas untuk dibagikan ke WhatsApp, Instagram, atau LinkedIn dalam 1 klik, dilengkapi notifikasi toast & animasi eco-confetti ringan.
-- **⌨️ Quick Command Palette (`Ctrl + K` / `⌘K`)**: Navigasi cepat ke seluruh halaman dan panel sesuai hak akses menggunakan keyboard.
-- **⚡ Ringan & 60fps**: Animasi GPU-only (`transform` & `opacity`) dengan ukuran bundle produksi ±77 kB JS (gzip).
+### Ringkasan tiga pilar
+| Pilar | Wujud di JelantahKu |
+| --- | --- |
+| **Teknologi** | REST API Express + PostgreSQL yang terhubung penuh ke antarmuka Vue; login dengan hash kata sandi scrypt dan token JWT; hak akses 5 peran diperiksa di server; saldo dicatat di buku besar yang tidak bisa diubah; 38 tes otomatis. |
+| **Bisnis** | Operator membeli minyak dari penyetor dengan tarif per liter lalu menjual ke fasilitas biofuel. Pendapatan berasal dari selisih harga jual dan harga beli; Admin dapat melihat margin per liter di panel Admin. Biaya utama: insentif penyetor, penjemputan, penggantian voucher mitra, dan pencairan. |
+| **Sosial** | Warga dan UMKM mendapat penghasilan tambahan dari limbah. Indikator yang dicatat: liter terkumpul, liter diterima fasilitas, jumlah penyetor aktif, estimasi air terlindungi, dan estimasi emisi CO₂e yang dihindari. |
 
-### 4. Keamanan Produksi
-- Autentikasi **HS256 JWT** berbasis `JWT_SECRET` (mendukung `httpOnly` cookie dan `Authorization: Bearer <token>`) yang diverifikasi terhadap tabel sesi aktif `app_session`.
-- Hashing kata sandi menggunakan `crypto.scryptSync` + salt acak & perbandingan `timingSafeEqual`.
-- Perlindungan `helmet`, rate limiting percobaan login, dan penonaktifan otomatis endpoint `/api/seed` serta `/api/auth/demo-accounts` (`404`) saat `NODE_ENV=production`.
-- Trigger database PostgreSQL mencegah perubahan atau penghapusan pada `wallet_entry` dan `audit_event`.
+**Kejujuran data:** data di situs live adalah **data simulasi** untuk demonstrasi, bukan hasil operasi lapangan. Angka dampak air dan karbon adalah **estimasi** dari faktor yang tercatat di tabel `impact_method`, bukan hasil pengukuran langsung.
 
 ---
 
-## 📁 Struktur Direktori
+## 2. Fitur Utama per Peran
 
-```text
-jelantahku-v2/
-├── backend/
-│   ├── sql/
-│   │   ├── JelantahKu_PostgreSQL.sql   # Skema utama, trigger append-only & credit_deposit()
-│   │   └── JelantahKu_Auth.sql         # Tabel credential & app_session
-│   ├── src/
-│   │   ├── lib/                        # db.ts (Neon/PGlite), domain, crud, auth, jwt, role-analytics, chat-assistant
-│   │   ├── middleware/auth.ts          # Verifikasi JWT Cookie / Bearer
-│   │   ├── routes/api.ts               # Seluruh endpoint REST API Express 5
-│   │   ├── app.ts                      # Express 5 app + SPA static serving
-│   │   ├── index.ts                    # Entry point server
-│   │   ├── api.test.ts                 # Uji integrasi HTTP Express 5 (Supertest)
-│   │   └── role-analytics.test.ts      # Uji JWT & mesin analitik seluruh peran
-│   └── .env.example                    # Template variabel lingkungan (tanpa rahasia)
-├── frontend/
-│   ├── public/images/                  # Logo resmi & ilustrasi JelantahKu
-│   └── src/
-│       ├── components/                 # BrandLogo, Navbar, Charts SVG, FloatingChatWidget, CommandPalette, Toast, Certificate
-│       ├── views/                      # Home, Login, RoleDashboard, DepositNew, Wallet, Catalog, Leaderboard, RolePanels
-│       ├── stores/                     # Pinia stores (auth, toast)
-│       └── router/                     # Vue Router 4 + navigation guard
-├── render.yaml                         # Blueprint deploy otomatis Render
-└── package.json                        # Skrip monorepo (dev, build, start, test)
+Peran ditentukan otomatis dari keanggotaan akun (`backend/src/lib/roles.ts`). Semua batasan diperiksa di backend: akses tanpa hak dijawab **HTTP 403**.
+
+| Peran | Fitur | Halaman |
+| --- | --- | --- |
+| **Pengunjung** | Beranda dan dampak publik, papan peringkat, katalog reward, cek zona dan jadwal, verifikasi lencana, asisten JelaBot, daftar dan masuk | `/`, `/leaderboard`, `/katalog`, `/masuk` |
+| **Rumah Tangga** | Pesan penjemputan, setujui atau tolak hasil ukur kurir, lihat saldo dan poin, ajukan pencairan, tukar poin menjadi voucher | `/dashboard`, `/setor/baru`, `/dompet`, `/katalog` |
+| **UMKM** | Semua fitur Rumah Tangga atas nama usaha, ditambah panel usaha dan progres Lencana Hijau | `/usaha`, `/setor/baru`, `/dompet` |
+| **Kurir** | Daftar tugas penjemputan, tandai dalam perjalanan atau gagal, catat liter diterima dan ditolak beserta alasannya | `/kurir` |
+| **Fasilitas** | Lihat batch yang masuk, terima batch dan catat volume, kelola tangki penampungan | `/fasilitas` |
+| **Admin** | Tugaskan kurir; kelola zona, tarif, dan slot; buat batch pengiriman; proses pencairan; kelola reward dan validasi voucher; pengaturan bisnis berversi; data master mitra dan akun staf; log audit; margin; ekspor laporan CSV | `/admin`, `/kurir`, `/fasilitas` |
+
+Akun staf (Admin, Kurir, Fasilitas) **tidak bisa** menyetor atau memakai dompet agar tidak ada konflik kepentingan.
+
+### Alur bisnis utama (sampai status akhir)
+```
+Penyetor memesan  →  Admin menugaskan kurir  →  Kurir dalam perjalanan  →  Kurir mengukur
+   (requested)          (assigned)               (en_route)               (awaiting_approval)
+
+→  Penyetor menyetujui  →  saldo dan poin masuk  →  minyak dikirim dalam batch  →  Fasilitas menerima
+       (credited)             (wallet_entry)            (shipment)                    (received)
 ```
 
 ---
 
-## 🚀 Menjalankan Secara Lokal
+## 3. Menjalankan di Komputer Lokal
 
 ### Prasyarat
-- **Node.js** v20+ (disarankan v22/v24)
-- **pnpm** v9+ (atau `npm`)
+- Node.js 20 atau lebih baru
+- pnpm 9 atau lebih baru (`npm install -g pnpm`)
+- Tidak perlu memasang PostgreSQL. Tanpa `DATABASE_URL`, backend otomatis memakai **PGlite** (PostgreSQL tertanam) di folder `backend/.data/`.
 
-### Instalasi & Jalankan
+### Langkah
 ```bash
-# 1. Install dependensi
+# 1. Ambil kode
+git clone https://github.com/HafizzN/Jelantahku.git
+cd Jelantahku
+
+# 2. Pasang dependensi
 pnpm install
 pnpm --dir backend install
 pnpm --dir frontend install
 
-# 2. Jalankan backend (port 4000) & frontend (port 5173) bersamaan
+# 3. Buat file konfigurasi dari template
+cp backend/.env.example backend/.env      # Windows PowerShell: Copy-Item backend/.env.example backend/.env
+
+# 4. (Opsional) isi data contoh untuk dicoba
+pnpm --dir backend seed
+
+# 5. Jalankan backend dan frontend sekaligus
 pnpm dev
 ```
-- **Frontend Vue 3 (Vite)**: `http://localhost:5173`
-- **Backend Express 5 API**: `http://localhost:4000`
-- *(Secara lokal tanpa `DATABASE_URL`, backend otomatis menggunakan PGlite tertanam di `.data/`).*
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:4000 (cek http://localhost:4000/api/health)
 
-### Menjalankan di Port / Host Berbeda (Opsional)
-```powershell
-$env:PORT="4001"
-$env:VITE_PORT="5174"
-$env:VITE_PROXY_TARGET="http://127.0.0.1:4001"
-pnpm dev
-```
+### Konfigurasi lingkungan (`backend/.env`)
+File `.env` asli **tidak pernah** di-commit (sudah tercantum di `.gitignore`). Gunakan `backend/.env.example` sebagai template:
 
----
+| Variabel | Fungsi | Contoh lokal |
+| --- | --- | --- |
+| `PORT` | Port server backend | `4000` |
+| `NODE_ENV` | `development` atau `production`. Di produksi, endpoint data contoh dimatikan. | `development` |
+| `CORS_ORIGIN` | Alamat frontend yang boleh memanggil API | `http://localhost:5173` |
+| `DATABASE_URL` | Koneksi PostgreSQL (Neon). Kosongkan untuk memakai PGlite lokal. | *(kosong)* |
+| `JWT_SECRET` | Kunci tanda tangan token login, minimal 32 karakter acak | *(isi sendiri)* |
+| `VOUCHER_SIGNING_KEY_V1` | Kunci HMAC untuk token voucher | *(isi sendiri)* |
 
-## 🧪 Panduan Uji Coba (Testing)
+### Skema database
+- PostgreSQL dengan skema `jelantahku`: **28 tabel + 1 view**, dibagi empat modul (Akun & Organisasi, Setoran & Dompet, Reward & Voucher, Distribusi & Dampak).
+- File SQL ada di [`backend/sql/`](backend/sql) dan dijalankan otomatis saat server menyala:
 
-### A. Uji Otomatis (Vitest + Supertest)
-Menjalankan pengujian integrasi Express 5, validasi token HS256 JWT (`JWT_SECRET`), analitik seluruh peran, dan JelaBot AI:
+| File | Isi |
+| --- | --- |
+| `JelantahKu_PostgreSQL.sql` | Tabel inti, view `wallet_balance`, trigger append-only, fungsi `credit_deposit()` |
+| `JelantahKu_Auth.sql` | `credential` (email + hash kata sandi) dan `app_session` |
+| `JelantahKu_Facility.sql` | `facility_tank` untuk tangki penampungan |
+| `JelantahKu_Settings.sql` | `app_setting` berversi |
+
+- Data contoh dibuat dengan `pnpm --dir backend seed` (`backend/src/scripts/seed.ts`). **Jangan jalankan seed ke database produksi.**
+- ERD lengkap dan kamus tabel ada di folder [`database/`](database).
+
+### Pengujian
 ```bash
-pnpm --dir backend test
+pnpm --dir backend test                       # 38 tes otomatis (Vitest + Supertest)
+pnpm --dir frontend build                     # typecheck + build produksi frontend
+pnpm --dir backend build                      # typecheck + build backend
 ```
-Hasil yang diharapkan: seluruh suite di `src/api.test.ts` dan `src/role-analytics.test.ts` lulus (`PASS`).
+Jika semua file tes dijalankan sekaligus di Windows dan muncul galat `ERR_IPC_CHANNEL_CLOSED`, jalankan per file, misalnya `pnpm --dir backend exec vitest run src/api.test.ts --pool=threads`.
 
-### B. Verifikasi Build Produksi
-```bash
-pnpm --dir frontend build
-pnpm --dir backend build
+### Deploy (Render + Neon)
+- Database: Neon PostgreSQL. Salin connection string ke variabel `DATABASE_URL` di Render.
+- Aplikasi: satu Web Service Render dari `render.yaml`. Backend menyajikan API `/api/*` sekaligus hasil build Vue.
+- Variabel produksi diisi di dashboard Render (`NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, `VOUCHER_SIGNING_KEY_V1`), bukan di repositori.
+
+### Struktur folder
+```text
+Jelantahku/
+├── backend/            # API Express 5 + TypeScript
+│   ├── sql/            # Skema dan migrasi PostgreSQL
+│   ├── src/routes/     # Endpoint REST (api.ts, admin.ts)
+│   ├── src/lib/        # Logika bisnis, peran, autentikasi, koneksi DB
+│   ├── src/*.test.ts   # Tes otomatis
+│   └── .env.example    # Template variabel lingkungan tanpa rahasia
+├── frontend/           # Antarmuka Vue 3 + Vite
+│   ├── src/views/      # Halaman
+│   ├── src/components/ # Komponen UI
+│   └── public/         # Gambar, ikon, logo
+├── database/           # ERD dan dokumentasi basis data
+├── docs/               # Dokumentasi API, pengujian, dan tangkapan layar
+├── render.yaml         # Konfigurasi deploy Render
+└── package.json        # Skrip gabungan (dev, build, start, test)
 ```
 
-### C. Skenario Uji Coba Manual End-to-End (UAT)
-Lakukan checklist berikut untuk menguji seluruh alur aplikasi di lingkungan lokal maupun produksi Render:
-
-1. **Kesehatan Sistem & Database**
-   - Buka `/api/health` → pastikan `"ok": true` dan `"database": "neon-postgres"` (di produksi).
-2. **Registrasi & Autentikasi JWT (`/masuk`)**
-   - Uji tab **Daftar Baru** dengan email baru (minimal kata sandi 8 karakter) → verifikasi otomatis masuk ke `/dashboard`.
-   - Uji **Keluar** lalu **Masuk Akun** kembali dengan email & kata sandi yang baru dibuat.
-3. **Alur Penyetor (`/setor/baru` → `/dashboard` → `/dompet`)**
-   - Pilih wilayah layanan, masukkan volume ≥ minimum, pilih slot tersedia, isi alamat, lalu klik **Kunci Slot Penjemputan**.
-   - Buka `/dashboard` → klik **Sertifikat PNG** → verifikasi unduhan file gambar `1200×630` HD PNG & animasi eco-confetti.
-4. **Alur Operasional & Petugas Lapangan (`/operasional` → `/petugas`)**
-   - Masuk sebagai **Operator** → di `/operasional`, tugaskan setoran berstatus `requested` ke **Petugas Lapangan**.
-   - Masuk sebagai **Petugas** → di `/petugas`, klik **Mulai Perjalanan (En Route)** lalu masukkan liter diserahkan & diterima (**Simpan Hasil Ukur**).
-   - Kembali ke akun **Penyetor** → di `/setor/baru`, klik **Setujui & Kreditkan** → verifikasi saldo Rupiah & Green Points di `/dompet` langsung bertambah.
-5. **Alur Promo & Voucher QR (`/katalog` → `/dompet` → `/merchant`)**
-   - Di `/katalog`, tukar Green Points untuk salah satu promo UMKM.
-   - Di `/dompet`, verifikasi kode QR & token voucher muncul.
-   - Masuk sebagai **Merchant Mitra** → di `/merchant`, tempel token QR → klik **Cek Validitas** lalu **Konfirmasi Pakai**.
-6. **Alur Pencairan Saldo (Payout) & Ekspor CSV (`/dompet` → `/operasional`)**
-   - Di `/dompet`, ajukan pencairan saldo (nominal ≤ saldo tersedia) → saldo berpindah ke *Saldo Tertahan*.
-   - Masuk sebagai **Operator / Keuangan** → di `/operasional`, klik **Tandai Paid** pada antrean payout, dan uji tombol **Unduh CSV Rekonsiliasi**.
-7. **Fitur Interaktif Tambahan**
-   - Klik logo **JelaBot AI** di pojok kanan bawah → coba kirim `"Cek tarif per liter"` dan `"Hitung 15 liter jelantah"`.
-   - Tekan **`Ctrl + K`** (atau klik tombol `Ctrl K` di Navbar) → ketik `"Peringkat"` dan tekan `Enter` untuk berpindah ke `/leaderboard`.
+### Teknologi
+| Lapisan | Teknologi |
+| --- | --- |
+| Frontend | Vue 3, Vite, TypeScript, Vue Router, Pinia, Tailwind CSS, lucide-vue-next |
+| Backend | Node.js, Express 5, TypeScript, Helmet, CORS, cookie-parser, qrcode |
+| Database | PostgreSQL (Neon) di produksi, PGlite di lokal |
+| Pengujian | Vitest, Supertest |
+| Hosting | Render (aplikasi), Neon (database) |
 
 ---
 
-## ☁️ Panduan Deploy (Neon PostgreSQL + Render)
+## 4. Anggota Tim
 
-1. **Database di Neon** (https://console.neon.tech):
-   - Buat project PostgreSQL (region disarankan: `ap-southeast-1` / Singapore).
-   - Salin **Connection String** (`postgresql://...?sslmode=require`). Skema database akan otomatis dimigrasi saat server pertama kali berjalan.
-2. **Web Service di Render** (https://dashboard.render.com):
-   - Hubungkan repositori GitHub ini (bisa via **New + → Blueprint** memakai `render.yaml`, atau **New + → Web Service**).
-   - **Region**: `Singapore (Southeast Asia)`
-   - **Build Command**:
-     ```bash
-     npm install --include=dev --prefix frontend && npm run build --prefix frontend && npm install --include=dev --prefix backend && npm run build --prefix backend
-     ```
-   - **Start Command**:
-     ```bash
-     node backend/dist/index.js
-     ```
-   - **Environment Variables** (jangan pernah commit nilai rahasia ke Git):
-     - `NODE_ENV` = `production`
-     - `DATABASE_URL` = *(Connection String dari Neon)*
-     - `JWT_SECRET` = *(string acak kuat minimal 32 karakter)*
-     - `VOUCHER_SIGNING_KEY_V1` = *(string acak kuat minimal 32 karakter)*
+| No | Nama | NIM | Username GitHub | Pembagian Tugas |
+| :-: | --- | --- | --- | --- |
+| 1 | Hafizul Hanif (Ketua) | 23367025 | [@HafizzN](https://github.com/HafizzN) | Backend dan frontend, integrasi, deploy, README, rilis |
+| 2 | Wandi Akbar Zein | 23367053 | [@zein-phn](https://github.com/zein-phn) | Backend dan database: dokumentasi API, tes validasi backend |
+| 3 | Dea Anantha Putri | 23367011 | [@deaanantha369-star](https://github.com/deaanantha369-star) | Frontend: halaman Profil Tim, palet warna dan ikon |
+| 4 | Muhammad Ikhwan Alwavy | 24367018 | [@Sirikhwan15](https://github.com/Sirikhwan15) | Database: skema, ERD, dan kamus tabel |
+| 5 | Gian Agra Prana | 23367022 | [@gianagra](https://github.com/gianagra) | CSS dan pengujian: tampilan responsif, desain ulang antarmuka, skenario uji |
+
+**Catatan riwayat commit:** pada tahap awal (28 November – 10 Desember 2026) anggota bekerja bergantian di laptop ketua karena belum memahami alur kolaborasi GitHub. Commit pada periode itu sudah diatribusikan ke akun anggota yang mengerjakannya. Sejak 14 Desember 2026 setiap anggota melakukan commit dari akun GitHub masing-masing.
 
 ---
 
-## 📄 Lisensi
-Proyek ini dikembangkan untuk inisiatif ekonomi sirkular pengelolaan minyak jelantah **JelantahKu**.
+## 5. Transparansi Penggunaan AI dan Lisensi Aset
 
-<!-- pair update -->
+### Penggunaan AI
+| Alat | Ruang lingkup bantuan |
+| --- | --- |
+| Claude Code (Anthropic) | Perancangan skema dan alur, penulisan dan perapian kode backend serta frontend, debugging, penulisan tes, dokumentasi, dan diagram (ERD, flowchart) |
+
+**Metode verifikasi:**
+- 38 tes otomatis backend (`pnpm --dir backend test`), termasuk tes hak akses setiap peran.
+- Typecheck dan build produksi frontend dan backend sebelum setiap deploy.
+- Uji manual alur penuh: pesan setoran → kurir mengukur → penyetor menyetujui → saldo masuk → pencairan dan penukaran voucher → batch diterima fasilitas.
+- Setiap anggota mempelajari dan menjelaskan bagian kode yang menjadi tanggung jawabnya.
+
+**Pernyataan:** seluruh anggota memahami alur program, logika bisnis, dan kode yang dihasilkan dengan bantuan AI, serta bertanggung jawab penuh atas kebenarannya.
+
+### Lisensi pustaka dan aset
+| Aset | Sumber | Lisensi |
+| --- | --- | --- |
+| Vue, Vue Router, Pinia, Vite | vuejs.org, vitejs.dev | MIT |
+| Express, Helmet, CORS, cookie-parser, pg | npmjs.com | MIT |
+| PGlite (`@electric-sql/pglite`) | electric-sql.com | Apache-2.0 / PostgreSQL License |
+| Tailwind CSS | tailwindcss.com | MIT |
+| lucide-vue-next (ikon) | lucide.dev | ISC |
+| qrcode | npmjs.com/package/qrcode | MIT |
+| Vitest, Supertest | vitest.dev, npmjs.com | MIT |
+| Font Plus Jakarta Sans | Google Fonts | SIL Open Font License 1.1 |
+| Ikon PNG di `frontend/public/icons` | [Icons8](https://icons8.com) | Lisensi gratis Icons8 dengan atribusi |
+| Gambar dan logo di `frontend/public/images` | ‹ISI: sumber tiap gambar› | ‹ISI: lisensi› |
+
+Kode JelantahKu dibuat untuk keperluan akademik Proyek Akhir Pengembangan Web, Universitas Negeri Padang, 2026.
