@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="sky2" x1="0" y1="0" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e5f7da"/>
+      <stop offset="0.6" stop-color="#f4fbf0"/>
+      <stop offset="1" stop-color="#d2efc0"/>
+    </linearGradient>
+    <linearGradient id="oil2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fde047"/>
+      <stop offset="0.5" stop-color="#f5b82e"/>
+      <stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background & ground -->
+  <rect width="400" height="400" fill="url(#sky2)"/>
+  <circle cx="285" cy="118" r="64" fill="#c7f2a8" opacity="0.5"/>
+  <circle cx="110" cy="135" r="42" fill="#c7f2a8" opacity="0.4"/>
+  <rect x="0" y="294" width="400" height="106" fill="#163300"/>
+  <rect x="44" y="284" width="312" height="16" rx="8" fill="#d4a36a"/>
+
+  <!-- Measuring Jug (Volumetric Liter Measurement) -->
+  <path d="M236 144 H256 C272 144 282 155 282 170 V214 C282 229 272 240 256 240 H236" stroke="#163300" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <rect x="114" y="118" width="124" height="166" rx="22" fill="#ffffff" stroke="#163300" stroke-width="6"/>
+  <!-- Golden Oil Level -->
+  <path d="M120 184 Q148 174 176 184 T232 184 V266 C232 273 226 278 219 278 H133 C126 278 120 273 120 266 Z" fill="url(#oil2)"/>
+  <!-- Graduation Ticks -->
+  <line x1="138" y1="150" x2="168" y2="150" stroke="#163300" stroke-width="5" stroke-linecap="round"/>
+  <line x1="138" y1="176" x2="158" y2="176" stroke="#163300" stroke-width="5" stroke-linecap="round"/>
+  <line x1="138" y1="202" x2="172" y2="202" stroke="#163300" stroke-width="5" stroke-linecap="round"/>
+  <line x1="138" y1="228" x2="158" y2="228" stroke="#163300" stroke-width="5" stroke-linecap="round"/>
+  <line x1="138" y1="254" x2="172" y2="254" stroke="#163300" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Instant Rupiah Coin Badge -->
+  <g transform="translate(216, 178)">
+    <circle cx="48" cy="48" r="46" fill="#163300"/>
+    <circle cx="48" cy="48" r="36" fill="#9fe870"/>
+    <text x="48" y="57" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="28" font-weight="800" fill="#163300">Rp</text>
+  </g>
+
+  <!-- Verified Checkmark Pill -->
+  <g transform="translate(92, 92)">
+    <circle cx="28" cy="28" r="26" fill="#9fe870" stroke="#163300" stroke-width="5"/>
+    <path d="M17 28.5 L24.5 36 L40 20.5" stroke="#163300" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

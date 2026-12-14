@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="sky1" x1="0" y1="0" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e5f7da"/>
+      <stop offset="0.6" stop-color="#f4fbf0"/>
+      <stop offset="1" stop-color="#d2efc0"/>
+    </linearGradient>
+    <linearGradient id="gold1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fde047"/>
+      <stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background & ground -->
+  <rect width="400" height="400" fill="url(#sky1)"/>
+  <circle cx="115" cy="120" r="68" fill="#c7f2a8" opacity="0.5"/>
+  <circle cx="305" cy="110" r="44" fill="#c7f2a8" opacity="0.4"/>
+  <rect x="0" y="294" width="400" height="106" fill="#163300"/>
+  <rect x="44" y="284" width="312" height="16" rx="8" fill="#d4a36a"/>
+
+  <!-- Calendar Card (Schedule Slot) -->
+  <rect x="108" y="108" width="164" height="176" rx="22" fill="#ffffff" stroke="#163300" stroke-width="6"/>
+  <path d="M108 130 C108 117.85 117.85 108 130 108 H250 C262.15 108 272 117.85 272 130 V156 H108 Z" fill="#163300"/>
+  <!-- Calendar rings -->
+  <rect x="144" y="92" width="14" height="32" rx="7" fill="#9fe870" stroke="#163300" stroke-width="4"/>
+  <rect x="222" y="92" width="14" height="32" rx="7" fill="#9fe870" stroke="#163300" stroke-width="4"/>
+
+  <!-- Calendar slot grid -->
+  <rect x="130" y="176" width="32" height="26" rx="7" fill="#e5f7da"/>
+  <rect x="174" y="176" width="32" height="26" rx="7" fill="#9fe870"/>
+  <rect x="218" y="176" width="32" height="26" rx="7" fill="#e5f7da"/>
+  <rect x="130" y="214" width="32" height="26" rx="7" fill="#e5f7da"/>
+  <rect x="174" y="214" width="32" height="26" rx="7" fill="#e5f7da"/>
+  <rect x="218" y="214" width="32" height="26" rx="7" fill="#fef08a" stroke="#d97706" stroke-width="2.5"/>
+  <!-- Check inside selected slot -->
+  <path d="M183 189 L188.5 194.5 L198 184" stroke="#163300" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Floating Map Zone Pin (Kota Padang) -->
+  <g transform="translate(230, 152)">
+    <path d="M44 0 C19.7 0 0 19.7 0 44 C0 74.5 44 114 44 114 C44 114 88 74.5 88 44 C88 19.7 68.3 0 44 0 Z" fill="url(#gold1)" stroke="#163300" stroke-width="6"/>
+    <circle cx="44" cy="43" r="17" fill="#163300"/>
+    <circle cx="44" cy="43" r="7" fill="#fef08a"/>
+  </g>
+</svg>
