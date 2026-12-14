@@ -21,9 +21,11 @@ const query = ref("");
 const activeIndex = ref(0);
 const inputEl = ref<HTMLInputElement | null>(null);
 
-function openPalette() {
+// Bisa dibuka dengan kata kunci awal, misalnya dari kotak pencarian di atas.
+function openPalette(e?: Event) {
+  const initial = (e as CustomEvent<{ query?: string }> | undefined)?.detail?.query;
   isOpen.value = true;
-  query.value = "";
+  query.value = typeof initial === "string" ? initial : "";
   activeIndex.value = 0;
   nextTick(() => inputEl.value?.focus());
 }

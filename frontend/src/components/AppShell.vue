@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import { useUiStore } from "../stores/ui";
@@ -78,9 +78,31 @@ function isActive(to: string) {
   return route.path === to || route.path.startsWith(to + "/");
 }
 
-function openCommandPalette() {
-  window.dispatchEvent(new CustomEvent("open-command-palette"));
+function openCommandPalette(query = "") {
+  window.dispatchEvent(new CustomEvent("open-command-palette", { detail: { query } }));
 }
+
+// Halaman yang memfilter isinya langsung dari kotak pencarian atas.
+const FILTERABLE = ["/katalog", "/leaderboard", "/dashboard"];
+const pageFilters = computed(() => FILTERABLE.some((p) => route.path === p || route.path.startsWith(p + "/")));
+
+// Di halaman lain, ketikan langsung dibawa ke pencarian menu agar tetap ada hasilnya.
+function onSearchInput() {
+  if (pageFilters.value || !ui.searchQuery.trim()) return;
+  const q = ui.searchQuery;
+  ui.searchQuery = "";
+  openCommandPalette(q);
+}
+
+// Enter: di halaman yang menyaring isinya, hasil sudah tampil; di halaman lain buka pencarian menu.
+function onSearchEnter() {
+  if (!pageFilters.value) openCommandPalette(ui.searchQuery);
+}
+
+// Kata kunci tidak ikut terbawa ke halaman berikutnya.
+watch(() => route.path, () => {
+  ui.searchQuery = "";
+});
 
 async function logout() {
   showNotif.value = false;
@@ -184,9 +206,10 @@ async function logout() {
             type="text"
             placeholder="Cari setoran, batch…"
             aria-label="Cari setoran, menu, atau batch"
-            @keydown.enter="openCommandPalette"
+            @input="onSearchInput"
+            @keydown.enter="onSearchEnter"
           />
-          <button type="button" class="kbd-btn" title="Pencarian Cepat (Ctrl+K)" @click="openCommandPalette">⌘K</button>
+          <button type="button" class="kbd-btn" title="Pencarian Cepat (Ctrl+K)" @click="openCommandPalette()">⌘K</button>
         </div>
 
         <main class="frame-main">
