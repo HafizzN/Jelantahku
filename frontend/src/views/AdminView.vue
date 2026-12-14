@@ -34,7 +34,7 @@ function go(tab: string) {
   <div class="py-2">
     <header class="mb-5 flex items-center gap-3">
       <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--jk-tile-solid)] shadow-xs ring-1 ring-[var(--jk-line)]">
-        <AppIcon name="event" :size="30" />
+        <AppIcon name="admin" :size="30" alt="Admin" />
       </div>
       <div>
         <h1 class="text-2xl font-extrabold text-[var(--jk-ink)]">Admin</h1>

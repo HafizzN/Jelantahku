@@ -48,11 +48,11 @@ const allItems = computed<PaletteItem[]>(() => {
   }
 
   const authed: PaletteItem[] = [
-    { id: "dash", label: "Dashboard Saya", subtitle: "Grafik tren, KPI & aktivitas terkini", iconName: "event", run: () => router.push("/dashboard") },
+    { id: "dash", label: "Dashboard Saya", subtitle: "Grafik tren, KPI & aktivitas terkini", iconName: "clipboard", run: () => router.push("/dashboard") },
   ];
   if (auth.is("household") || auth.is("umkm")) {
     authed.push(
-      { id: "setor", label: "Pesan Penjemputan Baru", subtitle: "Cek tarif wilayah & kunci slot jemput", iconName: "donation", run: () => router.push("/setor/baru") },
+      { id: "setor", label: "Pesan Penjemputan Baru", subtitle: "Cek tarif wilayah & kunci slot jemput", iconName: "courier", run: () => router.push("/setor/baru") },
       { id: "dompet", label: "Dompet & Voucher QR", subtitle: "Saldo rupiah, payout & kode QR", iconName: "economy", run: () => router.push("/dompet") },
     );
   }
@@ -67,7 +67,7 @@ const allItems = computed<PaletteItem[]>(() => {
     authed.push({ id: "fasilitas", label: "Panel Fasilitas Biofuel", subtitle: "Tanki penampungan, batch UCO & tanda terima", iconName: "environment", run: () => router.push("/fasilitas") });
   }
   if (auth.is("admin")) {
-    authed.push({ id: "admin", label: "Panel Admin", subtitle: "Setoran, penarikan, voucher, pengaturan & data master", iconName: "event", run: () => router.push("/admin") });
+    authed.push({ id: "admin", label: "Panel Admin", subtitle: "Setoran, penarikan, voucher, pengaturan & data master", iconName: "admin", run: () => router.push("/admin") });
   }
   authed.push({ id: "akun", label: "Profil Akun Saya", subtitle: "Ubah nama tampilan & info akun", iconName: "user", run: () => router.push("/akun") });
 

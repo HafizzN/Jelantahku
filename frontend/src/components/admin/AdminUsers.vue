@@ -14,6 +14,12 @@ const ROLE_LABEL: Record<string, string> = {
   facility: "Fasilitas",
   household: "Rumah Tangga",
 };
+const ROLE_ICON: Record<string, string> = {
+  admin: "/icons/admin.webp",
+  courier: "/icons/courier.webp",
+  umkm: "/icons/umkm.webp",
+  household: "/icons/household.webp",
+};
 
 const users = useAdminData<{ users: any[] }>(
   () => `/admin/users?q=${encodeURIComponent(q.value)}&role=${encodeURIComponent(role.value)}`
@@ -62,7 +68,7 @@ async function toggle(u: any) {
           <tbody>
             <tr v-for="u in users.data.value?.users || []" :key="u.id">
               <td><b>{{ u.displayName }}</b><div class="adm-hint">{{ u.email || "-" }}</div></td>
-              <td><span v-for="r in u.roles" :key="r" class="adm-badge mr-1">{{ ROLE_LABEL[r] || r }}</span></td>
+              <td><span v-for="r in u.roles" :key="r" class="adm-badge role-badge mr-1"><img v-if="ROLE_ICON[r]" :src="ROLE_ICON[r]" alt="" width="16" height="16" />{{ ROLE_LABEL[r] || r }}</span></td>
               <td><span class="adm-badge" :class="u.disabled ? 'off' : 'ok'">{{ u.disabled ? "Nonaktif" : "Aktif" }}</span></td>
               <td>
                 <button v-if="u.id !== auth.actor?.id" type="button" class="adm-link" :disabled="users.busy.value" @click="toggle(u)">
@@ -90,3 +96,14 @@ async function toggle(u: any) {
     </section>
   </div>
 </template>
+
+<style scoped>
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.role-badge img {
+  border-radius: 50%;
+}
+</style>

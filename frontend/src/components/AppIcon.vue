@@ -38,6 +38,25 @@ const props = withDefaults(
 
 type Tone = "gold" | "teal" | "jungle" | "sage" | "rose";
 
+// Ikon peran bergambar (lingkaran hijau tua). Nama lama tetap dipetakan agar semua halaman ikut berganti.
+const IMG: Record<string, string> = {
+  home: "/icons/household.webp",
+  household: "/icons/household.webp",
+  "old-people": "/icons/household.webp",
+  umkm: "/icons/umkm.webp",
+  "canned-food": "/icons/umkm.webp",
+  culinary: "/icons/umkm.webp",
+  store: "/icons/store.webp",
+  groceries: "/icons/store.webp",
+  courier: "/icons/courier.webp",
+  truck: "/icons/courier.webp",
+  refugees: "/icons/courier.webp",
+  admin: "/icons/admin.webp",
+  wallet: "/icons/wallet.webp",
+  economy: "/icons/wallet.webp",
+  clipboard: "/icons/clipboard.webp",
+};
+
 const CONFIG: Record<string, { comp: any; tone: Tone }> = {
   // Oil & Liquid
   water: { comp: Droplets, tone: "teal" },
@@ -102,6 +121,7 @@ const CONFIG: Record<string, { comp: any; tone: Tone }> = {
   cancel: { comp: X, tone: "rose" },
 };
 
+const img = computed(() => IMG[props.name]);
 const entry = computed(() => CONFIG[props.name] || { comp: Leaf, tone: "jungle" as Tone });
 
 const toneClass = computed(() => {
@@ -122,7 +142,19 @@ const iconPx = computed(() => Math.max(12, Math.round(props.size * 0.58)));
 </script>
 
 <template>
+  <img
+    v-if="img"
+    :src="img"
+    :alt="alt"
+    :title="alt || undefined"
+    :width="size"
+    :height="size"
+    class="inline-block shrink-0 select-none rounded-full"
+    :style="{ width: `${size}px`, height: `${size}px` }"
+    draggable="false"
+  />
   <span
+    v-else
     class="inline-flex shrink-0 items-center justify-center rounded-xl shadow-2xs select-none"
     :class="toneClass"
     :style="{ width: `${size}px`, height: `${size}px` }"

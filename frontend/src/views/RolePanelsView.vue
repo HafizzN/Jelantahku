@@ -8,6 +8,14 @@ import { CheckCircle2, Pencil, Plus, Trash2, X } from "lucide-vue-next";
 
 const route = useRoute();
 const auth = useAuthStore();
+// Ikon profil mengikuti peran akun.
+const roleIcon = computed(() =>
+  auth.is("admin") ? "admin"
+  : auth.is("courier") ? "courier"
+  : auth.is("facility") ? "environment"
+  : auth.is("umkm") ? "umkm"
+  : "household"
+);
 const panelType = computed(() => String(route.meta.panel || "akun"));
 
 const loading = ref(false);
@@ -136,7 +144,7 @@ watch(panelType, loadPanel);
     <!-- PANEL PETUGAS -->
     <template v-if="panelType === 'petugas' && data">
       <div class="mb-6 flex items-center gap-3">
-        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="refugees" :size="30" /></div>
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="courier" :size="30" alt="Kurir" /></div>
         <div>
           <h1 class="text-2xl font-extrabold text-[#1E3526]">Panel Petugas Lapangan</h1>
           <p class="text-xs text-slate-600">Kelola perjalanan penjemputan & catat pengukuran volumetrik di lokasi.</p>
@@ -188,7 +196,7 @@ watch(panelType, loadPanel);
     <!-- PANEL USAHA KULINER -->
     <template v-else-if="panelType === 'usaha' && data">
       <div class="mb-6 flex items-center gap-3">
-        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="canned-food" :size="30" /></div>
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80"><AppIcon name="umkm" :size="30" alt="UMKM" /></div>
         <div>
           <h1 class="text-2xl font-extrabold text-[#1E3526]">{{ data.organization?.org_name }}</h1>
           <p class="text-xs text-slate-600">Profil usaha, saldo usaha, dan status Green Merchant Badge.</p>
@@ -334,7 +342,7 @@ watch(panelType, loadPanel);
     <template v-else>
       <div class="max-w-lg mx-auto wise-card rounded-[32px] p-6">
         <div class="flex items-center gap-3 mb-4">
-          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FAF3DD]"><AppIcon name="old-people" :size="28" /></div>
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FAF3DD]"><AppIcon :name="roleIcon" :size="28" /></div>
           <h1 class="text-xl font-extrabold text-[#1E3526]">Profil Akun Saya</h1>
         </div>
         <form @submit.prevent="runAction(async () => { await apiFetch('/auth/profile', { method: 'PATCH', body: JSON.stringify({ displayName: profileName }) }); await auth.fetchMe(); }, 'Profil berhasil diperbarui!')" class="space-y-4">

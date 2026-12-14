@@ -190,7 +190,7 @@ const fallbackLogs = [
     title: "Warung Rasa Minang",
     detail: "12,25 L · Dikreditkan",
     done: true,
-    icon: "/icons/canned-food.png",
+    icon: "/icons/umkm.webp",
     to: "/setor/baru",
   },
   {
@@ -198,7 +198,7 @@ const fallbackLogs = [
     title: "RM Sari Bundo",
     detail: "9,75 L · Dikreditkan",
     done: true,
-    icon: "/icons/groceries.png",
+    icon: "/icons/store.webp",
     to: "/setor/baru",
   },
   {
@@ -206,12 +206,12 @@ const fallbackLogs = [
     title: "Rumah tangga · Ibu N.",
     detail: "± 6 L · Menunggu ukur",
     done: false,
-    icon: "/icons/old-people.png",
+    icon: "/icons/household.webp",
     to: "/kurir",
   },
 ];
 
-const iconCycle = ["/icons/canned-food.png", "/icons/groceries.png", "/icons/old-people.png"];
+const iconCycle = ["/icons/umkm.webp", "/icons/household.webp", "/icons/courier.webp"];
 
 const logRows = computed(() => {
   const live = (dashboard.value?.recentActivity || []).map((item: any, idx: number) => {
