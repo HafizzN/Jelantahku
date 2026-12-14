@@ -755,13 +755,16 @@ h1 em {
   --oil-deep: #c97a06;
   --teal: #0f766e;
   --glass-border: var(--jk-line);
+  /* Tombol dan pil di atas kaca */
+  --chip-bg: rgba(255, 255, 255, 0.5);
+  --chip-border: rgba(255, 255, 255, 0.85);
   position: fixed;
   inset: 0;
   z-index: 120; /* di atas JelaBot (90), di bawah palet perintah (130) dan notifikasi (140) */
   display: flex;
   justify-content: flex-end;
-  background: rgba(11, 31, 28, 0.55);
-  backdrop-filter: blur(4px);
+  /* Lapisan tipis saja, agar halaman di belakang tetap terlihat menembus kaca */
+  background: rgba(11, 31, 28, 0.22);
 }
 .sheet {
   position: relative;
@@ -769,9 +772,29 @@ h1 em {
   height: 100%;
   overflow-y: auto;
   padding: 22px 28px 32px;
-  background: var(--jk-tile-solid, #fbfaf5);
   color: var(--jk-ink);
-  box-shadow: -30px 0 60px -30px rgba(0, 0, 0, 0.5);
+  /* Kaca terang: cahaya minyak dan teal di balik permukaan buram */
+  background:
+    radial-gradient(420px 320px at 100% 0%, rgba(242, 165, 22, 0.28), transparent 70%),
+    radial-gradient(380px 360px at 0% 100%, rgba(15, 118, 110, 0.22), transparent 70%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.45));
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border-left: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.6), -30px 0 60px -30px rgba(11, 31, 28, 0.45);
+}
+/* Kaca gelap */
+:global(html.dark .tim-drawer .sheet) {
+  background:
+    radial-gradient(420px 320px at 100% 0%, rgba(242, 165, 22, 0.18), transparent 70%),
+    radial-gradient(380px 360px at 0% 100%, rgba(104, 176, 171, 0.18), transparent 70%),
+    linear-gradient(160deg, rgba(24, 58, 51, 0.72), rgba(10, 30, 26, 0.6));
+  border-left-color: rgba(127, 209, 190, 0.22);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.08), -30px 0 60px -30px rgba(0, 0, 0, 0.7);
+}
+/* Tanpa backdrop-filter, kaca dibuat padat agar teks tetap terbaca */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sheet { background: var(--jk-tile-solid, #fbfaf5); }
 }
 .sheet-top {
   display: flex;
@@ -787,8 +810,8 @@ h1 em {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid var(--jk-line);
-  background: transparent;
+  border: 1px solid var(--chip-border);
+  background: var(--chip-bg);
   color: var(--jk-ink);
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
@@ -836,6 +859,8 @@ h1 em {
   border: 1px solid var(--jk-line);
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
+:global(html.dark .tim-drawer) { --chip-bg: rgba(255, 255, 255, 0.06); --chip-border: rgba(127, 209, 190, 0.22); }
+.socials a { background: var(--chip-bg); border-color: var(--chip-border); }
 .socials a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .socials a:hover { border-color: var(--oil); background: color-mix(in srgb, var(--oil) 16%, transparent); transform: translateY(-1px); }
 .socials a:focus-visible { outline: 3px solid var(--oil); outline-offset: 2px; }
