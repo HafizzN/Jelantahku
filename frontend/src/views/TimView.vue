@@ -76,6 +76,9 @@ const members: Member[] = [
     full: { src: "/images/tim/ikhwan-full.webp", w: 318, h: 900 },
     bio: "Berangkat dari masalah nyata minyak jelantah di Padang, lalu menerjemahkannya menjadi fitur seperti papan peringkat dan dasbor tiap peran.",
     github: "Sirikhwan15",
+    instagram: "wan_alwavy25",
+    linkedin: "muhammad-ikhwan-alwavy-55500444a",
+    email: "ikhwan.alwavy0206@gmail.com",
     roles: ["Riset ide", "Fitur"],
     work: [
       "Riset masalah minyak jelantah",
