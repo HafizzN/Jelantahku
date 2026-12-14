@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-vue-next";
+import { ChevronLeft, ChevronRight, ExternalLink, Github, Instagram, Linkedin, Mail, X } from "lucide-vue-next";
 
 type Member = {
   name: string;
@@ -12,6 +12,10 @@ type Member = {
   full: { src: string; w: number; h: number };
   bio: string;
   github: string;
+  /** Kontak opsional; yang kosong tidak ditampilkan. */
+  instagram?: string;
+  linkedin?: string;
+  email?: string;
   roles: string[];
   work: string[];
 };
@@ -25,6 +29,9 @@ const members: Member[] = [
     full: { src: "/images/tim/hafizul-full.webp", w: 284, h: 900 },
     bio: "Merangkai semua bagian JelantahKu menjadi satu aplikasi utuh, dari tampilan Vue sampai API dan basis data. Memastikan setiap liter yang disetor tercatat benar hingga saldonya masuk ke dompet warga.",
     github: "HafizzN",
+    instagram: "hfizzzhnif",
+    linkedin: "hafizul-hanif-0a51b1289",
+    email: "hafizulhanifr@gmail.com",
     roles: ["Backend", "Frontend"],
     work: [
       "Menyatukan antarmuka Vue, API Express, dan PostgreSQL",
@@ -41,6 +48,9 @@ const members: Member[] = [
     full: { src: "/images/tim/wandi-full.webp", w: 250, h: 900 },
     bio: "Membangun JelaBot, asisten yang menjawab pertanyaan warga seputar setor jelantah. Menjaga aplikasi tetap aman dan stabil saat berjalan di server produksi.",
     github: "zein-phn",
+    instagram: "wandiakbr_zeinpohan",
+    linkedin: "wandi-akbar-zein-b15a4a454",
+    email: "wandiakbarzein@gmail.com",
     roles: ["Backend", "Database"],
     work: ["Chatbot JelaBot", "Konfigurasi deploy Render", "Keamanan endpoint produksi", "Logo JelantahKu dan README"],
   },
@@ -52,6 +62,9 @@ const members: Member[] = [
     full: { src: "/images/tim/dea-full.webp", w: 320, h: 900 },
     bio: "Menentukan wajah JelantahKu: palet warna, ikon, dan tata letak yang ramah bagi warga. Ia juga menyusun halaman profil tim ini dan menguji aplikasi langsung bersama calon pengguna.",
     github: "deaanantha369-star",
+    instagram: "deaananthap",
+    linkedin: "dea-anantha-putri-1b6b3a280",
+    email: "deaanantha369@gmail.com",
     roles: ["Frontend", "Uji pengguna"],
     work: ["Palet warna dan tampilan antarmuka", "Paket ikon", "Halaman Profil Tim", "Uji coba bersama pengguna"],
   },
@@ -78,6 +91,9 @@ const members: Member[] = [
     full: { src: "/images/tim/gian-full.webp", w: 273, h: 900 },
     bio: "Merapikan tampilan agar nyaman di layar ponsel maupun laptop, termasuk mode gelap, lalu menguji tampilannya di berbagai ukuran layar.",
     github: "gianagra",
+    instagram: "gianagra__",
+    linkedin: "gian-agra-prana-08a860280",
+    email: "gianagraprana1911@gmail.com",
     roles: ["CSS", "Pengujian"],
     work: ["Desain ulang tampilan", "Mode gelap dan terang", "Uji tampilan responsif"],
   },
@@ -275,9 +291,29 @@ onBeforeUnmount(() => {
                   <ul class="work">
                     <li v-for="w in current.work" :key="w">{{ w }}</li>
                   </ul>
-                  <a class="gh" :href="`https://github.com/${current.github}`" target="_blank" rel="noopener">
-                    @{{ current.github }} <ExternalLink class="h-3.5 w-3.5" />
-                  </a>
+                  <h4>Kontak</h4>
+                  <ul class="socials">
+                    <li v-if="current.instagram">
+                      <a :href="`https://www.instagram.com/${current.instagram}/`" target="_blank" rel="noopener" :aria-label="`Instagram ${current.name}`">
+                        <Instagram class="h-4 w-4" /> <span>@{{ current.instagram }}</span>
+                      </a>
+                    </li>
+                    <li v-if="current.linkedin">
+                      <a :href="`https://www.linkedin.com/in/${current.linkedin}/`" target="_blank" rel="noopener" :aria-label="`LinkedIn ${current.name}`">
+                        <Linkedin class="h-4 w-4" /> <span>LinkedIn</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a :href="`https://github.com/${current.github}`" target="_blank" rel="noopener" :aria-label="`GitHub ${current.name}`">
+                        <Github class="h-4 w-4" /> <span>{{ current.github }}</span>
+                      </a>
+                    </li>
+                    <li v-if="current.email">
+                      <a :href="`mailto:${current.email}`" :aria-label="`Email ${current.name}`">
+                        <Mail class="h-4 w-4" /> <span>{{ current.email }}</span>
+                      </a>
+                    </li>
+                  </ul>
                 </div>
                 <div class="sheet-fig" aria-hidden="true">
                   <img :src="current.full.src" :width="current.full.w" :height="current.full.h" alt="" />
@@ -778,6 +814,32 @@ h1 em {
 .bio { margin: 0 0 20px; font-size: 15.5px; line-height: 1.6; color: var(--jk-ink-2); }
 .sheet h4 { margin: 0 0 10px; font-size: 13px; font-weight: 800; color: var(--oil-deep); }
 :global(html.dark .tim-drawer h4) { color: var(--oil); }
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--jk-ink);
+  text-decoration: none;
+  border: 1px solid var(--jk-line);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.socials a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.socials a:hover { border-color: var(--oil); background: color-mix(in srgb, var(--oil) 16%, transparent); transform: translateY(-1px); }
+.socials a:focus-visible { outline: 3px solid var(--oil); outline-offset: 2px; }
+.sheet .work { margin-bottom: 20px; }
 .sheet-fig {
   position: sticky;
   top: 0;

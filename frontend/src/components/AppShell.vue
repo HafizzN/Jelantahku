@@ -83,7 +83,9 @@ function openCommandPalette(query = "") {
 }
 
 // Halaman yang memfilter isinya langsung dari kotak pencarian atas.
-const FILTERABLE = ["/katalog", "/leaderboard", "/dashboard"];
+const FILTERABLE = ["/katalog", "/leaderboard"];
+// Ringkasan tangki tidak memakai pencarian, jadi kolomnya disembunyikan di sana.
+const showSearch = computed(() => route.path !== "/dashboard");
 const pageFilters = computed(() => FILTERABLE.some((p) => route.path === p || route.path.startsWith(p + "/")));
 
 // Di halaman lain, ketikan langsung dibawa ke pencarian menu agar tetap ada hasilnya.
@@ -199,7 +201,7 @@ async function logout() {
       <!-- RIGHT SHELL CONTENT -->
       <div class="frame-content">
         <!-- SEARCH (the only thing kept from the old top header) -->
-        <div class="search">
+        <div v-if="showSearch" class="search">
           <Search class="h-4 w-4 shrink-0 opacity-65" />
           <input
             v-model="ui.searchQuery"

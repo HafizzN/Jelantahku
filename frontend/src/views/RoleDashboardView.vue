@@ -216,13 +216,6 @@ const logRows = computed(() => {
     };
   });
 
-  const q = ui.searchQuery.trim().toLowerCase();
-  if (q) {
-    return [...live, ...fallbackLogs]
-      .filter((r) => r.title.toLowerCase().includes(q) || r.detail.toLowerCase().includes(q))
-      .slice(0, 3);
-  }
-
   const combined = [...live];
   for (const fb of fallbackLogs) {
     if (combined.length >= 3) break;
@@ -544,7 +537,7 @@ watch(
           </div>
 
           <div v-if="logRows.length === 0" class="mt-4 rounded-2xl border border-dashed border-[var(--jk-line-strong)] p-5 text-center text-xs text-[var(--jk-ink-3)]">
-            Tidak ada log yang cocok dengan "{{ ui.searchQuery }}".
+            Belum ada log setoran.
           </div>
 
           <div v-else class="log">
