@@ -4,14 +4,6 @@ import { ActorProfile, DomainError, getActorProfile } from "./domain";
 /** Lima peran produk JelantahKu, dipetakan dari keanggotaan organisasi. */
 export type ProductRole = "admin" | "courier" | "umkm" | "facility" | "household";
 
-export const PRODUCT_ROLE_LABELS: Record<ProductRole, string> = {
-  admin: "Admin",
-  courier: "Kurir",
-  umkm: "UMKM",
-  facility: "Fasilitas Biofuel",
-  household: "Rumah Tangga",
-};
-
 function hasOperatorMembership(p: ActorProfile, roles: string[]): boolean {
   return p.memberships.some(
     (m) => m.org_kind === "operator" && m.org_active && roles.includes(m.role)
@@ -69,11 +61,5 @@ export async function requireFacilityOrAdmin(
 export async function requireAdmin(client: DbClient, actorId: string): Promise<ActorProfile> {
   const p = await getActorProfile(actorId, client);
   if (!isAdmin(p)) throw new DomainError("FORBIDDEN", "Khusus Admin");
-  return p;
-}
-
-export async function requireCourier(client: DbClient, actorId: string): Promise<ActorProfile> {
-  const p = await getActorProfile(actorId, client);
-  if (!isCourier(p)) throw new DomainError("FORBIDDEN", "Khusus Kurir");
   return p;
 }
