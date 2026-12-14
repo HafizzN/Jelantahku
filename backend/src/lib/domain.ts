@@ -801,10 +801,23 @@ export async function approveDeposit(params: {
   depositId: string;
 }) {
   const res = await withTransaction(async (client) => {
-    const creditRes = await client.query<{ entry_id: string }>(
-      `SELECT credit_deposit($1, $2) AS entry_id`,
-      [params.depositId, params.actorId]
-    );
+    const creditRes = await client
+      .query<{ entry_id: string }>(`SELECT credit_deposit($1, $2) AS entry_id`, [
+        params.depositId,
+        params.actorId,
+      ])
+      .catch((err: any) => {
+        // Pemeriksaan hak & status ada di fungsi basis data; terjemahkan agar
+        // klien menerima 403/400 yang jelas, bukan 500.
+        const msg = String(err?.message || "");
+        if (msg.includes("actor cannot approve this deposit")) {
+          throw new DomainError("FORBIDDEN", "Hanya penyetor yang bisa menyetujui hasil takaran ini");
+        }
+        if (msg.includes("invalid deposit state")) {
+          throw new DomainError("INVALID_STATE", "Setoran belum siap disetujui");
+        }
+        throw err;
+      });
     const entryId = creditRes.rows[0].entry_id;
 
     // Compute water impact if approved method is active

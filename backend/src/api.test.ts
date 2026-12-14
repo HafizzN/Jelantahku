@@ -347,3 +347,49 @@ describe("Batch masuk ke tanki fasilitas", () => {
     expect(received.tank_name).toBe("Tanki Utama A");
   });
 });
+
+describe("Persetujuan takaran dan dompet", () => {
+  const login = async (email: string) =>
+    (await request(app).post("/api/auth/login").send({ email, password: "Password123!" })).body.token as string;
+  const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
+
+  beforeAll(async () => {
+    await resetDatabase();
+    await request(app).post("/api/seed");
+  });
+
+  it("akun selain penyetor yang menyetujui takaran ditolak 403, bukan 500", async () => {
+    const [siti, admin, kurir] = await Promise.all(
+      ["siti@jelantahku.id", "admin@jelantahku.id", "kurir@jelantahku.id"].map(login)
+    );
+    const opts = (await request(app).get("/api/booking/options")).body;
+    const slot = (opts.slots as any[]).find((s) => new Date(s.starts_at) > new Date() && s.available > 2);
+    const dep = await request(app).post("/api/deposits").set(auth(siti))
+      .send({ slotId: slot.id, estimatedL: 6, addressPrivate: "Jl. Uji Persetujuan No. 1, Padang" });
+    expect(dep.status).toBe(201);
+    const depositId = dep.body.depositId ?? dep.body.deposit?.id;
+    const kurirId = (await request(app).get("/api/auth/me").set(auth(kurir))).body.actor.id;
+
+    expect((await request(app).post(`/api/deposits/${depositId}/assign`).set(auth(admin)).send({ collectorId: kurirId })).status).toBe(200);
+    expect((await request(app).post(`/api/deposits/${depositId}/en-route`).set(auth(kurir))).status).toBe(200);
+    expect((await request(app).post(`/api/deposits/${depositId}/inspect`).set(auth(kurir))
+      .send({ offeredL: 6, acceptedL: 5.5, rejectedL: 0.5, reason: "Sedikit endapan" })).status).toBe(200);
+
+    const denied = await request(app).post(`/api/deposits/${depositId}/approve`).set(auth(admin));
+    expect(denied.status).toBe(403);
+    expect(denied.body.code).toBe("FORBIDDEN");
+
+    const ok = await request(app).post(`/api/deposits/${depositId}/approve`).set(auth(siti));
+    expect(ok.status).toBe(200);
+  });
+
+  it("dompet mengirim minimum penarikan dari pengaturan admin", async () => {
+    const admin = await login("admin@jelantahku.id");
+    const set = await request(app).put("/api/admin/settings").set(auth(admin)).send({ minPayoutIdr: 35000 });
+    expect(set.status).toBe(200);
+    const siti = await login("siti@jelantahku.id");
+    const wallet = await request(app).get("/api/wallet").set(auth(siti));
+    expect(wallet.status).toBe(200);
+    expect(wallet.body.minPayoutIdr).toBe(35000);
+  });
+});

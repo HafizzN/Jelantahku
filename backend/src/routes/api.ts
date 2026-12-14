@@ -55,6 +55,7 @@ import { createTank, deleteTank, listTanks, updateTank } from "../lib/facility";
 import { DUMMY_ACCOUNTS } from "../lib/dummy-accounts";
 import { handleChatMessage } from "../lib/chat-assistant";
 import { getRoleUsageDashboard } from "../lib/role-analytics";
+import { getSetting } from "../lib/settings";
 import { reconstructVoucherQrToken, storePrivateEvidence } from "../lib/security";
 import { seedDummyData } from "../lib/seed";
 import {
@@ -523,6 +524,7 @@ apiRouter.get("/wallet", requireAuth, async (req, res) => {
     ledger: ledgerRes.rows,
     payouts: payoutsRes.rows,
     vouchers: vouchersWithQr,
+    minPayoutIdr: await getSetting("min_payout_idr"),
   });
 });
 

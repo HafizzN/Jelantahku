@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
 import { oilSplashAt } from "../stores/ui";
@@ -40,6 +40,13 @@ const issuedVouchersCount = computed(
   () => (data.value?.vouchers || []).filter((v: any) => v.status === "issued").length
 );
 
+// Minimum penarikan mengikuti Pengaturan Admin yang dikirim server.
+const minPayout = computed(() => Number(data.value?.minPayoutIdr || 0) || 20000);
+const minPayoutLabel = computed(() => `Rp${minPayout.value.toLocaleString("id-ID")}`);
+watch(minPayout, (min) => {
+  if (!amount.value || amount.value < min) amount.value = min;
+});
+
 const latestPayout = computed(() => (data.value?.payouts || [])[0] || null);
 
 const filteredLedger = computed(() => {
@@ -54,7 +61,7 @@ const filteredLedger = computed(() => {
 });
 
 const payoutError = computed(() => {
-  if (!amount.value || amount.value < 1000) return "Nominal minimum Rp 1.000.";
+  if (!amount.value || amount.value < minPayout.value) return `Nominal minimum ${minPayoutLabel.value}.`;
   if (amount.value > availableIdr.value) {
     return `Melebihi saldo tersedia Rp ${availableIdr.value.toLocaleString("id-ID")}.`;
   }
@@ -160,7 +167,7 @@ onMounted(loadWallet);
             <div class="v num">
               <AnimatedNumber :value="availableIdr" prefix="Rp " />
             </div>
-            <p class="bal-sub">Bisa dicairkan · minimum Rp1.000</p>
+            <p class="bal-sub">Bisa dicairkan · minimum {{ minPayoutLabel }}</p>
           </div>
 
           <div class="bal-item sec">
@@ -377,7 +384,7 @@ onMounted(loadWallet);
         <form @submit.prevent="submitPayout($event as any)" class="space-y-4">
           <div>
             <label class="mb-1.5 block text-xs font-bold text-[var(--jk-ink-2)]">Nominal (Rp)</label>
-            <input v-model.number="amount" type="number" min="1000" required class="w-input num" />
+            <input v-model.number="amount" type="number" :min="minPayout" step="1000" required class="w-input num" />
             <span v-if="payoutError" class="mt-1 block text-xs font-semibold text-[#B0453A]">{{ payoutError }}</span>
           </div>
 
