@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
@@ -21,17 +21,6 @@ const dashboard = ref<any>(null);
 const loading = ref(true);
 const error = ref("");
 const showCertModal = ref(false);
-
-const scanText = ref("Memindai");
-let scanTimer: ReturnType<typeof setTimeout> | null = null;
-
-function triggerScan() {
-  scanText.value = "Memindai";
-  if (scanTimer) clearTimeout(scanTimer);
-  scanTimer = setTimeout(() => {
-    scanText.value = "Level stabil";
-  }, 1600);
-}
 
 interface TankView {
   name: string;
@@ -95,11 +84,12 @@ const scaleMark = (f: number) => {
 const activeTank = computed(() => tanks.value[tankIdx.value] || tanks.value[0]);
 const tankPct = computed(() => Math.min(1, Math.max(0.05, activeTank.value.vol / activeTank.value.cap)));
 const oilTranslateY = computed(() => Math.round(350 - tankPct.value * 220 - 142));
+const sideOilY = computed(() => Math.round(346 - tankPct.value * 96));
+const sideOilHeight = computed(() => Math.round(tankPct.value * 96));
 const ringDashOffset = computed(() => 238.8 * (1 - tankPct.value));
 
 function switchTank(delta: number) {
   tankIdx.value = (tankIdx.value + delta + tanks.value.length) % tanks.value.length;
-  triggerScan();
 }
 
 const roleKey = computed(() => dashboard.value?.activeRole?.key || "household");
@@ -273,7 +263,6 @@ onMounted(async () => {
     router.push("/masuk");
     return;
   }
-  triggerScan();
   await Promise.all([loadDashboard(), loadRealTanks()]);
 });
 
@@ -284,9 +273,6 @@ watch(
   }
 );
 
-onBeforeUnmount(() => {
-  if (scanTimer) clearTimeout(scanTimer);
-});
 </script>
 
 <template>
@@ -301,53 +287,168 @@ onBeforeUnmount(() => {
         <!-- LEFT 2 COLS x 2 ROWS: TANK STAGE -->
         <div class="tank-col">
           <section class="tank-stage" aria-label="Tangki penampungan">
-            <span class="scan-chip">
-              <span>{{ scanText }}</span>
-              <span class="spinner" aria-hidden="true"></span>
-            </span>
-            <div class="scanline" aria-hidden="true"></div>
 
+            <!-- INDUSTRIAL CYLINDRICAL OIL STORAGE TANK SVG -->
             <svg class="tank-svg" viewBox="0 0 260 440" role="img" aria-label="Tangki penampungan jelantah">
               <defs>
-                <clipPath id="tk-win"><rect x="92" y="130" width="64" height="220" rx="12" /></clipPath>
+                <linearGradient id="tk-steel" x1="0" x2="1">
+                  <stop offset="0" stop-color="#B9BFBA" />
+                  <stop offset=".18" stop-color="#F7F8F5" />
+                  <stop offset=".45" stop-color="#FFFFFF" />
+                  <stop offset=".75" stop-color="#DADFDA" />
+                  <stop offset="1" stop-color="#9DA49F" />
+                </linearGradient>
+                <linearGradient id="tk-steelDark" x1="0" x2="1">
+                  <stop offset="0" stop-color="#6F7772" />
+                  <stop offset=".4" stop-color="#C9CEC9" />
+                  <stop offset="1" stop-color="#5E6661" />
+                </linearGradient>
+                <linearGradient id="tk-capTop" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#FFFFFF" />
+                  <stop offset="1" stop-color="#C9CFCA" />
+                </linearGradient>
+                <linearGradient id="tk-oilF" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#FFD27A" />
+                  <stop offset=".25" stop-color="#FFB547" />
+                  <stop offset=".7" stop-color="#F08A1C" />
+                  <stop offset="1" stop-color="#9A4508" />
+                </linearGradient>
+                <linearGradient id="tk-oilB" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#FFE3A3" stop-opacity=".9" />
+                  <stop offset="1" stop-color="#C9650E" />
+                </linearGradient>
+                <linearGradient id="tk-glass" x1="0" x2="1">
+                  <stop offset="0" stop-color="#2B3330" stop-opacity=".85" />
+                  <stop offset=".5" stop-color="#3C4642" stop-opacity=".65" />
+                  <stop offset="1" stop-color="#1D2421" stop-opacity=".9" />
+                </linearGradient>
+                <radialGradient id="tk-glow" cx=".5" cy=".6" r=".5">
+                  <stop offset="0" stop-color="#FFB547" stop-opacity=".55" />
+                  <stop offset="1" stop-color="#FFB547" stop-opacity="0" />
+                </radialGradient>
+                <clipPath id="tk-win">
+                  <rect x="92" y="130" width="64" height="220" rx="14" />
+                </clipPath>
+                <clipPath id="tk-win2">
+                  <rect x="176" y="250" width="24" height="96" rx="8" />
+                </clipPath>
               </defs>
-              <!-- Tangki sederhana: badan, tutup, kaki, dan jendela level minyak -->
-              <ellipse cx="130" cy="418" rx="96" ry="10" fill="rgba(11,31,28,.12)" />
-              <g fill="#7E8C86">
-                <rect x="74" y="370" width="14" height="44" rx="4" />
-                <rect x="172" y="370" width="14" height="44" rx="4" />
+
+              <ellipse cx="130" cy="250" rx="120" ry="160" fill="url(#tk-glow)" />
+              <ellipse cx="130" cy="420" rx="104" ry="14" fill="rgba(11,31,28,.18)" />
+              <path d="M42 392 h176 l10 22 H32z" fill="url(#tk-steelDark)" />
+              <rect x="48" y="372" width="164" height="24" rx="6" fill="url(#tk-steel)" />
+              <rect x="58" y="96" width="144" height="282" rx="18" fill="url(#tk-steel)" />
+              <rect x="58" y="96" width="144" height="282" rx="18" fill="none" stroke="rgba(0,0,0,.08)" />
+              <g fill="url(#tk-steelDark)" opacity=".85">
+                <rect x="54" y="118" width="152" height="8" rx="3" />
+                <rect x="54" y="232" width="152" height="6" rx="3" />
+                <rect x="54" y="356" width="152" height="8" rx="3" />
               </g>
-              <path d="M58 100 Q130 44 202 100 Z" fill="#D5DED9" stroke="#A9B6B0" stroke-width="2" />
-              <rect x="120" y="56" width="20" height="12" rx="3" fill="#A9B6B0" />
-              <rect x="58" y="96" width="144" height="282" rx="16" fill="#E8EEEA" stroke="#A9B6B0" stroke-width="2" />
-              <rect x="88" y="126" width="72" height="228" rx="16" fill="#FFFFFF" stroke="#A9B6B0" stroke-width="2" />
-              <rect x="92" y="130" width="64" height="220" rx="12" fill="#F4F6F2" />
+              <g fill="#8E958F">
+                <circle cx="66" cy="122" r="2" />
+                <circle cx="194" cy="122" r="2" />
+                <circle cx="66" cy="360" r="2" />
+                <circle cx="194" cy="360" r="2" />
+              </g>
+              <rect x="88" y="126" width="72" height="228" rx="18" fill="#59615C" />
+              <rect x="92" y="130" width="64" height="220" rx="14" fill="url(#tk-glass)" />
               <g clip-path="url(#tk-win)">
                 <g class="oil-lvl" :style="{ transform: `translateY(${oilTranslateY}px)` }">
-                  <path class="tw-f" d="M60 142 Q76 136 92 142 T124 142 T156 142 T188 142 T220 142 T252 142 V420 H60Z" fill="#F2A33A" />
+                  <path
+                    class="tw-b"
+                    d="M60 140 Q76 150 92 140 T124 140 T156 140 T188 140 T220 140 T252 140 V420 H60Z"
+                    fill="url(#tk-oilB)"
+                  />
+                  <path
+                    class="tw-f"
+                    d="M60 142 Q76 132 92 142 T124 142 T156 142 T188 142 T220 142 T252 142 V420 H60Z"
+                    fill="url(#tk-oilF)"
+                  />
+                  <path
+                    class="tw-f"
+                    d="M60 142 Q76 132 92 142 T124 142 T156 142 T188 142 T220 142 T252 142"
+                    fill="none"
+                    stroke="#FFF3C4"
+                    stroke-width="2"
+                    opacity=".8"
+                  />
                 </g>
+                <g class="t-bub" fill="#FFF1BF">
+                  <circle cx="108" cy="340" r="2.5" />
+                  <circle cx="128" cy="346" r="3.5" />
+                  <circle cx="142" cy="338" r="2" />
+                  <circle cx="118" cy="348" r="2.2" />
+                </g>
+                <rect x="96" y="136" width="7" height="206" rx="4" fill="#fff" opacity=".28" />
               </g>
-              <g font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="700" fill="#6B7A73">
-                <text x="166" y="140">{{ scaleMark(1) }}L</text>
-                <text x="166" y="196">{{ scaleMark(0.75) }}</text>
-                <text x="166" y="250">{{ scaleMark(0.5) }}</text>
-                <text x="166" y="304">{{ scaleMark(0.25) }}</text>
-                <text x="166" y="348">0</text>
+              <g font-family="Plus Jakarta Sans, sans-serif" font-size="7" font-weight="700" fill="#5E6661">
+                <text x="164" y="140">{{ scaleMark(1) }}L</text>
+                <text x="164" y="196">{{ scaleMark(0.75) }}</text>
+                <text x="164" y="250">{{ scaleMark(0.5) }}</text>
+                <text x="164" y="304">{{ scaleMark(0.25) }}</text>
+                <text x="164" y="348">0</text>
               </g>
-              <rect x="92" y="104" width="64" height="16" rx="4" fill="#0F2E2A" />
-              <text x="124" y="115.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="800" fill="#F3F5EF">
-                {{ activeTank.short }}
+              <rect x="172" y="246" width="32" height="104" rx="10" fill="#6B736E" />
+              <rect x="176" y="250" width="24" height="96" rx="8" fill="url(#tk-glass)" />
+              <g clip-path="url(#tk-win2)">
+                <rect class="side-oil" x="176" :y="sideOilY" width="24" :height="sideOilHeight" fill="url(#tk-oilF)" />
+              </g>
+              <rect x="34" y="250" width="40" height="86" rx="8" fill="url(#tk-steel)" stroke="rgba(0,0,0,.1)" />
+              <rect x="40" y="258" width="28" height="18" rx="4" fill="#1D2421" />
+              <text x="54" y="270" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="7" fill="#7FD1BE">
+                {{ activeTank.lcdTemp }}
+              </text>
+              <g fill="#C8CDC8">
+                <rect x="40" y="282" width="28" height="4" rx="2" />
+                <rect x="40" y="290" width="28" height="4" rx="2" />
+                <rect x="40" y="298" width="20" height="4" rx="2" />
+              </g>
+              <circle cx="46" cy="318" r="4" fill="#14B8A6" class="led" />
+              <circle cx="58" cy="318" r="4" fill="#F08A1C" class="led2" />
+              <path d="M202 170 h26 a10 10 0 0 1 10 10 v120" fill="none" stroke="url(#tk-steelDark)" stroke-width="10" stroke-linecap="round" />
+              <rect x="226" y="212" width="24" height="16" rx="4" fill="#F08A1C" />
+              <rect x="232" y="204" width="12" height="8" rx="2" fill="#B4530A" />
+              <path d="M58 150 h-18 v70" fill="none" stroke="url(#tk-steelDark)" stroke-width="8" stroke-linecap="round" />
+              <path d="M60 96 L76 58 H184 L200 96 Z" fill="url(#tk-steel)" stroke="rgba(0,0,0,.08)" />
+              <rect x="70" y="40" width="120" height="22" rx="8" fill="url(#tk-capTop)" stroke="rgba(0,0,0,.08)" />
+              <rect x="96" y="20" width="68" height="24" rx="8" fill="url(#tk-steel)" stroke="rgba(0,0,0,.08)" />
+              <rect x="108" y="26" width="44" height="10" rx="4" fill="#2B3330" />
+              <rect x="112" y="28" width="36" height="6" rx="3" fill="#FFB547" class="cap-led" />
+              <g fill="#F08A1C">
+                <rect x="74" y="70" width="10" height="16" rx="3" />
+                <rect x="176" y="70" width="10" height="16" rx="3" />
+              </g>
+              <rect x="84" y="66" width="92" height="6" rx="3" fill="#115E59" opacity=".75" />
+              <g fill="#9DA49F">
+                <rect x="82" y="78" width="8" height="10" rx="2" />
+                <rect x="96" y="78" width="8" height="10" rx="2" />
+                <rect x="156" y="78" width="8" height="10" rx="2" />
+                <rect x="170" y="78" width="8" height="10" rx="2" />
+              </g>
+              <rect x="96" y="104" width="56" height="14" rx="4" fill="#0B1F1C" />
+              <text
+                x="124"
+                y="114"
+                text-anchor="middle"
+                font-family="Plus Jakarta Sans, sans-serif"
+                font-size="7.5"
+                font-weight="800"
+                fill="#F3F5EF"
+                letter-spacing=".6"
+              >
+                UCO · {{ activeTank.short }}
               </text>
             </svg>
 
             <!-- Sensor callouts -->
-            <button type="button" class="node" style="left: 24%; top: 30%" :aria-label="activeTank.a1.label" @click="triggerScan"></button>
+            <span class="node" style="left: 24%; top: 30%" aria-hidden="true"></span>
             <div class="callout co-water">
               <span>{{ activeTank.a1.label }}</span>
               <b :class="{ long: activeTank.a1.value.length > 12 }" :title="activeTank.a1.value">{{ activeTank.a1.value }}</b>
             </div>
 
-            <button type="button" class="node" style="right: 26%; top: 61%" :aria-label="activeTank.a2.label" @click="triggerScan"></button>
+            <span class="node" style="right: 26%; top: 61%" aria-hidden="true"></span>
             <div class="callout co-temp">
               <span>{{ activeTank.a2.label }}</span>
               <b class="num" :class="{ long: activeTank.a2.value.length > 12 }" :title="activeTank.a2.value">{{ activeTank.a2.value }}</b>
@@ -493,42 +594,38 @@ onBeforeUnmount(() => {
           <small>{{ activeTank.short }}</small>
         </div>
 
-        <span class="scan-chip" style="left: auto; right: 14px; transform: none; top: 16px; padding: 7px 12px; font-size: 12.5px">
-          <span>{{ scanText }}</span>
-          <span class="spinner" aria-hidden="true"></span>
-        </span>
-        <div class="scanline" aria-hidden="true"></div>
 
         <svg class="tank-svg" viewBox="0 0 260 440" role="img" aria-label="Tangki penampungan jelantah">
           <defs>
-            <clipPath id="tkm-win"><rect x="92" y="130" width="64" height="220" rx="12" /></clipPath>
+            <linearGradient id="tkm-steel" x1="0" x2="1">
+              <stop offset="0" stop-color="#B9BFBA" /><stop offset=".18" stop-color="#F7F8F5" /><stop offset=".45" stop-color="#FFFFFF" /><stop offset=".75" stop-color="#DADFDA" /><stop offset="1" stop-color="#9DA49F" />
+            </linearGradient>
+            <linearGradient id="tkm-steelDark" x1="0" x2="1">
+              <stop offset="0" stop-color="#6F7772" /><stop offset=".4" stop-color="#C9CEC9" /><stop offset="1" stop-color="#5E6661" />
+            </linearGradient>
+            <linearGradient id="tkm-oilF" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFD27A" /><stop offset=".25" stop-color="#FFB547" /><stop offset=".7" stop-color="#F08A1C" /><stop offset="1" stop-color="#9A4508" />
+            </linearGradient>
+            <linearGradient id="tkm-glass" x1="0" x2="1">
+              <stop offset="0" stop-color="#2B3330" stop-opacity=".85" /><stop offset=".5" stop-color="#3C4642" stop-opacity=".65" /><stop offset="1" stop-color="#1D2421" stop-opacity=".9" />
+            </linearGradient>
+            <clipPath id="tkm-win"><rect x="92" y="130" width="64" height="220" rx="14" /></clipPath>
           </defs>
-          <!-- Tangki sederhana: badan, tutup, kaki, dan jendela level minyak -->
-          <ellipse cx="130" cy="418" rx="96" ry="10" fill="rgba(11,31,28,.12)" />
-          <g fill="#7E8C86">
-            <rect x="74" y="370" width="14" height="44" rx="4" />
-            <rect x="172" y="370" width="14" height="44" rx="4" />
-          </g>
-          <path d="M58 100 Q130 44 202 100 Z" fill="#D5DED9" stroke="#A9B6B0" stroke-width="2" />
-          <rect x="120" y="56" width="20" height="12" rx="3" fill="#A9B6B0" />
-          <rect x="58" y="96" width="144" height="282" rx="16" fill="#E8EEEA" stroke="#A9B6B0" stroke-width="2" />
-          <rect x="88" y="126" width="72" height="228" rx="16" fill="#FFFFFF" stroke="#A9B6B0" stroke-width="2" />
-          <rect x="92" y="130" width="64" height="220" rx="12" fill="#F4F6F2" />
+          <path d="M42 392 h176 l10 22 H32z" fill="url(#tkm-steelDark)" />
+          <rect x="48" y="372" width="164" height="24" rx="6" fill="url(#tkm-steel)" />
+          <rect x="58" y="96" width="144" height="282" rx="18" fill="url(#tkm-steel)" />
+          <rect x="88" y="126" width="72" height="228" rx="18" fill="#59615C" />
+          <rect x="92" y="130" width="64" height="220" rx="14" fill="url(#tkm-glass)" />
           <g clip-path="url(#tkm-win)">
             <g class="oil-lvl" :style="{ transform: `translateY(${oilTranslateY}px)` }">
-              <path class="tw-f" d="M60 142 Q76 136 92 142 T124 142 T156 142 T188 142 T220 142 T252 142 V420 H60Z" fill="#F2A33A" />
+              <path class="tw-f" d="M60 142 Q76 132 92 142 T124 142 T156 142 T188 142 T220 142 T252 142 V420 H60Z" fill="url(#tkm-oilF)" />
             </g>
           </g>
-          <g font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="700" fill="#6B7A73">
-            <text x="166" y="140">{{ scaleMark(1) }}L</text>
-            <text x="166" y="196">{{ scaleMark(0.75) }}</text>
-            <text x="166" y="250">{{ scaleMark(0.5) }}</text>
-            <text x="166" y="304">{{ scaleMark(0.25) }}</text>
-            <text x="166" y="348">0</text>
-          </g>
-          <rect x="92" y="104" width="64" height="16" rx="4" fill="#0F2E2A" />
-          <text x="124" y="115.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="800" fill="#F3F5EF">
-            {{ activeTank.short }}
+          <path d="M60 96 L76 58 H184 L200 96 Z" fill="url(#tkm-steel)" />
+          <rect x="70" y="40" width="120" height="22" rx="8" fill="url(#tkm-steel)" />
+          <rect x="96" y="104" width="56" height="14" rx="4" fill="#0B1F1C" />
+          <text x="124" y="114" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="7.5" font-weight="800" fill="#F3F5EF">
+            UCO · {{ activeTank.short }}
           </text>
         </svg>
 
@@ -695,37 +792,6 @@ onBeforeUnmount(() => {
     radial-gradient(60% 55% at 50% 55%, rgba(255, 181, 71, 0.24), transparent 70%),
     linear-gradient(180deg, var(--jk-tile), rgba(255, 255, 255, 0.08));
 }
-.scan-chip {
-  position: absolute;
-  top: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 4;
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  padding: 9px 18px;
-  border-radius: 12px;
-  background: var(--jk-pill-bg);
-  border: 1px solid var(--jk-line);
-  backdrop-filter: blur(10px);
-  font-weight: 700;
-  font-size: 13.5px;
-  color: var(--jk-ink);
-  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.25);
-}
-.spinner {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px dashed var(--jk-ink-3);
-  animation: spin 1.6s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 .tank-svg {
   position: absolute;
   left: 50%;
@@ -805,33 +871,6 @@ onBeforeUnmount(() => {
     height 1.2s var(--spring);
 }
 
-.scanline {
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  height: 70px;
-  z-index: 3;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgba(20, 184, 166, 0.28) 70%, rgba(20, 184, 166, 0.8) 72%, transparent 74%);
-  animation: scanBeam 4.5s var(--ease-ios) infinite;
-}
-@keyframes scanBeam {
-  0% {
-    top: 6%;
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    top: 82%;
-    opacity: 0;
-  }
-}
-
 .node {
   position: absolute;
   z-index: 4;
@@ -841,8 +880,6 @@ onBeforeUnmount(() => {
   background: radial-gradient(circle at 35% 30%, #fff, rgba(255, 255, 255, 0.35));
   border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
-  cursor: pointer;
-  transition: transform 0.35s var(--spring);
 }
 .node::after {
   content: "";
@@ -861,9 +898,6 @@ onBeforeUnmount(() => {
     transform: scale(1.6);
     opacity: 0;
   }
-}
-.node:hover {
-  transform: scale(1.18);
 }
 
 .callout {
