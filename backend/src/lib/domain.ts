@@ -837,162 +837,9 @@ export async function approveDeposit(params: {
   return res;
 }
 
-/**
- * Fetches deposit detail enforcing strict per-object access control:
- * - Donor owner/staff can view their own deposit.
- * - Collector can view ONLY while assigned AND status is active ('assigned', 'en_route', 'awaiting_approval').
- *   Once task completes ('credited', 'cancelled', 'failed', 'rejected') or is reassigned, collector loses access!
- * - Operator ops/finance/reviewer can view operational details.
- */
-export async function getDepositDetailForActor(params: {
-  actorId: string;
-  depositId: string;
-}) {
-  return withTransaction(async (client) => {
-    const profile = await getActorProfile(params.actorId, client);
-    const depRes = await client.query(
-      `SELECT d.*, z.name AS zone_name, s.starts_at AS slot_starts_at, s.ends_at AS slot_ends_at,
-              c.display_name AS collector_name
-       FROM deposit d
-       JOIN collection_slot s ON s.id = d.slot_id
-       JOIN zone z ON z.id = s.zone_id
-       LEFT JOIN account c ON c.id = d.collector_id
-       WHERE d.id = $1`,
-      [params.depositId]
-    );
-    if (depRes.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Setoran tidak ditemukan");
-    }
-    const dep = depRes.rows[0];
-
-    const isOps = isAdmin(profile);
-
-    let isAuthorizedDonor = false;
-    try {
-      await assertCanDepositForDonor(client, params.actorId, dep.donor_id);
-      isAuthorizedDonor = true;
-    } catch {
-      isAuthorizedDonor = false;
-    }
-
-    const isActiveAssignedCollector =
-      dep.collector_id === params.actorId &&
-      ["assigned", "en_route", "awaiting_approval"].includes(dep.status);
-
-    if (!isAuthorizedDonor && !isActiveAssignedCollector && !isOps) {
-      throw new DomainError(
-        "FORBIDDEN",
-        "Anda tidak memiliki hak akses untuk membuka detail setoran atau alamat ini"
-      );
-    }
-
-    const inspRes = await client.query(
-      `SELECT * FROM inspection WHERE deposit_id = $1`,
-      [params.depositId]
-    );
-    const earnRes = await client.query(
-      `SELECT * FROM wallet_entry WHERE deposit_id = $1 AND kind = 'earn'`,
-      [params.depositId]
-    );
-    const waterImpactRes = await client.query(
-      `SELECT ir.*, im.version AS method_version, im.unit, im.scope_note, im.source
-       FROM impact_record ir
-       JOIN impact_method im ON im.id = ir.method_id
-       WHERE ir.deposit_id = $1 AND ir.shipment_id IS NULL AND ir.superseded_at IS NULL`,
-      [params.depositId]
-    );
-    const auditRes = await client.query(
-      `SELECT ae.*, a.display_name AS actor_name
-       FROM audit_event ae
-       LEFT JOIN account a ON a.id = ae.actor_id
-       WHERE ae.entity_type = 'deposit' AND ae.entity_id = $1
-       ORDER BY ae.created_at ASC`,
-      [params.depositId]
-    );
-
-    return {
-      deposit: dep,
-      inspection: inspRes.rows[0] || null,
-      receipt_wallet_entry: earnRes.rows[0] || null,
-      water_impact: waterImpactRes.rows[0] || null,
-      audit_trail: auditRes.rows,
-    };
-  });
-}
-
 // ============================================================================
 // 3. DOMPET, SALDO RUPIAH, GREEN POINTS, & PENCAIRAN (PAYOUT)
 // ============================================================================
-
-export async function getWalletDashboard(params: {
-  actorId: string;
-  donorId: string;
-}) {
-  return withTransaction(async (client) => {
-    const { donor, isOwner } = await assertCanDepositForDonor(
-      client,
-      params.actorId,
-      params.donorId
-    );
-    const balRes = await client.query(
-      `SELECT * FROM wallet_balance WHERE donor_id = $1`,
-      [params.donorId]
-    );
-    const bal = balRes.rows[0] || {
-      donor_id: params.donorId,
-      available_idr: 0,
-      held_idr: 0,
-      available_points: 0,
-    };
-
-    const entriesRes = await client.query(
-      `SELECT * FROM wallet_entry WHERE donor_id = $1 ORDER BY created_at DESC, id DESC`,
-      [params.donorId]
-    );
-    const payoutsRes = await client.query(
-      `SELECT * FROM payout WHERE donor_id = $1 ORDER BY created_at DESC`,
-      [params.donorId]
-    );
-    const vouchersRes = await client.query(
-      `SELECT v.*, o.title AS offer_title, o.terms AS offer_terms, org.name AS merchant_name
-       FROM voucher v
-       JOIN offer o ON o.id = v.offer_id
-       JOIN organization org ON org.id = o.merchant_id
-       WHERE v.donor_id = $1
-       ORDER BY v.created_at DESC`,
-      [params.donorId]
-    );
-
-    return {
-      donor,
-      can_manage_finances: isOwner,
-      balance: {
-        available_idr: Number(bal.available_idr),
-        held_idr: Number(bal.held_idr),
-        available_points: Number(bal.available_points),
-      },
-      ledger: entriesRes.rows.map((e) => ({
-        ...e,
-        cash_delta: Number(e.cash_delta),
-        held_delta: Number(e.held_delta),
-        points_delta: Number(e.points_delta),
-      })),
-      payouts: payoutsRes.rows.map((p) => ({
-        ...p,
-        amount: Number(p.amount),
-      })),
-      vouchers: vouchersRes.rows.map((v) => ({
-        ...v,
-        points_cost: Number(v.points_cost),
-        reimbursement: Number(v.reimbursement),
-        qr_token:
-          v.status === "issued"
-            ? reconstructVoucherQrToken(v.id, Number(v.token_key_version))
-            : null,
-      })),
-    };
-  });
-}
 
 export async function requestPayout(params: {
   actorId: string;
@@ -1737,27 +1584,6 @@ export async function evaluateGreenBadgeInTx(
   };
 }
 
-export async function getCulinaryBadgeProgress(params: {
-  actorId: string;
-  donorId: string;
-}) {
-  return withTransaction(async (client) => {
-    const { isOwner } = await assertCanDepositForDonor(
-      client,
-      params.actorId,
-      params.donorId
-    );
-    const evaluation = await evaluateGreenBadgeInTx(client, params.donorId);
-    if (!evaluation) {
-      throw new DomainError("INVALID_ORG", "Bukan dompet UMKM kuliner");
-    }
-    return {
-      ...evaluation,
-      can_publish: isOwner,
-    };
-  });
-}
-
 export async function revokeGreenBadge(params: {
   actorId: string;
   publicCodeOrId: string;
@@ -1799,46 +1625,6 @@ export async function revokeGreenBadge(params: {
     );
     return upd.rows[0];
   });
-}
-
-export async function getPublicBadgeVerification(publicCode: string) {
-  const res = await query(
-    `SELECT ba.*, br.version AS rule_version, br.window_days, br.min_visits, br.min_l,
-            o.name AS org_name
-     FROM badge_award ba
-     JOIN badge_rule br ON br.id = ba.rule_id
-     JOIN donor d ON d.id = ba.donor_id
-     JOIN organization o ON o.id = d.culinary_org_id
-     WHERE ba.public_code::text = $1`,
-    [publicCode]
-  );
-  if (res.rowCount === 0) {
-    return null;
-  }
-  const b = res.rows[0];
-  const now = new Date();
-  let status: "active" | "expired" | "revoked" = "active";
-  if (b.revoked_at) {
-    status = "revoked";
-  } else if (now > new Date(b.valid_until)) {
-    status = "expired";
-  }
-
-  return {
-    public_code: b.public_code,
-    org_name: b.org_name,
-    window_start: b.window_start,
-    window_end: b.window_end,
-    rule_version: b.rule_version,
-    observed_l: Number(b.observed_l),
-    visits: Number(b.visits),
-    valid_until: b.valid_until,
-    status,
-    revoked_at: b.revoked_at,
-    reason: b.reason,
-    disclaimer:
-      "Green Badge mengakui partisipasi terverifikasi dalam program pengumpulan minyak jelantah JelantahKu pada periode evaluasi. Badge ini tidak menyatakan seluruh limbah usaha telah dikelola dan bukan sertifikasi lingkungan hidup resmi.",
-  };
 }
 
 // ============================================================================

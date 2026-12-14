@@ -55,13 +55,6 @@ function normalizeEmail(email: string): string {
   return normalized;
 }
 
-export async function hasAnyAccount(): Promise<boolean> {
-  const res = await query<{ has_any: boolean }>(
-    `SELECT EXISTS(SELECT 1 FROM account) AS has_any`
-  );
-  return Boolean(res.rows[0]?.has_any);
-}
-
 function normalizeDisplayName(raw: string) {
   const displayName = raw.trim();
   if (displayName.length < 2) {

@@ -2,7 +2,6 @@ import { hashPassword } from "./auth";
 import { DbClient, withTransaction } from "./db";
 import {
   assertCanDepositForDonor,
-  assertCanManageDonorFinances,
   allocateDepositToShipmentInTx,
   DomainError,
   getActorProfile,
@@ -109,14 +108,6 @@ async function lockOwnedOffer(client: DbClient, actorId: string, offerId: string
   }
   const profile = await getActorProfile(actorId, client);
   assertMerchantAccess(profile, existing.rows[0].merchant_id);
-}
-
-async function requireCulinaryOrgId(client: DbClient, actorId: string, culinaryDonorId: string) {
-  const donor = await assertCanManageDonorFinances(client, actorId, culinaryDonorId);
-  if (!donor.culinary_org_id) {
-    throw new DomainError("INVALID_ORG", "Bukan dompet UMKM kuliner");
-  }
-  return donor.culinary_org_id as string;
 }
 
 function normalizeBadgeRule(params: {
@@ -438,68 +429,6 @@ export async function createOrganization(params: {
       );
     }
     return org;
-  });
-}
-
-export async function updateOrganization(params: {
-  actorId: string;
-  orgId: string;
-  name: string;
-  active: boolean;
-  verified: boolean;
-}) {
-  const name = normalizeOrgName(params.name);
-  return withTransaction(async (client) => {
-    await requireOps(client, params.actorId);
-    const res = await client.query(
-      `UPDATE organization
-       SET name = $2,
-           active = $3,
-           verified_at = CASE WHEN $4 THEN COALESCE(verified_at, now()) ELSE NULL END
-       WHERE id = $1
-       RETURNING *`,
-      [params.orgId, name, params.active, params.verified]
-    );
-    if (res.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Organisasi tidak ditemukan");
-    }
-    return res.rows[0];
-  });
-}
-
-export async function deleteOrganization(params: {
-  actorId: string;
-  orgId: string;
-}) {
-  return withTransaction(async (client) => {
-    await requireOps(client, params.actorId);
-    const check = await client.query<{ blocked: boolean }>(
-      `SELECT (
-         EXISTS(SELECT 1 FROM membership WHERE org_id = $1) OR
-         EXISTS(SELECT 1 FROM offer WHERE merchant_id = $1) OR
-         EXISTS(SELECT 1 FROM shipment WHERE processor_id = $1) OR
-         EXISTS(SELECT 1 FROM merchant_settlement WHERE merchant_id = $1) OR
-         EXISTS(SELECT 1 FROM donor d JOIN deposit dep ON dep.donor_id = d.id WHERE d.culinary_org_id = $1)
-       ) AS blocked`,
-      [params.orgId]
-    );
-    if (check.rows[0]?.blocked) {
-      throw new DomainError(
-        "IN_USE",
-        "Organisasi masih memiliki anggota, penawaran, batch, atau transaksi. Nonaktifkan saja alih-alih menghapus."
-      );
-    }
-    await client.query(`DELETE FROM donor WHERE culinary_org_id = $1`, [
-      params.orgId,
-    ]);
-    const res = await client.query(
-      `DELETE FROM organization WHERE id = $1 RETURNING id`,
-      [params.orgId]
-    );
-    if (res.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Organisasi tidak ditemukan");
-    }
-    return { deleted: true, id: params.orgId };
   });
 }
 
@@ -861,112 +790,3 @@ export async function createBadgeRule(params: {
   });
 }
 
-export async function updateBadgeRule(params: {
-  actorId: string;
-  ruleId: string;
-  version: string;
-  windowDays: number;
-  minVisits: number;
-  minL: number;
-  startsAt: string;
-}) {
-  const { version, windowDays, minVisits, minL } = normalizeBadgeRule(params);
-  return withTransaction(async (client) => {
-    await requireReviewer(client, params.actorId);
-    await assertUnused(
-      client,
-      `SELECT 1 FROM badge_award WHERE rule_id = $1 LIMIT 1`,
-      params.ruleId,
-      "Aturan sudah dipakai untuk menerbitkan Green Badge. Buat versi aturan baru."
-    );
-    const res = await client.query(
-      `UPDATE badge_rule
-       SET version = $2, window_days = $3, min_visits = $4, min_l = $5, starts_at = $6
-       WHERE id = $1
-       RETURNING *`,
-      [params.ruleId, version, windowDays, minVisits, minL.toFixed(3), params.startsAt]
-    );
-    if (res.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Aturan badge tidak ditemukan");
-    }
-    return res.rows[0];
-  });
-}
-
-export async function deleteBadgeRule(params: {
-  actorId: string;
-  ruleId: string;
-}) {
-  return withTransaction(async (client) => {
-    await requireReviewer(client, params.actorId);
-    await assertUnused(
-      client,
-      `SELECT 1 FROM badge_award WHERE rule_id = $1 LIMIT 1`,
-      params.ruleId,
-      "Aturan sudah dipakai pada badge_award dan tidak dapat dihapus"
-    );
-    const res = await client.query(
-      `DELETE FROM badge_rule WHERE id = $1 RETURNING id`,
-      [params.ruleId]
-    );
-    if (res.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Aturan badge tidak ditemukan");
-    }
-    return { deleted: true, id: params.ruleId };
-  });
-}
-
-export async function updateImpactMethodMetadata(params: {
-  actorId: string;
-  methodId: string;
-  validTo: string | null;
-  scopeNote: string;
-  source: string;
-}) {
-  return withTransaction(async (client) => {
-    await requireReviewer(client, params.actorId);
-    const res = await client.query(
-      `UPDATE impact_method
-       SET valid_to = $2, scope_note = $3, source = $4
-       WHERE id = $1
-       RETURNING *`,
-      [
-        params.methodId,
-        params.validTo || null,
-        params.scopeNote.trim(),
-        params.source.trim(),
-      ]
-    );
-    if (res.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Metode dampak tidak ditemukan");
-    }
-    return res.rows[0];
-  });
-}
-
-export async function deleteImpactMethod(params: {
-  actorId: string;
-  methodId: string;
-}) {
-  return withTransaction(async (client) => {
-    await requireReviewer(client, params.actorId);
-    const used = await client.query(
-      `SELECT 1 FROM impact_record WHERE method_id = $1 LIMIT 1`,
-      [params.methodId]
-    );
-    if (used.rowCount > 0) {
-      throw new DomainError(
-        "IN_USE",
-        "Metode dampak sudah menghasilkan rekaman perhitungan dan tidak dapat dihapus"
-      );
-    }
-    const res = await client.query(
-      `DELETE FROM impact_method WHERE id = $1 RETURNING id`,
-      [params.methodId]
-    );
-    if (res.rowCount === 0) {
-      throw new DomainError("NOT_FOUND", "Metode dampak tidak ditemukan");
-    }
-    return { deleted: true, id: params.methodId };
-  });
-}
