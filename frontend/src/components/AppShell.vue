@@ -417,7 +417,10 @@ async function logout() {
 
 /* SEARCH */
 .search {
+  position: relative;
+  z-index: 25;
   margin-left: auto;
+  margin-right: 20px;
   margin-bottom: 18px;
   display: flex;
   align-items: center;
@@ -600,7 +603,9 @@ async function logout() {
     display: none;
   }
   .search {
-    width: 100%;
+    width: calc(100% - 20px);
+    margin-left: auto;
+    margin-right: auto;
   }
   .tabbar {
     display: flex;

@@ -257,29 +257,26 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="lp-root space-y-16 py-2">
+  <div class="lp-root space-y-16 pb-2">
     <!-- ===================================================================
          1. CENTERED EDITORIAL HERO + FLOATING DASHBOARD PREVIEW
          =================================================================== -->
-    <section class="lp-hero relative overflow-hidden rounded-[34px] px-5 pt-10 pb-8 sm:px-10 sm:pt-14 sm:pb-12">
-      <!-- Subtle atmospheric glow -->
+    <section class="lp-hero relative overflow-hidden px-5 pb-8 sm:px-10 sm:pb-12">
       <div class="lp-hero-glow" aria-hidden="true"></div>
 
       <div class="relative z-10 mx-auto max-w-3xl text-center">
-        <div
-          class="inline-flex items-center gap-2 rounded-full border border-[#8FC0A9]/45 bg-white/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#FDE68A] backdrop-blur-xs"
-        >
-          <span class="h-2 w-2 rounded-full bg-[#4ADE80] live-pulse-dot"></span>
+        <div class="lp-hero-pill inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em]">
+          <span class="h-2 w-2 rounded-full bg-[#22C55E] live-pulse-dot"></span>
           <span>Ekosistem Bio-Sirkular · Kota Padang</span>
         </div>
 
-        <h1 class="mt-5 text-3xl font-extrabold leading-[1.08] tracking-tight text-[#FAF3DD] sm:text-5xl lg:text-[3.4rem]">
+        <h1 class="lp-hero-title mt-5 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">
           Ubah jelantah jadi
-          <em class="font-editorial-italic text-[#8FC0A9]">energi bersih</em>
+          <em class="font-editorial-italic text-eco-gradient">energi bersih</em>
           dan nilai ekonomi.
         </h1>
 
-        <p class="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#C8D5B9] sm:text-base">
+        <p class="lp-hero-sub mx-auto mt-4 max-w-2xl text-sm leading-relaxed sm:text-base">
           Setor minyak goreng bekas dari dapur rumah tangga atau UMKM, pantau penakaran transparan di lokasi, dan ubah setiap liter menjadi saldo Rupiah, Green Points, serta bahan bakar nabati.
         </p>
 
@@ -296,7 +293,7 @@ onBeforeUnmount(() => {
 
           <button
             type="button"
-            class="inline-flex items-center gap-2 rounded-full border border-[#C8D5B9]/35 bg-white/10 px-6 py-3.5 text-sm font-bold text-[#FAF3DD] backdrop-blur-xs transition hover:bg-white/20 cursor-pointer"
+            class="lp-hero-sec-btn inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold cursor-pointer"
             @click="scrollToSection('kalkulator-jelantah')"
           >
             Hitung Estimasi Nilai
@@ -304,49 +301,49 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <!-- Product Showcase Preview Card (inspired by centered dashboard mockup) -->
+      <!-- Product Showcase Preview Card -->
       <div class="relative z-10 mx-auto mt-10 max-w-4xl">
-        <div class="grid gap-4 rounded-[26px] border border-white/15 bg-[#0d241f]/85 p-4 shadow-2xl backdrop-blur-md sm:p-5 md:grid-cols-12">
+        <div class="lp-preview grid gap-4 rounded-[26px] p-4 sm:p-5 md:grid-cols-12">
           <!-- Left live summary -->
-          <div class="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-5 md:col-span-6">
+          <div class="lp-preview-box flex flex-col justify-between rounded-2xl p-5 md:col-span-6">
             <div>
               <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8FC0A9]">
+                <span class="lp-accent-label text-[11px] font-bold uppercase tracking-[0.14em]">
                   Ringkasan Platform
                 </span>
-                <span class="rounded-full bg-[#4ADE80]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#86EFAC]">
+                <span class="lp-status-live rounded-full px-2.5 py-0.5 text-[10px] font-bold">
                   ● Live System
                 </span>
               </div>
-              <div class="mt-3 font-mono text-3xl font-extrabold text-[#FAF3DD]">
+              <div class="lp-preview-number mt-3 font-mono text-3xl font-extrabold">
                 <AnimatedNumber
                   :value="Number(metrics?.collected?.total_credited_l || 1284.5)"
                   :decimals="1"
                   suffix=" L"
                 />
               </div>
-              <p class="mt-1 text-xs text-[#C8D5B9]/80">
+              <p class="lp-muted mt-1 text-xs">
                 Total minyak jelantah tersalur &amp; tercatat di buku besar
               </p>
             </div>
 
             <div class="mt-5 grid grid-cols-2 gap-2.5">
-              <div class="rounded-xl bg-white/8 p-3">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-[#C8D5B9]/75">
+              <div class="lp-preview-mini rounded-xl p-3">
+                <div class="lp-muted text-[10px] font-semibold uppercase tracking-wider">
                   Air Terlindungi
                 </div>
-                <div class="mt-0.5 font-mono text-sm font-bold text-[#68B0AB]">
+                <div class="lp-accent-teal mt-0.5 font-mono text-sm font-bold">
                   <AnimatedNumber
                     :value="Number(metrics?.impact?.water?.value_l || 1284500)"
                     suffix=" L"
                   />
                 </div>
               </div>
-              <div class="rounded-xl bg-white/8 p-3">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-[#C8D5B9]/75">
+              <div class="lp-preview-mini rounded-xl p-3">
+                <div class="lp-muted text-[10px] font-semibold uppercase tracking-wider">
                   Green Points
                 </div>
-                <div class="mt-0.5 font-mono text-sm font-bold text-[#FDE047]">
+                <div class="lp-accent-gold mt-0.5 font-mono text-sm font-bold">
                   <AnimatedNumber
                     :value="Number(metrics?.points_and_vouchers?.points_issued || 12845)"
                     suffix=" pts"
@@ -357,52 +354,52 @@ onBeforeUnmount(() => {
           </div>
 
           <!-- Right live activity feed -->
-          <div class="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-5 md:col-span-6">
+          <div class="lp-preview-box flex flex-col justify-between rounded-2xl p-5 md:col-span-6">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-[#FAF3DD]">Aktivitas Alur Sirkular</span>
-              <router-link to="/leaderboard" class="text-[11px] font-bold text-[#FDE68A] hover:underline">
+              <span class="lp-preview-heading text-xs font-bold">Aktivitas Alur Sirkular</span>
+              <router-link to="/leaderboard" class="lp-accent-gold text-[11px] font-bold hover:underline">
                 Papan Peringkat →
               </router-link>
             </div>
 
             <div class="mt-3 space-y-2.5">
-              <div class="flex items-center justify-between rounded-xl bg-white/6 px-3.5 py-2.5 text-xs">
+              <div class="lp-preview-mini flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs">
                 <div class="flex items-center gap-2.5">
-                  <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FBBF24]/20 text-[#FDE047]">
+                  <span class="lp-icon-amber flex h-7 w-7 items-center justify-center rounded-lg">
                     <Wallet class="h-3.5 w-3.5" />
                   </span>
                   <div>
-                    <div class="font-bold text-[#FAF3DD]">Setoran Disetujui</div>
-                    <div class="text-[10px] text-[#C8D5B9]/75">Rumah Tangga · 12,0 L</div>
+                    <div class="lp-preview-heading font-bold">Setoran Disetujui</div>
+                    <div class="lp-muted text-[10px]">Rumah Tangga · 12,0 L</div>
                   </div>
                 </div>
-                <span class="font-mono font-bold text-[#86EFAC]">+Rp 66.000</span>
+                <span class="lp-accent-green font-mono font-bold">+Rp 66.000</span>
               </div>
 
-              <div class="flex items-center justify-between rounded-xl bg-white/6 px-3.5 py-2.5 text-xs">
+              <div class="lp-preview-mini flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs">
                 <div class="flex items-center gap-2.5">
-                  <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#68B0AB]/25 text-[#8FC0A9]">
+                  <span class="lp-icon-teal flex h-7 w-7 items-center justify-center rounded-lg">
                     <QrCode class="h-3.5 w-3.5" />
                   </span>
                   <div>
-                    <div class="font-bold text-[#FAF3DD]">Tukar Voucher UMKM</div>
-                    <div class="text-[10px] text-[#C8D5B9]/75">QR Terverifikasi HMAC</div>
+                    <div class="lp-preview-heading font-bold">Tukar Voucher UMKM</div>
+                    <div class="lp-muted text-[10px]">QR Terverifikasi HMAC</div>
                   </div>
                 </div>
-                <span class="font-mono font-bold text-[#FDE68A]">-200 pts</span>
+                <span class="lp-accent-gold font-mono font-bold">-200 pts</span>
               </div>
 
-              <div class="flex items-center justify-between rounded-xl bg-white/6 px-3.5 py-2.5 text-xs">
+              <div class="lp-preview-mini flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs">
                 <div class="flex items-center gap-2.5">
-                  <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#8FC0A9]/25 text-[#FAF3DD]">
+                  <span class="lp-icon-sage flex h-7 w-7 items-center justify-center rounded-lg">
                     <Factory class="h-3.5 w-3.5" />
                   </span>
                   <div>
-                    <div class="font-bold text-[#FAF3DD]">Batch Kilang Biofuel</div>
-                    <div class="text-[10px] text-[#C8D5B9]/75">Diterima Fasilitas</div>
+                    <div class="lp-preview-heading font-bold">Batch Kilang Biofuel</div>
+                    <div class="lp-muted text-[10px]">Diterima Fasilitas</div>
                   </div>
                 </div>
-                <span class="font-mono font-bold text-[#8FC0A9]">Terlacak</span>
+                <span class="lp-accent-teal font-mono font-bold">Terlacak</span>
               </div>
             </div>
           </div>
@@ -410,8 +407,8 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Ecosystem Trust Strip -->
-      <div class="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-xs font-semibold text-[#C8D5B9]/80">
-        <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8FC0A9]">Terhubung penuh:</span>
+      <div class="lp-trust-strip relative z-10 mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-5 text-xs font-semibold">
+        <span class="lp-accent-label text-[10px] font-bold uppercase tracking-[0.16em]">Terhubung penuh:</span>
         <span v-for="tag in ecosystemTags" :key="tag" class="inline-flex items-center gap-1.5">
           <span class="h-1.5 w-1.5 rounded-full bg-[#FBBF24]"></span>
           {{ tag }}
@@ -430,17 +427,16 @@ onBeforeUnmount(() => {
           v-spotlight
           class="wise-card group flex flex-col justify-between rounded-[26px] p-5 transition-transform duration-300 hover:-translate-y-1"
         >
-          <!-- Visual mini UI card header -->
           <div class="relative z-10 rounded-2xl border border-[var(--jk-line)] bg-[var(--jk-tile-soft)] p-4">
             <div class="flex items-center justify-between">
-              <span class="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[10px] font-bold text-[#92400E]">
+              <span class="lp-pill-amber rounded-full px-2.5 py-0.5 text-[10px] font-bold">
                 {{ card.badge }}
               </span>
-              <component :is="card.icon" class="h-4 w-4 text-[#4A7C59]" />
+              <component :is="card.icon" class="lp-accent-label h-4 w-4" />
             </div>
             <div class="mt-4 rounded-xl border border-[var(--jk-line)] bg-[var(--jk-tile-solid)] p-3 shadow-2xs">
               <div class="text-xs font-bold text-[var(--jk-ink)]">{{ card.previewTitle }}</div>
-              <div class="mt-0.5 text-[11px] font-medium text-[#4A7C59]">{{ card.previewSub }}</div>
+              <div class="lp-accent-label mt-0.5 text-[11px] font-medium">{{ card.previewSub }}</div>
             </div>
           </div>
 
@@ -449,7 +445,7 @@ onBeforeUnmount(() => {
               <span class="font-display text-3xl font-extrabold tracking-tight text-[var(--jk-ink)]">
                 {{ card.stat }}
               </span>
-              <span class="text-xs font-bold text-[#4A7C59]">{{ card.unit }}</span>
+              <span class="lp-accent-label text-xs font-bold">{{ card.unit }}</span>
             </div>
             <h3 class="mt-1 text-sm font-bold text-[var(--jk-ink)]">{{ card.eyebrow }}</h3>
             <p class="mt-1 text-xs leading-relaxed text-[var(--jk-ink-2)]">{{ card.desc }}</p>
@@ -462,12 +458,12 @@ onBeforeUnmount(() => {
          3. BREATHING STATEMENT + QUICK JUMP PILLS
          =================================================================== -->
     <section class="scroll-reveal mx-auto max-w-3xl py-4 text-center">
-      <span class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#4A7C59]">
+      <span class="lp-accent-label font-mono text-[11px] font-bold uppercase tracking-[0.18em]">
         Mengapa JelantahKu
       </span>
       <h2 class="mt-2 text-2xl font-extrabold leading-snug text-[var(--jk-ink)] sm:text-4xl">
         Minyak bekas tidak seharusnya mencemari saluran air.
-        <span class="text-[#4A7C59]">JelantahKu membuatnya bernilai, terlacak, dan berdampak.</span>
+        <span class="lp-accent-label">JelantahKu membuatnya bernilai, terlacak, dan berdampak.</span>
       </h2>
       <div class="mt-6 flex flex-wrap justify-center gap-2.5">
         <button type="button" class="lp-jump-pill" @click="scrollToSection('fitur-utama')">
@@ -475,15 +471,15 @@ onBeforeUnmount(() => {
           Fitur Utama
         </button>
         <button type="button" class="lp-jump-pill" @click="scrollToSection('kalkulator-jelantah')">
-          <Droplets class="h-3.5 w-3.5 text-[#4A7C59]" />
+          <Droplets class="lp-accent-label h-3.5 w-3.5" />
           Kalkulator Nilai
         </button>
         <button type="button" class="lp-jump-pill" @click="scrollToSection('untuk-semua-peran')">
-          <Award class="h-3.5 w-3.5 text-[#4A7C59]" />
+          <Award class="lp-accent-label h-3.5 w-3.5" />
           Semua Peran
         </button>
         <button type="button" class="lp-jump-pill" @click="scrollToSection('alur-kerja')">
-          <BadgeCheck class="h-3.5 w-3.5 text-[#4A7C59]" />
+          <BadgeCheck class="lp-accent-label h-3.5 w-3.5" />
           Cara Kerja
         </button>
       </div>
@@ -494,7 +490,7 @@ onBeforeUnmount(() => {
          =================================================================== -->
     <section id="fitur-utama" class="scroll-reveal grid items-center gap-8 rounded-[32px] border border-[var(--jk-tile-border)] bg-[var(--jk-tile)] p-6 sm:p-10 lg:grid-cols-12">
       <div class="space-y-4 lg:col-span-6">
-        <span class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#4A7C59]">
+        <span class="lp-accent-label font-mono text-[11px] font-bold uppercase tracking-[0.18em]">
           Fitur Terintegrasi
         </span>
         <h2 class="text-2xl font-extrabold leading-tight text-[var(--jk-ink)] sm:text-3xl">
@@ -523,7 +519,7 @@ onBeforeUnmount(() => {
                 class="rounded-full px-2.5 py-0.5 text-[10px] font-bold"
                 :class="
                   activeFeature === idx
-                    ? 'bg-[#1E3526] text-[#FDE68A]'
+                    ? 'lp-tab-badge-active'
                     : 'bg-[var(--jk-tile-soft)] text-[var(--jk-ink-3)]'
                 "
               >
@@ -542,26 +538,26 @@ onBeforeUnmount(() => {
 
       <!-- Right Dynamic Preview Window -->
       <div class="lg:col-span-6">
-        <div class="wise-card-forest bento-organic p-6 sm:p-8">
-          <div class="flex items-center justify-between border-b border-white/15 pb-4">
+        <div class="lp-showcase-card bento-organic p-6 sm:p-8">
+          <div class="lp-card-divider flex items-center justify-between pb-4">
             <div>
-              <span class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#FDE68A]">
+              <span class="lp-accent-gold font-mono text-[10px] font-bold uppercase tracking-[0.16em]">
                 {{ featureShowcase[activeFeature].badge }}
               </span>
-              <h3 class="mt-1 text-lg font-extrabold text-[#FAF3DD]">
+              <h3 class="lp-preview-heading mt-1 text-lg font-extrabold">
                 {{ featureShowcase[activeFeature].cardTitle }}
               </h3>
             </div>
-            <span class="rounded-full bg-[#4ADE80]/20 px-3 py-1 text-[11px] font-bold text-[#86EFAC]">
+            <span class="lp-status-live rounded-full px-3 py-1 text-[11px] font-bold">
               {{ featureShowcase[activeFeature].status }}
             </span>
           </div>
 
-          <div class="mt-5 rounded-2xl border border-white/15 bg-white/8 p-5 backdrop-blur-xs">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#C8D5B9]">
+          <div class="lp-preview-box mt-5 rounded-2xl p-5">
+            <div class="lp-muted text-[11px] font-semibold uppercase tracking-wider">
               Sorotan Data
             </div>
-            <div class="mt-1 font-mono text-2xl font-extrabold text-[#FDE047] sm:text-3xl">
+            <div class="lp-accent-gold mt-1 font-mono text-2xl font-extrabold sm:text-3xl">
               {{ featureShowcase[activeFeature].cardMetric }}
             </div>
 
@@ -569,10 +565,10 @@ onBeforeUnmount(() => {
               <div
                 v-for="row in featureShowcase[activeFeature].rows"
                 :key="row.label"
-                class="flex items-center justify-between rounded-xl bg-white/8 px-3.5 py-2.5 text-xs"
+                class="lp-preview-mini flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs"
               >
-                <span class="text-[#C8D5B9]">{{ row.label }}</span>
-                <span class="font-bold text-[#FAF3DD]">{{ row.value }}</span>
+                <span class="lp-muted">{{ row.label }}</span>
+                <span class="lp-preview-heading font-bold">{{ row.value }}</span>
               </div>
             </div>
           </div>
@@ -585,14 +581,14 @@ onBeforeUnmount(() => {
          =================================================================== -->
     <section id="kalkulator-jelantah" class="scroll-reveal grid items-center gap-8 lg:grid-cols-12">
       <!-- Left: Interactive Sloshing Bio-Vessel Calculator -->
-      <div class="wise-card-forest bento-organic p-6 sm:p-7 lg:col-span-6">
-        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#C8D5B9]/20 pb-4">
+      <div class="lp-calc-card bento-organic p-6 sm:p-7 lg:col-span-6">
+        <div class="lp-card-divider relative z-10 flex flex-wrap items-center justify-between gap-2 pb-4">
           <div>
-            <span class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#FDE68A]">
+            <span class="lp-accent-gold font-mono text-[10px] font-bold uppercase tracking-[0.18em]">
               Kalkulator JelantahKu
             </span>
-            <h3 class="mt-0.5 text-xl font-extrabold text-[#FAF3DD]">
-              Simulasi Konversi <em class="font-editorial-italic text-[#FBBF24]">Volumetrik</em>
+            <h3 class="lp-preview-heading mt-0.5 text-xl font-extrabold">
+              Simulasi Konversi <em class="font-editorial-italic lp-accent-gold">Volumetrik</em>
             </h3>
           </div>
           <div class="flex gap-1.5">
@@ -602,11 +598,7 @@ onBeforeUnmount(() => {
               type="button"
               @click="simLiters = p"
               class="rounded-full px-2.5 py-1 font-mono text-[11px] font-bold transition cursor-pointer"
-              :class="
-                simLiters === p
-                  ? 'bg-[#FBBF24] text-[#16291D] shadow-sm'
-                  : 'bg-white/10 text-[#FAF3DD]/80 hover:bg-white/20'
-              "
+              :class="simLiters === p ? 'lp-preset-active' : 'lp-preset-idle'"
             >
               {{ p }}L
             </button>
@@ -614,13 +606,15 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="relative z-10 mt-5 flex flex-col items-center gap-6 sm:flex-row">
-          <LiquidBioVessel :liters="simLiters" :max-liters="100" label="Minyak Jelantah" />
+          <div class="lp-vessel-wrap">
+            <LiquidBioVessel :liters="simLiters" :max-liters="100" label="Minyak Jelantah" />
+          </div>
 
           <div class="w-full flex-1 space-y-4">
             <div>
               <div class="flex items-baseline justify-between">
-                <span class="text-xs font-medium text-[#C8D5B9]">Geser Volume Minyak</span>
-                <span class="font-mono text-2xl font-extrabold text-[#FDE047]">{{ simLiters }} Liter</span>
+                <span class="lp-muted text-xs font-medium">Geser Volume Minyak</span>
+                <span class="lp-accent-gold font-mono text-2xl font-extrabold">{{ simLiters }} Liter</span>
               </div>
               <input
                 v-model.number="simLiters"
@@ -632,27 +626,27 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
-              <div class="rounded-2xl border border-[#FDE68A]/25 bg-white/10 p-3">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-[#C8D5B9]">Nilai Rupiah</div>
-                <div class="mt-0.5 font-mono text-base font-bold text-[#FDE047]">
+              <div class="lp-preview-mini rounded-2xl p-3">
+                <div class="lp-muted text-[10px] font-semibold uppercase tracking-wider">Nilai Rupiah</div>
+                <div class="lp-accent-gold mt-0.5 font-mono text-base font-bold">
                   <AnimatedNumber :value="simCash" prefix="Rp " />
                 </div>
               </div>
-              <div class="rounded-2xl border border-[#8FC0A9]/25 bg-white/10 p-3">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-[#C8D5B9]">Green Points</div>
-                <div class="mt-0.5 font-mono text-base font-bold text-[#FAF3DD]">
+              <div class="lp-preview-mini rounded-2xl p-3">
+                <div class="lp-muted text-[10px] font-semibold uppercase tracking-wider">Green Points</div>
+                <div class="lp-preview-heading mt-0.5 font-mono text-base font-bold">
                   <AnimatedNumber :value="simPoints" suffix=" pts" />
                 </div>
               </div>
-              <div class="rounded-2xl border border-[#8FC0A9]/25 bg-white/10 p-3">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-[#C8D5B9]">Air Diselamatkan</div>
-                <div class="mt-0.5 font-mono text-base font-bold text-[#68B0AB]">
+              <div class="lp-preview-mini rounded-2xl p-3">
+                <div class="lp-muted text-[10px] font-semibold uppercase tracking-wider">Air Diselamatkan</div>
+                <div class="lp-accent-teal mt-0.5 font-mono text-base font-bold">
                   <AnimatedNumber :value="simWater" suffix=" L" />
                 </div>
               </div>
-              <div class="rounded-2xl border border-[#8FC0A9]/25 bg-white/10 p-3">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-[#C8D5B9]">Reduksi CO₂e</div>
-                <div class="mt-0.5 font-mono text-base font-bold text-[#FAF3DD]">
+              <div class="lp-preview-mini rounded-2xl p-3">
+                <div class="lp-muted text-[10px] font-semibold uppercase tracking-wider">Reduksi CO₂e</div>
+                <div class="lp-preview-heading mt-0.5 font-mono text-base font-bold">
                   <AnimatedNumber :value="simCo2" :decimals="1" suffix=" kg" />
                 </div>
               </div>
@@ -664,7 +658,7 @@ onBeforeUnmount(() => {
       <!-- Right: 2x2 Clear Benefits Grid -->
       <div class="space-y-5 lg:col-span-6">
         <div>
-          <span class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#4A7C59]">
+          <span class="lp-accent-label font-mono text-[11px] font-bold uppercase tracking-[0.18em]">
             Keuntungan Penyetor
           </span>
           <h2 class="mt-1 text-2xl font-extrabold text-[var(--jk-ink)] sm:text-3xl">
@@ -681,7 +675,7 @@ onBeforeUnmount(() => {
             :key="b.title"
             class="rounded-2xl border border-[var(--jk-tile-border)] bg-[var(--jk-tile)] p-4 shadow-2xs transition hover:-translate-y-0.5"
           >
-            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#B45309]">
+            <div class="lp-icon-amber flex h-9 w-9 items-center justify-center rounded-xl">
               <component :is="b.icon" class="h-4 w-4" />
             </div>
             <h3 class="mt-3 text-sm font-extrabold text-[var(--jk-ink)]">{{ b.title }}</h3>
@@ -697,16 +691,16 @@ onBeforeUnmount(() => {
     <section id="untuk-semua-peran" class="scroll-reveal space-y-6">
       <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
         <div>
-          <span class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#4A7C59]">
+          <span class="lp-accent-label font-mono text-[11px] font-bold uppercase tracking-[0.18em]">
             Ekosistem Multi-Peran
           </span>
           <h2 class="mt-1 text-2xl font-extrabold text-[var(--jk-ink)] sm:text-3xl">
-            Dirancang untuk setiap peran di rantai <em class="font-editorial-italic text-[#4A7C59]">sirkular</em>
+            Dirancang untuk setiap peran di rantai <em class="font-editorial-italic text-eco-gradient">sirkular</em>
           </h2>
         </div>
         <router-link
           to="/katalog"
-          class="inline-flex items-center gap-1.5 text-xs font-bold text-[#4A7C59] hover:underline"
+          class="lp-accent-label inline-flex items-center gap-1.5 text-xs font-bold hover:underline"
         >
           Jelajahi Katalog Reward →
         </router-link>
@@ -722,7 +716,7 @@ onBeforeUnmount(() => {
         >
           <div class="relative z-10">
             <div class="flex items-center justify-between">
-              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#4A7C59]">
+              <span class="lp-accent-label font-mono text-[10px] font-bold uppercase tracking-wider">
                 {{ role.tag }}
               </span>
               <AppIcon :name="role.appIcon" :size="28" />
@@ -731,7 +725,7 @@ onBeforeUnmount(() => {
             <p class="mt-1 text-xs leading-relaxed text-[var(--jk-ink-2)]">{{ role.desc }}</p>
           </div>
 
-          <div class="relative z-10 mt-4 overflow-hidden rounded-2xl border border-[var(--jk-line)] bg-[#FAF3DD]">
+          <div class="lp-role-thumb relative z-10 mt-4 overflow-hidden rounded-2xl border border-[var(--jk-line)]">
             <img
               :src="role.img"
               :alt="role.title"
@@ -747,7 +741,7 @@ onBeforeUnmount(() => {
          =================================================================== -->
     <section id="alur-kerja" class="scroll-reveal space-y-6">
       <div>
-        <span class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#4A7C59]">
+        <span class="lp-accent-label font-mono text-[11px] font-bold uppercase tracking-[0.18em]">
           Cara Kerja
         </span>
         <h2 class="mt-1 text-2xl font-extrabold text-[var(--jk-ink)] sm:text-3xl">
@@ -762,7 +756,7 @@ onBeforeUnmount(() => {
           class="rounded-[24px] border border-[var(--jk-tile-border)] bg-[var(--jk-tile)] p-5 shadow-2xs transition hover:-translate-y-0.5"
         >
           <div class="flex items-center justify-between">
-            <span class="rounded-full bg-[#C8D5B9]/65 px-3 py-0.5 text-[10px] font-bold text-[#1E3526]">
+            <span class="lp-step-tag rounded-full px-3 py-0.5 text-[10px] font-bold">
               {{ step.tag }}
             </span>
             <span class="font-display text-2xl font-extrabold italic text-[#68B0AB]">
@@ -771,7 +765,7 @@ onBeforeUnmount(() => {
           </div>
           <h3 class="mt-3 text-base font-bold text-[var(--jk-ink)]">{{ step.title }}</h3>
           <p class="mt-1.5 text-xs leading-relaxed text-[var(--jk-ink-2)]">{{ step.body }}</p>
-          <div class="mt-3 flex items-center gap-1.5 text-[11px] font-bold text-[#4A7C59]">
+          <div class="lp-accent-label mt-3 flex items-center gap-1.5 text-[11px] font-bold">
             <CheckCircle2 class="h-3.5 w-3.5" />
             Terverifikasi di sistem
           </div>
@@ -784,16 +778,16 @@ onBeforeUnmount(() => {
          =================================================================== -->
     <section
       v-spotlight="{ tilt: false }"
-      class="scroll-reveal wise-card-forest bento-organic flex flex-col items-start justify-between gap-6 p-8 sm:flex-row sm:items-center sm:p-11"
+      class="scroll-reveal lp-cta-banner bento-organic flex flex-col items-start justify-between gap-6 p-8 sm:flex-row sm:items-center sm:p-11"
     >
       <div class="relative z-10 max-w-xl">
-        <span class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#8FC0A9]">
+        <span class="lp-accent-label font-mono text-[11px] font-bold uppercase tracking-[0.18em]">
           Bergabung Dalam Gerakan Sirkular
         </span>
-        <h2 class="mt-1.5 text-2xl font-extrabold text-[#FAF3DD] sm:text-3xl">
-          Siap menyalurkan jelantah menjadi <em class="font-editorial-italic text-[#8FC0A9]">dampak nyata?</em>
+        <h2 class="lp-preview-heading mt-1.5 text-2xl font-extrabold sm:text-3xl">
+          Siap menyalurkan jelantah menjadi <em class="font-editorial-italic text-eco-gradient">dampak nyata?</em>
         </h2>
-        <p class="mt-1.5 text-sm text-[#C8D5B9]">
+        <p class="lp-muted mt-1.5 text-sm">
           Buka akun gratis, cek zona aktif Kota Padang, dan jadwalkan penjemputan pertama Anda dalam hitungan detik.
         </p>
       </div>
@@ -808,7 +802,7 @@ onBeforeUnmount(() => {
         </router-link>
         <router-link
           to="/katalog"
-          class="inline-flex items-center gap-2 rounded-full border border-[#C8D5B9]/35 bg-white/10 px-6 py-3.5 text-sm font-bold text-[#FAF3DD] transition hover:bg-white/20"
+          class="lp-hero-sec-btn inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold"
         >
           Jelajahi Katalog UMKM
         </router-link>
@@ -818,12 +812,27 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* ==========================================================================
+   LIGHT MODE (BRIGHT DAYLIGHT BOTANICAL EDITORIAL)
+   ========================================================================== */
 .lp-hero {
+  margin-top: -122px;
+  padding-top: 108px;
+  border-radius: 0 28px 34px 34px;
   background:
-    radial-gradient(90% 80% at 50% 0%, rgba(104, 176, 171, 0.28), transparent 62%),
-    linear-gradient(165deg, #132c26 0%, #1c3d33 55%, #244b3c 100%);
-  border: 1px solid rgba(143, 192, 169, 0.28);
-  box-shadow: 0 32px 68px -28px rgba(11, 31, 28, 0.48);
+    radial-gradient(85% 70% at 50% 0%, rgba(143, 192, 169, 0.34), transparent 62%),
+    linear-gradient(165deg, #fffdf7 0%, #f5efe0 54%, #e5efe3 100%);
+  border: 1px solid rgba(143, 192, 169, 0.55);
+  border-top: 0;
+  box-shadow: 0 24px 56px -28px rgba(30, 53, 38, 0.16);
+}
+
+@media (max-width: 760px) {
+  .lp-hero {
+    margin-top: -102px;
+    padding-top: 96px;
+    border-radius: 22px 22px 28px 28px;
+  }
 }
 
 .lp-hero-glow {
@@ -834,9 +843,163 @@ onBeforeUnmount(() => {
   height: 320px;
   transform: translateX(-50%);
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.16), rgba(104, 176, 171, 0.14) 55%, transparent 75%);
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.24), rgba(104, 176, 171, 0.18) 55%, transparent 75%);
   filter: blur(36px);
   pointer-events: none;
+}
+
+.lp-hero-pill {
+  border: 1px solid rgba(74, 124, 89, 0.28);
+  background: rgba(255, 255, 255, 0.85);
+  color: #1e3526;
+  box-shadow: 0 4px 14px -6px rgba(30, 53, 38, 0.15);
+}
+
+.lp-hero-title {
+  color: #1e3526;
+}
+
+.lp-hero-sub {
+  color: #3d5b47;
+}
+
+.lp-hero-sec-btn {
+  border: 1px solid rgba(74, 124, 89, 0.32);
+  background: rgba(255, 255, 255, 0.9);
+  color: #1e3526;
+  box-shadow: 0 6px 18px -10px rgba(30, 53, 38, 0.2);
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+
+.lp-hero-sec-btn:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.lp-preview {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(143, 192, 169, 0.52);
+  box-shadow: 0 24px 48px -24px rgba(30, 53, 38, 0.22);
+  backdrop-filter: blur(14px);
+}
+
+.lp-preview-box {
+  background: #f5f7f1;
+  border: 1px solid rgba(143, 192, 169, 0.4);
+}
+
+.lp-preview-mini {
+  background: #ffffff;
+  border: 1px solid rgba(11, 31, 28, 0.08);
+}
+
+.lp-preview-heading {
+  color: #1e3526;
+}
+
+.lp-preview-number {
+  color: #16291d;
+}
+
+.lp-muted {
+  color: #4b685a;
+}
+
+.lp-accent-label {
+  color: #4a7c59;
+}
+
+.lp-accent-teal {
+  color: #2f7d76;
+}
+
+.lp-accent-gold {
+  color: #b45309;
+}
+
+.lp-accent-green {
+  color: #15803d;
+}
+
+.lp-status-live {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.lp-pill-amber,
+.lp-icon-amber {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.lp-icon-teal {
+  background: #dff3f1;
+  color: #1f6b65;
+}
+
+.lp-icon-sage {
+  background: #e5efe3;
+  color: #1e3526;
+}
+
+.lp-step-tag {
+  background: rgba(200, 213, 185, 0.65);
+  color: #1e3526;
+}
+
+.lp-trust-strip {
+  border-top: 1px solid rgba(74, 124, 89, 0.16);
+  color: #3d5b47;
+}
+
+.lp-tab-badge-active {
+  background: #1e3526;
+  color: #fde68a;
+}
+
+.lp-showcase-card,
+.lp-calc-card {
+  background:
+    radial-gradient(circle at 88% 15%, rgba(104, 176, 171, 0.16), transparent 48%),
+    linear-gradient(145deg, #fffdf7 0%, #eef5ec 100%);
+  border: 1.5px solid rgba(143, 192, 169, 0.55);
+  box-shadow: 0 22px 46px -22px rgba(30, 53, 38, 0.18);
+}
+
+.lp-card-divider {
+  border-bottom: 1px solid rgba(74, 124, 89, 0.18);
+}
+
+.lp-preset-active {
+  background: #1e3526;
+  color: #fde68a;
+  box-shadow: 0 4px 10px -4px rgba(30, 53, 38, 0.45);
+}
+
+.lp-preset-idle {
+  background: rgba(255, 255, 255, 0.85);
+  color: #3d5b47;
+  border: 1px solid rgba(74, 124, 89, 0.22);
+}
+
+.lp-preset-idle:hover {
+  background: #ffffff;
+}
+
+.lp-vessel-wrap :deep(span.text-\[\#FDE68A\]) {
+  color: #4a7c59;
+}
+
+.lp-role-thumb {
+  background: #faf3dd;
+}
+
+.lp-cta-banner {
+  background:
+    radial-gradient(circle at 88% 15%, rgba(104, 176, 171, 0.2), transparent 50%),
+    linear-gradient(135deg, #f3f7ef 0%, #e4efe2 55%, #faf3dd 100%);
+  border: 1.5px solid rgba(143, 192, 169, 0.65);
+  box-shadow: 0 24px 48px -24px rgba(30, 53, 38, 0.18);
 }
 
 .lp-jump-pill {
@@ -887,7 +1050,7 @@ onBeforeUnmount(() => {
   appearance: none;
   height: 7px;
   border-radius: 9999px;
-  background: rgba(200, 213, 185, 0.28);
+  background: rgba(74, 124, 89, 0.22);
   outline: none;
 }
 
@@ -915,5 +1078,175 @@ onBeforeUnmount(() => {
   background: #fbbf24;
   border: 3px solid #faf3dd;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+</style>
+
+<style>
+/* ==========================================================================
+   DARK MODE OVERRIDES FOR HOME LANDING PAGE (.lp-root)
+   Unscoped so html.dark selectors are never stripped by Vite/LightningCSS.
+   ========================================================================== */
+html.dark .lp-root .lp-hero {
+  background:
+    radial-gradient(90% 80% at 50% 0%, rgba(104, 176, 171, 0.2), transparent 62%),
+    linear-gradient(165deg, #05110e 0%, #0b221d 55%, #112f27 100%);
+  border-color: rgba(127, 209, 190, 0.2);
+  box-shadow: 0 32px 68px -28px rgba(0, 0, 0, 0.72);
+}
+
+html.dark .lp-root .lp-hero-glow {
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.12), rgba(104, 176, 171, 0.14) 55%, transparent 75%);
+}
+
+html.dark .lp-root .lp-hero-pill {
+  border-color: rgba(143, 192, 169, 0.35);
+  background: rgba(14, 38, 33, 0.85);
+  color: #fde68a;
+  box-shadow: none;
+}
+
+html.dark .lp-root .lp-hero-title,
+html.dark .lp-root .lp-preview-heading,
+html.dark .lp-root .lp-preview-number {
+  color: #faf3dd;
+}
+
+html.dark .lp-root .lp-hero-sub {
+  color: #c8d5b9;
+}
+
+html.dark .lp-root .lp-hero-sec-btn {
+  border-color: rgba(143, 192, 169, 0.3);
+  background: rgba(19, 47, 41, 0.75);
+  color: #faf3dd;
+  box-shadow: none;
+}
+
+html.dark .lp-root .lp-hero-sec-btn:hover {
+  background: rgba(29, 68, 60, 0.9);
+}
+
+html.dark .lp-root .lp-preview {
+  background: rgba(6, 19, 16, 0.9);
+  border-color: rgba(127, 209, 190, 0.2);
+  box-shadow: 0 28px 56px -22px rgba(0, 0, 0, 0.75);
+}
+
+html.dark .lp-root .lp-preview-box {
+  background: rgba(16, 40, 35, 0.75);
+  border-color: rgba(127, 209, 190, 0.14);
+}
+
+html.dark .lp-root .lp-preview-mini {
+  background: rgba(10, 27, 23, 0.85);
+  border-color: rgba(127, 209, 190, 0.12);
+}
+
+html.dark .lp-root .lp-muted {
+  color: #bdd8cf;
+}
+
+html.dark .lp-root .lp-accent-label {
+  color: #8fc0a9;
+}
+
+html.dark .lp-root .lp-accent-teal {
+  color: #68b0ab;
+}
+
+html.dark .lp-root .lp-accent-gold {
+  color: #fde047;
+}
+
+html.dark .lp-root .lp-accent-green {
+  color: #86efac;
+}
+
+html.dark .lp-root .lp-status-live {
+  background: rgba(74, 222, 128, 0.16);
+  color: #86efac;
+}
+
+html.dark .lp-root .lp-pill-amber,
+html.dark .lp-root .lp-icon-amber {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+}
+
+html.dark .lp-root .lp-icon-teal {
+  background: rgba(104, 176, 171, 0.2);
+  color: #8fc0a9;
+}
+
+html.dark .lp-root .lp-icon-sage {
+  background: rgba(143, 192, 169, 0.18);
+  color: #faf3dd;
+}
+
+html.dark .lp-root .lp-step-tag {
+  background: rgba(104, 176, 171, 0.18);
+  color: #8fc0a9;
+}
+
+html.dark .lp-root .lp-trust-strip {
+  border-top-color: rgba(127, 209, 190, 0.14);
+  color: #bdd8cf;
+}
+
+html.dark .lp-root .lp-tab-badge-active {
+  background: #fbbf24;
+  color: #0b1f1c;
+}
+
+html.dark .lp-root .lp-showcase-card,
+html.dark .lp-root .lp-calc-card {
+  background:
+    radial-gradient(circle at 88% 15%, rgba(104, 176, 171, 0.18), transparent 48%),
+    linear-gradient(145deg, #091c18 0%, #112f28 100%);
+  border-color: rgba(127, 209, 190, 0.2);
+  box-shadow: 0 26px 54px -20px rgba(0, 0, 0, 0.7);
+}
+
+html.dark .lp-root .lp-card-divider {
+  border-bottom-color: rgba(127, 209, 190, 0.14);
+}
+
+html.dark .lp-root .lp-preset-active {
+  background: #fbbf24;
+  color: #16291d;
+}
+
+html.dark .lp-root .lp-preset-idle {
+  background: rgba(16, 40, 35, 0.85);
+  color: rgba(250, 243, 221, 0.85);
+  border-color: rgba(127, 209, 190, 0.18);
+}
+
+html.dark .lp-root .lp-preset-idle:hover {
+  background: rgba(26, 62, 54, 0.95);
+}
+
+html.dark .lp-root .lp-vessel-wrap span {
+  color: #fde68a;
+}
+
+html.dark .lp-root .lp-role-thumb {
+  background: #0c211d;
+}
+
+html.dark .lp-root .lp-role-thumb img {
+  filter: brightness(0.84) contrast(1.06);
+}
+
+html.dark .lp-root .lp-cta-banner {
+  background:
+    radial-gradient(circle at 88% 15%, rgba(104, 176, 171, 0.2), transparent 50%),
+    linear-gradient(140deg, #081b17 0%, #113028 55%, #173f35 100%);
+  border-color: rgba(127, 209, 190, 0.22);
+  box-shadow: 0 28px 58px -22px rgba(0, 0, 0, 0.72);
+}
+
+html.dark .lp-root .bio-range {
+  background: rgba(200, 213, 185, 0.24);
 }
 </style>
