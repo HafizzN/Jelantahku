@@ -96,7 +96,7 @@ async function logout() {
       <!-- LEFT 56px ICON RAIL (Consistent on ALL Pages including Home & Login) -->
       <nav class="rail" aria-label="Navigasi utama">
         <router-link to="/" class="rail-logo" aria-label="Beranda JelantahKu">
-          <img src="/images/logo-jelantahku.jpg" alt="JelantahKu" />
+          <img src="/images/logo-hijau.png" alt="JelantahKu" />
           <span class="tip">JelantahKu</span>
         </router-link>
 
@@ -300,10 +300,8 @@ async function logout() {
   position: relative;
   width: 44px;
   height: 44px;
-  border-radius: 14px;
-  background: #ffffff;
-  padding: 3px;
-  box-shadow: 0 0 0 2px rgba(127, 209, 190, 0.55);
+  background: transparent;
+  padding: 2px;
   margin-bottom: 14px;
   display: grid;
   place-items: center;
@@ -313,7 +311,9 @@ async function logout() {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  border-radius: 10px;
+}
+:global(html.dark) .rail-logo img {
+  filter: brightness(0) invert(1) opacity(0.92);
 }
 
 .rail-link {

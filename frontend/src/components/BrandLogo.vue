@@ -14,11 +14,11 @@ withDefaults(
 <template>
   <div class="group inline-flex items-center gap-3">
     <div
-      class="flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-0.5 ring-2 ring-[#8FC0A9]/65 shadow-sm transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 group-active:scale-95"
+      class="flex shrink-0 items-center justify-center transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 group-active:scale-95"
       :style="{ width: `${size}px`, height: `${size}px` }"
     >
       <img
-        src="/images/logo-jelantahku.jpg"
+        src="/images/logo-hijau.png"
         alt="Logo JelantahKu"
         class="h-full w-full object-contain"
       />
