@@ -3,7 +3,6 @@ import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import { useUiStore } from "../stores/ui";
-import OilSpillOverlay from "./OilSpillOverlay.vue";
 import {
   Home,
   LayoutDashboard,
@@ -93,9 +92,6 @@ async function logout() {
 <template>
   <div class="d-wrap">
     <div class="app-frame">
-      <!-- Subtle Golden Oil Spill Rim at Top Edge of Frame -->
-      <OilSpillOverlay />
-
       <!-- LEFT 56px ICON RAIL (Consistent on ALL Pages including Home & Login) -->
       <nav class="rail" aria-label="Navigasi utama">
         <router-link to="/" class="rail-logo" aria-label="Beranda JelantahKu">
@@ -266,7 +262,7 @@ async function logout() {
 
 <style scoped>
 .d-wrap {
-  padding: 18px;
+  padding: 28px;
   min-height: 100vh;
 }
 
@@ -275,13 +271,13 @@ async function logout() {
   max-width: 1440px;
   margin: 0 auto;
   border-radius: 36px;
-  padding: 26px 24px 22px 18px;
+  padding: 40px 44px 32px 28px;
   background: var(--jk-frame);
   border: 1px solid var(--jk-frame-border);
   box-shadow: var(--jk-frame-shadow);
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr);
-  gap: 18px;
+  gap: 36px;
   transition: background 0.35s ease, border-color 0.35s ease;
 }
 
@@ -492,6 +488,7 @@ async function logout() {
 .frame-main {
   flex: 1;
   min-width: 0;
+  margin-top: 20px;
 }
 
 .frame-foot {

@@ -96,7 +96,7 @@ onMounted(async () => {
           Platform daur ulang minyak jelantah generasi baru — penakaran liter presisi, buku besar transparan, serta konversi langsung ke saldo Rupiah, voucher UMKM, dan bahan bakar nabati.
         </p>
 
-        <div class="flex flex-wrap items-center gap-3.5 pt-2">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-3 pt-2">
           <router-link
             v-magnetic
             :to="auth.isAuthenticated ? '/dashboard' : '/masuk'"
@@ -118,7 +118,7 @@ onMounted(async () => {
           <router-link
             v-magnetic="0.14"
             to="/tim"
-            class="inline-flex items-center gap-2 rounded-full px-4 py-3.5 text-sm font-bold text-[#1E3526] transition hover:text-[#4A7C59]"
+            class="inline-flex items-center gap-2 rounded-full px-2 py-3.5 text-sm font-bold text-[#1E3526] transition hover:text-[#4A7C59]"
           >
             <UsersRound class="h-4 w-4" />
             Profil Tim
