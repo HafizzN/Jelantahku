@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import { useRoute } from "vue-router";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
 import { oilSplashAt, useUiStore } from "../stores/ui";
@@ -14,9 +15,15 @@ import {
   X,
 } from "lucide-vue-next";
 
+const route = useRoute();
 const auth = useAuthStore();
 // Penukaran poin hanya untuk penyetor (rumah tangga & UMKM); akun staf tidak punya dompet.
 const canRedeem = computed(() => auth.is("household") || auth.is("umkm"));
+const hasCulinaryWallet = computed(() => Boolean(auth.actor?.culinary_donor_id));
+const scope = ref<"personal" | "culinary">(
+  route.query.scope === "culinary" && auth.actor?.culinary_donor_id ? "culinary" : "personal"
+);
+const scopeLabel = computed(() => (scope.value === "culinary" ? "Dompet UMKM Kuliner" : "Dompet Pribadi"));
 const ui = useUiStore();
 
 const offers = ref<any[]>([]);
@@ -81,7 +88,31 @@ const visibleOffers = computed(() => {
   });
 });
 
+async function loadWalletPoints() {
+  if (!canRedeem.value) return;
+  try {
+    const w = await apiFetch<any>(`/wallet?scope=${scope.value}`);
+    points.value = Number(w.balance?.available_points ?? 0);
+    const issued = (w.vouchers || []).find((v: any) => v.status === "issued" && v.qrDataUrl);
+    activeVoucher.value = issued || null;
+  } catch {
+    points.value = null;
+    activeVoucher.value = null;
+  }
+}
+
+async function switchScope(next: "personal" | "culinary") {
+  if (scope.value === next) return;
+  scope.value = next;
+  msg.value = "";
+  err.value = "";
+  await loadWalletPoints();
+}
+
 async function loadData() {
+  if (route.query.scope === "culinary" && auth.actor?.culinary_donor_id) {
+    scope.value = "culinary";
+  }
   try {
     const res = await apiFetch<{ offers: any[] }>("/offers");
     offers.value = res.offers || [];
@@ -89,16 +120,7 @@ async function loadData() {
     err.value = e?.message || "Gagal memuat katalog";
   }
 
-  if (canRedeem.value) {
-    try {
-      const w = await apiFetch<any>("/wallet");
-      points.value = Number(w.balance?.available_points ?? 0);
-      const issued = (w.vouchers || []).find((v: any) => v.status === "issued" && v.qrDataUrl);
-      activeVoucher.value = issued || null;
-    } catch {
-      points.value = null;
-    }
-  }
+  await loadWalletPoints();
 }
 
 async function confirmRedeem(ev: MouseEvent) {
@@ -111,7 +133,7 @@ async function confirmRedeem(ev: MouseEvent) {
   try {
     const res = await apiFetch<any>(`/offers/${targetOffer.id}/redeem`, {
       method: "POST",
-      body: JSON.stringify({}),
+      body: JSON.stringify({ scope: scope.value }),
     });
     const rect = (ev.currentTarget as HTMLElement | null)?.getBoundingClientRect?.();
     if (rect) oilSplashAt(rect.left + rect.width / 2, rect.top + rect.height / 2, { drops: 12, size: 1.1 });
@@ -134,6 +156,20 @@ onMounted(loadData);
 
 <template>
   <div class="pg-katalog">
+    <div v-if="hasCulinaryWallet" class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="seg" role="group" aria-label="Pilih dompet penukaran poin">
+        <button type="button" :aria-pressed="scope === 'personal'" @click="switchScope('personal')">
+          Dompet Pribadi
+        </button>
+        <button type="button" :aria-pressed="scope === 'culinary'" @click="switchScope('culinary')">
+          Dompet UMKM Kuliner
+        </button>
+      </div>
+      <span class="text-xs font-semibold text-[var(--jk-ink-3)]">
+        Menukar memakai <b class="text-[var(--jk-ink)]">{{ scopeLabel }}</b>
+      </span>
+    </div>
+
     <div v-if="msg" class="mb-4 rounded-2xl border border-[#14B8A6]/40 bg-[#D5EDE6] p-3.5 text-xs font-bold text-[#0B1F1C]">
       {{ msg }}
     </div>
@@ -180,7 +216,7 @@ onMounted(loadData);
 
       <router-link
         v-else-if="canRedeem"
-        to="/dompet"
+        :to="scope === 'culinary' ? '/dompet?scope=culinary' : '/dompet'"
         class="active-v"
       >
         <span class="mini-qr"><QrCode class="h-5 w-5" /></span>
@@ -296,6 +332,10 @@ onMounted(loadData);
         </div>
 
         <div class="mt-4 space-y-2 rounded-2xl bg-[var(--jk-tile-soft)] p-4 text-xs">
+          <div v-if="hasCulinaryWallet" class="flex justify-between">
+            <span class="text-[var(--jk-ink-3)]">Sumber poin</span>
+            <b class="text-[var(--jk-ink)]">{{ scopeLabel }}</b>
+          </div>
           <div class="flex justify-between">
             <span class="text-[var(--jk-ink-3)]">Poin Anda</span>
             <b class="num text-[var(--jk-ink)]">{{ points ?? "-" }}</b>
@@ -354,6 +394,30 @@ onMounted(loadData);
   --jk-art-3: #8dd8c7;
   --jk-art-4: #fde7c2;
   color: var(--jk-ink);
+}
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--jk-tile-soft);
+  border: 1px solid var(--jk-line);
+  border-radius: 999px;
+  gap: 2px;
+}
+.seg button {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--jk-ink-2);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--jk-rail-active-bg);
+  color: var(--jk-rail-active-fg);
 }
 :where(html.dark) .pg-katalog {
   --jk-art-1: #1a3b34;

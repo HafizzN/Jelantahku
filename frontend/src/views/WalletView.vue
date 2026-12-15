@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 import { apiFetch } from "../lib/api";
 import { useAuthStore } from "../stores/auth";
 import { oilSplashAt } from "../stores/ui";
@@ -20,8 +21,11 @@ import {
   X,
 } from "lucide-vue-next";
 
+const route = useRoute();
 const auth = useAuthStore();
-const scope = ref<"personal" | "culinary">("personal");
+const scope = ref<"personal" | "culinary">(
+  route.query.scope === "culinary" && auth.actor?.culinary_donor_id ? "culinary" : "personal"
+);
 const data = ref<any>(null);
 const ledgerFilter = ref<"all" | "cash" | "points">("all");
 const showPayoutModal = ref(false);
@@ -191,7 +195,7 @@ onMounted(loadWallet);
           <button type="button" class="btn-lime-cta" @click="showPayoutModal = true">
             <Landmark class="h-4 w-4" /> Cairkan saldo
           </button>
-          <router-link to="/katalog" class="btn-ghost-dark">
+          <router-link :to="scope === 'culinary' ? '/katalog?scope=culinary' : '/katalog'" class="btn-ghost-dark">
             <Gift class="h-4 w-4" /> Tukar poin
           </router-link>
           <router-link to="/setor/baru" class="btn-ghost-dark">
