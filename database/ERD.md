@@ -17,88 +17,88 @@ Notasi: `||--o{` = relasi wajib satu-ke-banyak, `|o--o{` = relasi opsional (kolo
 ```mermaid
 erDiagram
   account {
-     id PK
+    uuid id PK
   }
   organization {
-     id PK
+    uuid id PK
   }
   membership {
-     org_id PK
+    uuid org_id PK
   }
   donor {
-     id PK
+    uuid id PK
   }
   zone {
-     id PK
+    uuid id PK
   }
   collection_slot {
-     id PK
+    uuid id PK
   }
   rate_plan {
-     id PK
+    uuid id PK
   }
   deposit {
-     id PK
+    uuid id PK
   }
   inspection {
-     deposit_id PK
+    uuid deposit_id PK
   }
   payout {
-     id PK
+    uuid id PK
   }
   offer {
-     id PK
+    uuid id PK
   }
   voucher {
-     id PK
+    uuid id PK
   }
   wallet_entry {
-     id PK
+    uuid id PK
   }
   merchant_settlement {
-     id PK
+    uuid id PK
   }
   settlement_item {
-     voucher_id PK
+    uuid voucher_id PK
   }
   shipment {
-     id PK
+    uuid id PK
   }
   shipment_item {
-     shipment_id PK
+    uuid shipment_id PK
   }
   facility_receipt {
-     shipment_id PK
+    uuid shipment_id PK
   }
   impact_method {
-     id PK
+    uuid id PK
   }
   impact_record {
-     id PK
+    uuid id PK
   }
   badge_rule {
-     id PK
+    uuid id PK
   }
   badge_award {
-     id PK
+    uuid id PK
   }
   audit_event {
-     id PK
+    bigint id PK
   }
   outbox {
-     id PK
+    uuid id PK
   }
   credential {
-     account_id PK
+    uuid account_id PK
   }
   app_session {
-     token_hash PK
+    text token_hash PK
   }
   app_setting {
-     key PK
+    text key PK
   }
   facility_tank {
-     id PK
+    uuid id PK
   }
   organization ||--o{ membership : "org_id"
   account ||--o{ membership : "user_id"
