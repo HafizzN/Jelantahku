@@ -6,10 +6,10 @@ Proyek Akhir mata kuliah **DGT1.62.7009 Pengembangan Web** · Kelompok 4 · Prog
 
 | | |
 | --- | --- |
-| **Aplikasi live** | https://jelantahku.onrender.com |
+| **Aplikasi live** | https://jelantahku.tech (cadangan: https://jelantahku.onrender.com) |
 | **Cek kesehatan server** | https://jelantahku.onrender.com/api/health |
-| **Status versi** | Tahap akhir pengembangan. Tag rilis final `v1.0.0` dibuat setelah semua pekerjaan anggota digabung; lihat tab **Releases**. |
-| **Kredensial evaluasi** | Dicantumkan di laporan akhir dan slide presentasi, tidak di repositori publik ini. |
+| **Status versi** | Versi final untuk Proyek Akhir. Commit yang dikumpulkan dicantumkan di laporan akhir. |
+| **Kredensial evaluasi** | Dicantumkan di laporan akhir, tidak di repositori publik ini. |
 
 > Hosting memakai paket gratis Render. Jika aplikasi belum dibuka beberapa saat, permintaan pertama bisa memerlukan sekitar 1 menit untuk menyalakan server.
 
@@ -34,7 +34,7 @@ Proyek Akhir mata kuliah **DGT1.62.7009 Pengembangan Web** · Kelompok 4 · Prog
 ### Ringkasan tiga pilar
 | Pilar | Wujud di JelantahKu |
 | --- | --- |
-| **Teknologi** | REST API Express + PostgreSQL yang terhubung penuh ke antarmuka Vue; login dengan hash kata sandi scrypt dan token JWT; hak akses 5 peran diperiksa di server; saldo dicatat di buku besar yang tidak bisa diubah; 38 tes otomatis. |
+| **Teknologi** | REST API Express + PostgreSQL yang terhubung penuh ke antarmuka Vue; login dengan hash kata sandi scrypt dan token JWT; hak akses 5 peran diperiksa di server; saldo dicatat di buku besar yang tidak bisa diubah; 73 endpoint REST API; 41 tes otomatis. |
 | **Bisnis** | Operator membeli minyak dari penyetor dengan tarif per liter lalu menjual ke fasilitas biofuel. Pendapatan berasal dari selisih harga jual dan harga beli; Admin dapat melihat margin per liter di panel Admin. Biaya utama: insentif penyetor, penjemputan, penggantian voucher mitra, dan pencairan. |
 | **Sosial** | Warga dan UMKM mendapat penghasilan tambahan dari limbah. Indikator yang dicatat: liter terkumpul, liter diterima fasilitas, jumlah penyetor aktif, estimasi air terlindungi, dan estimasi emisi CO₂e yang dihindari. |
 
@@ -118,15 +118,17 @@ File `.env` asli **tidak pernah** di-commit (sudah tercantum di `.gitignore`). G
 | --- | --- |
 | `JelantahKu_PostgreSQL.sql` | Tabel inti, view `wallet_balance`, trigger append-only, fungsi `credit_deposit()` |
 | `JelantahKu_Auth.sql` | `credential` (email + hash kata sandi) dan `app_session` |
+| `JelantahKu_Settings.sql` | `app_setting` berversi dan alamat titik jemput |
 | `JelantahKu_Facility.sql` | `facility_tank` untuk tangki penampungan |
-| `JelantahKu_Settings.sql` | `app_setting` berversi |
+| `JelantahKu_TankReceipt.sql` | Kolom `facility_receipt.tank_id`: batch yang diterima dicatat masuk ke tangki tertentu |
 
 - Data contoh dibuat dengan `pnpm --dir backend seed` (`backend/src/scripts/seed.ts`). **Jangan jalankan seed ke database produksi.**
-- ERD lengkap dan kamus tabel ada di folder [`database/`](database).
+- ERD lengkap ([`database/ERD.md`](database/ERD.md)) dan kamus tabel ([`database/KAMUS_DATA.md`](database/KAMUS_DATA.md)) ada di folder [`database/`](database).
+- Daftar 73 endpoint REST API ada di [`docs/API.md`](docs/API.md); hasil pengujian lengkap di [`docs/PENGUJIAN.md`](docs/PENGUJIAN.md).
 
 ### Pengujian
 ```bash
-pnpm --dir backend test                       # 38 tes otomatis (Vitest + Supertest)
+pnpm --dir backend test                       # 41 tes otomatis (Vitest + Supertest)
 pnpm --dir frontend build                     # typecheck + build produksi frontend
 pnpm --dir backend build                      # typecheck + build backend
 ```
@@ -171,11 +173,11 @@ Jelantahku/
 
 | No | Nama | NIM | Username GitHub | Pembagian Tugas |
 | :-: | --- | --- | --- | --- |
-| 1 | Hafizul Hanif (Ketua) | 23367025 | [@HafizzN](https://github.com/HafizzN) | Backend dan frontend, integrasi, deploy, README, rilis |
-| 2 | Wandi Akbar Zein | 23367053 | [@zein-phn](https://github.com/zein-phn) | Backend dan database: dokumentasi API, tes validasi backend |
-| 3 | Dea Anantha Putri | 23367011 | [@deaanantha369-star](https://github.com/deaanantha369-star) | Frontend: halaman Profil Tim, palet warna dan ikon |
-| 4 | Muhammad Ikhwan Alwavy | 24367018 | [@Sirikhwan15](https://github.com/Sirikhwan15) | Database: skema, ERD, dan kamus tabel |
-| 5 | Gian Agra Prana | 23367022 | [@gianagra](https://github.com/gianagra) | CSS dan pengujian: tampilan responsif, desain ulang antarmuka, skenario uji |
+| 1 | Hafizul Hanif (Ketua) | 23367025 | [@HafizzN](https://github.com/HafizzN) | Backend dan frontend: menyatukan Vue, API Express, dan PostgreSQL; logika setoran, dompet, voucher, dan distribusi; hak akses 5 peran dan halaman Admin; deploy, README |
+| 2 | Wandi Akbar Zein | 23367053 | [@zein-phn](https://github.com/zein-phn) | Backend dan database: chatbot JelaBot, konfigurasi deploy Render, keamanan endpoint produksi, logo JelantahKu |
+| 3 | Dea Anantha Putri | 23367011 | [@deaanantha369-star](https://github.com/deaanantha369-star) | Frontend dan uji pengguna: palet warna dan tampilan antarmuka, paket ikon, halaman Profil Tim, uji coba bersama pengguna |
+| 4 | Muhammad Ikhwan Alwavy | 24367018 | [@Sirikhwan15](https://github.com/Sirikhwan15) | Riset ide dan fitur: riset masalah minyak jelantah, papan peringkat dan sertifikat dampak, dasbor setiap peran |
+| 5 | Gian Agra Prana | 23367022 | [@gianagra](https://github.com/gianagra) | CSS dan pengujian: desain ulang tampilan, mode gelap dan terang, uji tampilan responsif |
 
 **Catatan riwayat commit:** pada tahap awal (28 November – 10 Desember 2026) anggota bekerja bergantian di laptop ketua karena belum memahami alur kolaborasi GitHub. Commit pada periode itu sudah diatribusikan ke akun anggota yang mengerjakannya. Sejak 14 Desember 2026 setiap anggota melakukan commit dari akun GitHub masing-masing.
 
@@ -189,7 +191,7 @@ Jelantahku/
 | Claude Code (Anthropic) | Perancangan skema dan alur, penulisan dan perapian kode backend serta frontend, debugging, penulisan tes, dokumentasi, dan diagram (ERD, flowchart) |
 
 **Metode verifikasi:**
-- 38 tes otomatis backend (`pnpm --dir backend test`), termasuk tes hak akses setiap peran.
+- 41 tes otomatis backend (`pnpm --dir backend test`), termasuk tes hak akses setiap peran, ditambah 30 skenario black-box API dan 11 uji tampilan ([`docs/PENGUJIAN.md`](docs/PENGUJIAN.md)).
 - Typecheck dan build produksi frontend dan backend sebelum setiap deploy.
 - Uji manual alur penuh: pesan setoran → kurir mengukur → penyetor menyetujui → saldo masuk → pencairan dan penukaran voucher → batch diterima fasilitas.
 - Setiap anggota mempelajari dan menjelaskan bagian kode yang menjadi tanggung jawabnya.
@@ -208,6 +210,7 @@ Jelantahku/
 | Vitest, Supertest | vitest.dev, npmjs.com | MIT |
 | Font Plus Jakarta Sans | Google Fonts | SIL Open Font License 1.1 |
 | Ikon PNG di `frontend/public/icons` | [Icons8](https://icons8.com) | Lisensi gratis Icons8 dengan atribusi |
-| Gambar dan logo di `frontend/public/images` | ‹ISI: sumber tiap gambar› | ‹ISI: lisensi› |
+| Gambar, ilustrasi, maskot JelaBot, dan logo di `frontend/public/images` | Dibuat sendiri oleh tim JelantahKu | Milik tim, untuk keperluan akademik |
+| Foto anggota di `frontend/public/images/tim` | Dokumentasi anggota tim | Dipakai dengan izin anggota |
 
 Kode JelantahKu dibuat untuk keperluan akademik Proyek Akhir Pengembangan Web, Universitas Negeri Padang, 2026.
